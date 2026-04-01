@@ -1,20 +1,13 @@
-"use client";
+import { getData } from "@/actions/testActions";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
-import React, { useEffect, useState } from "react";
+import TempComp from "@/components/TempComp";
 
-const page = () => {
-  const [scrolled, setScrolled] = useState(false);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-    };
 
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
+const page = async () => {
+ 
+  const data = await getData();
   return (
     <>
       <div className="min-h-screen bg-zinc-50 text-black dark:bg-zinc-950/95 dark:text-white transition-colors duration-200">
@@ -24,7 +17,7 @@ const page = () => {
 
         <div className="h-screen flex items-center justify-center transition-colors duration-200">
           <h1 className="text-black dark:text-white text-3xl">
-            DARK MODE TEST
+            <TempComp data={data}/>
           </h1>
         </div>
 
