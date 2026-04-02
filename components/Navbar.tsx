@@ -1,5 +1,6 @@
 "use client";
 import { useTheme } from "@/context/ThemeProvider";
+import { signIn, signOut, useSession } from "next-auth/react";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
 
@@ -16,8 +17,9 @@ const navItems = [
 
 const Navbar = () => {
   //const {theme , toggleTheme} = useTheme();
-
+  const { data: session } = useSession();
   const { theme, toggleTheme } = useTheme();
+  // console.log(session);
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
   }, [theme]);
@@ -41,9 +43,12 @@ const Navbar = () => {
         </div>
 
         <div className="flex">
-
           <div className="flex justify-center px-2">
-            <button suppressHydrationWarning onClick={toggleTheme} className="hover:cursor-pointer ">
+            <button
+              suppressHydrationWarning
+              onClick={toggleTheme}
+              className="hover:cursor-pointer "
+            >
               {theme == "light" ? (
                 <MdOutlineDarkMode size={22} />
               ) : (
@@ -52,8 +57,12 @@ const Navbar = () => {
             </button>
           </div>
 
-
-          <div className="px-2 my-auto"><p>Login</p></div>
+          <div className="px-2 my-auto">
+            {!session ? <button onClick={() => signIn()}>Login</button> : <p>{session?.user?.email}</p>}
+          </div>
+          <div>
+            {session ? <button onClick={() => signOut()}>Log Out</button> : ""}
+          </div>
         </div>
       </div>
     </div>

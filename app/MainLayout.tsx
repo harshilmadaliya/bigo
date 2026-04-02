@@ -1,12 +1,16 @@
-
+'use client'
 import ThemeProvider, { useTheme } from "@/context/ThemeProvider";
-import React, { useEffect } from "react";
+import { SessionProvider } from "next-auth/react";
 
 const MainLayout = ({ children }: any) => {
      
   return (
     <>
-      <ThemeProvider >{children}</ThemeProvider>
+      <ThemeProvider >
+        <SessionProvider >
+          {children}
+        </SessionProvider>
+        </ThemeProvider>
     </>
   );
 };

@@ -13,7 +13,7 @@ export const getData = async (useId : any) => {
       todos : true
     }
   });
-  console.log(data)
+  // console.log(data)
   return data;
 };
 
