@@ -6,8 +6,8 @@ import TempComp from "@/components/TempComp";
 
 
 const page = async () => {
- 
-  const data = await getData();
+  const loginUserId = 2;
+  const data = await getData(loginUserId);
   return (
     <>
       <div className="min-h-screen bg-zinc-50 text-black dark:bg-zinc-950/95 dark:text-white transition-colors duration-200">
@@ -15,9 +15,9 @@ const page = async () => {
           <Navbar />
         </div>
 
-        <div className="h-screen flex items-center justify-center transition-colors duration-200">
+        <div className="min-h-screen flex items-center justify-center transition-colors duration-200">
           <h1 className="text-black dark:text-white text-3xl">
-            <TempComp data={data}/>
+            <TempComp data={data} loginUserId={loginUserId}/>
           </h1>
         </div>
 

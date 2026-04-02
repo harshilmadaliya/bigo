@@ -7,7 +7,6 @@ import React, { useEffect, useState } from "react";
 import { MdOutlineDarkMode } from "react-icons/md";
 import { MdOutlineLightMode } from "react-icons/md";
 
-
 const navItems = [
   { lable: "Profile", link: "/profile" },
   { lable: "Contest", link: "/contest" },
@@ -15,22 +14,19 @@ const navItems = [
   { lable: "Friends", link: "/friends" },
 ];
 
-
-
 const Navbar = () => {
-         //const {theme , toggleTheme} = useTheme();
-      
-    const {theme , toggleTheme} = useTheme();
-    useEffect(() => {
-        document.documentElement.classList.toggle('dark' , theme === 'dark')
-      }, [theme])
-    
-    
+  //const {theme , toggleTheme} = useTheme();
+
+  const { theme, toggleTheme } = useTheme();
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+  }, [theme]);
+
   return (
     <div className="">
-      <div className="flex justify-between p-4">
+      <div className="flex justify-between p-4 ">
         <div>Logo</div>
-    
+
         <div className="flex">
           {navItems.map((items, index) => (
             <li className="mx-2 list-none" key={index}>
@@ -44,10 +40,20 @@ const Navbar = () => {
           ))}
         </div>
 
-        <div className="flex justify-center ">
-          <button onClick={toggleTheme } className="hover:cursor-pointer ">
-            {theme == 'light' ? <MdOutlineDarkMode size={22} /> :  <MdOutlineLightMode size={22} /> }
-          </button>
+        <div className="flex">
+
+          <div className="flex justify-center px-2">
+            <button suppressHydrationWarning onClick={toggleTheme} className="hover:cursor-pointer ">
+              {theme == "light" ? (
+                <MdOutlineDarkMode size={22} />
+              ) : (
+                <MdOutlineLightMode size={22} />
+              )}
+            </button>
+          </div>
+
+
+          <div className="px-2 my-auto"><p>Login</p></div>
         </div>
       </div>
     </div>

@@ -1,11 +1,19 @@
 "use server";
 
-import db from "@/db/index";
-import { usersTable } from "@/db/schema";
+import {db} from "@/db/index";
+import { todos, usersTable } from "@/db/schema";
 import { User } from "@/types/userTypes";
+import { eq } from "drizzle-orm";
 
-export const getData = async () => {
-  const data = await db.select().from(usersTable);
+export const getData = async (useId : any) => {
+  // console.log(useId)
+  const data = await db.query.usersTable.findMany({
+    where : (usersTable , {eq}) => eq(usersTable.id , useId),
+    with : {
+      todos : true
+    }
+  });
+  console.log(data)
   return data;
 };
 
@@ -27,3 +35,13 @@ export const addIntoDB = async ({ name, age, email }: User) => {
     return {'Message' : 'Already Exist Email.. Try Different Email!'}
   }
 };
+
+
+
+export const addTodo = async ({title , userId} : any) => {
+  await db.insert(todos).values({
+    title : title as string,
+    userId : userId as number
+  })
+
+}

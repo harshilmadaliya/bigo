@@ -1,20 +1,41 @@
 "use client";
-import { addIntoDB } from "@/actions/testActions";
-import React, { useState } from "react";
+import { addIntoDB, addTodo } from "@/actions/testActions";
+import React, { useEffect, useState } from "react";
 
-const TempComp = ({ data }: any) => {
+type FatchData = {
+  id : number,
+  name : string,
+  age : number,
+  email : string,
+  todos : TodosData[]
+}
 
-    const [msg, setMsg] = useState("");
+type TodosData = {
+  title : string,
+  id : number
+}
+
+const TempComp = ({ data ,loginUserId}: any) => {
+  //const userId = loginUserId;
+  const [loding, setLoding] = useState(true);
+
+  const [fatchData, setFatchData] = useState(data)
+
+  const [msg, setMsg] = useState("");
   const [userData, setUserData] = useState({
     name: "",
     age: "",
     email: "",
   });
+  const [todo, setTodo] = useState("")
+
+
   const onchange = (e: any) => {
     setUserData((prev) => ({
       ...prev,
       [e.target.name]: e.target.value,
     }));
+    setTodo(e.target.value);
   };
 
   const submitForm = async (e: any) => {
@@ -24,7 +45,9 @@ const TempComp = ({ data }: any) => {
       age: Number(userData.age),
       email: userData.email,
     };
+
     const msg = await addIntoDB(user);
+
     setMsg(msg.Message)
     setUserData({
       name: "",
@@ -33,9 +56,33 @@ const TempComp = ({ data }: any) => {
     });
   };
 
+  const submitTodo = async (e : any) =>{
+    // console.log(lo)
+    e.preventDefault()
+    // addTodo({title  : todo , userId : loginUserId});
+    const newTodo = {title : todo , id : loginUserId}
+    setFatchData((prev :any) => [
+      {
+        ...prev[0],
+        todos : [...prev[0].todos , newTodo ]
+      }
+    ])
+    // setFatchData({...fatchData , todos : [...fatchData.todos , {title : todo , id : loginUserId}] })
+
+  }
+
+  useEffect(() => {
+   setLoding(false);
+  }, [])
+  
+
+  if(loding){
+    return <div>Loding...</div>
+  }
+
   return (
     <div>
-      {data.map((item: any, index: number) => (
+      {fatchData.map((item: any, index: number) => (
         <div key={index}>
           <div>
             {item.id} - {item.name}
@@ -43,14 +90,25 @@ const TempComp = ({ data }: any) => {
           <div>
             {item.age} - {item.email}
           </div>
+          <div>
+            {item.todos.map((todoItem:any , index : number) => (
+              <div key={index}>
+                {todoItem.title}
+              </div>
+            ))}
+          </div>
         </div>
       ))}
 
+      <hr />
+
       <div>
+        User
         <form onSubmit={submitForm}>
           <div>
             <label htmlFor="name">name </label>
             <input
+            suppressHydrationWarning
               type="text"
               name="name"
               id="name"
@@ -80,6 +138,23 @@ const TempComp = ({ data }: any) => {
           </div>
           <button type="submit">Submit</button>
         </form>
+
+          To DO
+         <form onSubmit={submitTodo}>
+          <div>
+            <label htmlFor="todo">todo </label>
+            <input
+              type="text"
+              name="todo"
+              id="todo"
+              value={todo}
+              onChange={onchange}
+            />
+          </div>
+          
+          <button type="submit">Submit Todo</button>
+        </form>
+        
         <div>{msg}</div>
       </div>
     </div>

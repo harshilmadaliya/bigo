@@ -1,12 +1,13 @@
 import 'dotenv/config';
 import { drizzle } from 'drizzle-orm/neon-http';
 import { eq } from 'drizzle-orm';
-import { usersTable } from './schema';
+import { usersTable } from './schema'
+import * as schema from "./schema";
   
 
 //Connect DB
-const db = drizzle(process.env.DATABASE_URL!);
-export default db;
+export const db = drizzle(process.env.DATABASE_URL! , {schema});
+// export  db;
 
 
 
