@@ -1,5 +1,6 @@
 "use client";
-import { addIntoDB, addTodo } from "@/actions/testActions";
+// import { addIntoDB, addTodo } from "@/actions/testActions";
+import { useSession } from "next-auth/react";
 import React, { useEffect, useState } from "react";
 
 type FatchData = {
@@ -18,8 +19,10 @@ type TodosData = {
 const TempComp = ({ data ,loginUserId}: any) => {
   //const userId = loginUserId;
   const [loding, setLoding] = useState(true);
+  const {data : session} = useSession()
 
   const [fatchData, setFatchData] = useState(data)
+  // console.log(session)
 
   const [msg, setMsg] = useState("");
   const [userData, setUserData] = useState({
@@ -46,9 +49,9 @@ const TempComp = ({ data ,loginUserId}: any) => {
       email: userData.email,
     };
 
-    const msg = await addIntoDB(user);
+    // const msg = await addIntoDB(user);
 
-    setMsg(msg.Message)
+    // setMsg(msg.Message)
     setUserData({
       name: "",
       age: "",
@@ -88,7 +91,7 @@ const TempComp = ({ data ,loginUserId}: any) => {
             {item.id} - {item.name}
           </div>
           <div>
-            {item.age} - {item.email}
+            {item.age} - {item.image}
           </div>
           <div>
             {item.todos.map((todoItem:any , index : number) => (

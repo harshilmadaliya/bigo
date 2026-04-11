@@ -50,9 +50,9 @@ const Navbar = () => {
               className="hover:cursor-pointer "
             >
               {theme == "light" ? (
-                <MdOutlineDarkMode size={22} />
+                <MdOutlineDarkMode size={22} className="hover:text-blue-500 shadow-blue-500 transition-all duration-200"/>
               ) : (
-                <MdOutlineLightMode size={22} />
+                <MdOutlineLightMode size={22} className="hover:text-amber-400 shadow-amber-500  transition-all"/>
               )}
             </button>
           </div>

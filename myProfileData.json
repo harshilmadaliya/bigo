@@ -1,0 +1,331 @@
+{
+    "status": {
+        "success": true,
+        "code": 200,
+        "message": ""
+    },
+    "data": {
+        "id": 118450,
+        "email": "harshilg8460@gmail.com",
+        "password": null,
+        "firstName": "Harshil",
+        "secondName": "Patel",
+        "profileName": "harshil8460",
+        "profileViews": 0,
+        "imageUrl": "https://lh3.googleusercontent.com/a/ACg8ocJhznUL3P6dlsyjesGimxmfEGgkurrKbpNYspG99s23Th06cg=s96-c",
+        "userDetails": {
+            "email": "harshilg8460@gmail.com",
+            "socialLogin": true,
+            "githubProfile": null,
+            "userPersonalDetails": {
+                "bio": null,
+                "country": "India",
+                "college": null,
+                "degree": "Bachelor of Technology",
+                "branch": "Computer Science",
+                "imageUrl": null,
+                "yearOfGraduation": "2027",
+                "collegeDetails": {
+                    "id": "676321c72a7094ce517ac254",
+                    "collegeName": "Vishwakarma Government Engineering College"
+                }
+            },
+            "socialMediaProfileList": null
+        },
+        "platformProfiles": {
+            "id": "harshilg8460@gmail.com",
+            "platformProfiles": [
+                {
+                    "platform": "leetcode",
+                    "email": null,
+                    "userStats": {
+                        "currentRating": null,
+                        "maxRating": 0,
+                        "rank": null,
+                        "maxRank": null,
+                        "titlePhoto": "https://assets.leetcode.com/users/Harshil8460/avatar_1765519189.png",
+                        "handle": "Harshil8460"
+                    },
+                    "badgeStats": {
+                        "error": null,
+                        "badgeList": []
+                    },
+                    "topicAnalysisStats": {
+                        "ratingWiseDistribution": null,
+                        "topicWiseDistribution": {
+                            "Trees": 1,
+                            "Enumeration": 1,
+                            "Binary Tree": 1,
+                            "Two Pointers": 8,
+                            "String": 24,
+                            "Queue and Stacks": 11,
+                            "Binary Search": 23,
+                            "Math": 17,
+                            "Sorting": 11,
+                            "DFS": 1,
+                            "Backtracking": 2,
+                            "Greedy Algorithms": 6,
+                            "Matrix": 7,
+                            "Simulation": 3,
+                            "Dynamic Programming": 9,
+                            "Bit Manipulation": 1,
+                            "Divide and Conquer": 4,
+                            "Monotonic Stack": 7,
+                            "Sliding Window": 12,
+                            "HashMap and Set": 28,
+                            "Arrays": 77,
+                            "Trie": 1
+                        }
+                    },
+                    "totalQuestionStats": {
+                        "totalQuestionCounts": 102,
+                        "easyQuestionCounts": 44,
+                        "mediumQuestionCounts": 50,
+                        "hardQuestionCounts": 8
+                        
+                    },
+                    
+                    "dailyActivityStatsResponse": {
+                        "activeYears": [
+                            2025,
+                            2026
+                        ],
+                        "submissionCalendar": {
+                            "1767225600": 14,
+                            "1767312000": 4,
+                            "1767484800": 4,
+                            "1767571200": 1,
+                            "1767830400": 1,
+                            "1767916800": 3,
+                            "1769990400": 1,
+                            "1770076800": 6,
+                            "1770249600": 3,
+                            "1770336000": 15,
+                            "1770422400": 10,
+                            "1770508800": 1,
+                            "1770595200": 3,
+                            "1770681600": 6,
+                            "1770768000": 11,
+                            "1770940800": 1,
+                            "1771027200": 6,
+                            "1771113600": 3,
+                            "1771372800": 8,
+                            "1771545600": 3,
+                            "1771718400": 7,
+                            "1771977600": 11,
+                            "1772064000": 2,
+                            "1772409600": 30,
+                            "1772496000": 10,
+                            "1772755200": 11,
+                            "1772841600": 5,
+                            "1772928000": 10,
+                            "1773014400": 6,
+                            "1773100800": 4,
+                            "1773187200": 2,
+                            "1773273600": 8,
+                            "1773360000": 3,
+                            "1773446400": 1,
+                            "1774569600": 6,
+                            "1774656000": 1,
+                            "1765497600": 4,
+                            "1765584000": 5,
+                            "1765670400": 4,
+                            "1765756800": 2,
+                            "1765843200": 5,
+                            "1766016000": 5,
+                            "1766102400": 2,
+                            "1766188800": 5,
+                            "1766361600": 4,
+                            "1766448000": 7,
+                            "1766534400": 2,
+                            "1766620800": 9,
+                            "1766707200": 5,
+                            "1766793600": 13,
+                            "1766880000": 7,
+                            "1766966400": 6,
+                            "1767052800": 4,
+                            "1767139200": 2
+                        },
+                        "solveProblemCalendar":{
+                            
+                        },
+                        "maxStreak": 9,
+                        "totalActiveDays": 36,
+                        "error": null,
+                        "timestamp": 985894
+                    },
+                    "lastUpdatedAt": 571844580,
+                    "isVerified": true
+                },
+                {
+                    "platform": "codeforces",
+                    "email": null,
+                    "userStats": {
+                        "currentRating": null,
+                        "maxRating": null,
+                        "rank": null,
+                        "maxRank": null,
+                        "titlePhoto": "https://userpic.codeforces.org/no-title.jpg",
+                        "handle": "Harshil_Madaliya"
+                    },
+                    "badgeStats": null,
+                    "topicAnalysisStats": {
+                        "ratingWiseDistribution": {
+                            "800": 35,
+                            "900": 20
+                        },
+                        "topicWiseDistribution": {
+                            "implementation": 20,
+                            "constructive algorithms": 10,
+                            "dp": 1,
+                            "brute force": 10,
+                            "strings": 7,
+                            "*special": 1,
+                            "two pointers": 1,
+                            "sortings": 5,
+                            "games": 2,
+                            "greedy": 24,
+                            "data structures": 1,
+                            "geometry": 1,
+                            "math": 26,
+                            "number theory": 5,
+                            "combinatorics": 1
+                        }
+                    },
+                    "totalQuestionStats": {
+                        "totalQuestionCounts": 55,
+                        "easyQuestionCounts": null,
+                        "mediumQuestionCounts": null,
+                        "hardQuestionCounts": null
+                        
+                    },
+                    
+                    "dailyActivityStatsResponse": {
+                        "activeYears": null,
+                            "submissionCalendar": {
+                                "1774224000": 5,
+                                "1772150400": 27,
+                                "1774483200": 14,
+                                "1774569600": 11,
+                                "1772496000": 22,
+                                "1774656000": 27,
+                                "1772582400": 8,
+                                "1774742400": 26,
+                                "1772668800": 7,
+                                "1774828800": 14,
+                                "1772755200": 16,
+                                "1772841600": 11,
+                                "1772928000": 17,
+                                "1775088000": 8,
+                                "1773014400": 16,
+                                "1775174400": 5,
+                                "1773100800": 8,
+                                "1773187200": 19,
+                                "1773273600": 11,
+                                "1773360000": 29,
+                                "1771286400": 1,
+                                "1773792000": 3,
+                                "1774051200": 9,
+                                "1772064000": 1
+                            },
+                        "solveProblemCalendar":{
+                            
+                        },
+                        "maxStreak": 11,
+                        "totalActiveDays": null,
+                        "error": null,
+                        "timestamp": null
+                    },
+                    "lastUpdatedAt": 945972191,
+                    "isVerified": null
+                }
+            ]
+        },
+        "createdAt": 1774766614000,
+        "updatedAt": 1774766626000
+    }
+}
+
+
+
+
+
+{
+    "contestAttend": 3,
+    "contestRating": 1446.254,
+    "contestGlobalRanking": 549869,
+    "totalParticipants": 863486,
+    "contestTopPercentage": 64.1,
+    "contestBadges": null,
+    "contestParticipation": [
+        {
+            "attended": true,
+            "rating": 1467.144,
+            "ranking": 15237,
+            "trendDirection": "DOWN",
+            "problemsSolved": 1,
+            "totalProblems": 4,
+            "finishTimeInSeconds": 1749,
+            "contest": {
+                "title": "Biweekly Contest 152",
+                "startTime": 1742049000
+            }
+        },
+        {
+            "attended": true,
+            "rating": 1451.708,
+            "ranking": 11551,
+            "trendDirection": "DOWN",
+            "problemsSolved": 1,
+            "totalProblems": 4,
+            "finishTimeInSeconds": 1534,
+            "contest": {
+                "title": "Biweekly Contest 155",
+                "startTime": 1745677800
+            }
+        },
+        {
+            "attended": true,
+            "rating": 1446.254,
+            "ranking": 10802,
+            "trendDirection": "DOWN",
+            "problemsSolved": 1,
+            "totalProblems": 4,
+            "finishTimeInSeconds": 3637,
+            "contest": {
+                "title": "Biweekly Contest 157",
+                "startTime": 1748097000
+            }
+        }
+    ]
+}
+
+
+
+{
+      "contestId": 83,
+      "contestName": "Codeforces Beta Round 72 (Div. 1 Only)",
+      "handle": "Fefer_Ivan",
+      "rank": 115,
+      "ratingUpdateTimeSeconds": 1305306600,
+      "oldRating": 1878,
+      "newRating": 1933
+    },
+    {
+      "contestId": 93,
+      "contestName": "Codeforces Beta Round 76 (Div. 1 Only)",
+      "handle": "Fefer_Ivan",
+      "rank": 86,
+      "ratingUpdateTimeSeconds": 1309453200,
+      "oldRating": 1933,
+      "newRating": 1971
+    },
+    {
+      "contestId": 109,
+      "contestName": "Codeforces Beta Round 84 (Div. 1 Only)",
+      "handle": "Fefer_Ivan",
+      "rank": 241,
+      "ratingUpdateTimeSeconds": 1314640800,
+      "oldRating": 1971,
+      "newRating": 1931
+    },

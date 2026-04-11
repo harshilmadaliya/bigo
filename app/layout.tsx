@@ -34,7 +34,7 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressContentEditableWarning
     >
-      <body className="min-h-full flex flex-col dark:bg-gray-900 dark:text-white">
+      <body className="min-h-screen bg-zinc-50 text-black dark:bg-zinc-950/95 dark:text-white transition-colors duration-200">
         <MainLayout >{children}</MainLayout>
       </body>
     </html>
