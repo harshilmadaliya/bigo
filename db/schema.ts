@@ -32,7 +32,9 @@ export const userDetails = pgTable("user_details", {
     .primaryKey()
     .references(() => registeredUsers.email, { onDelete: "cascade" }),
 
+  name : text("name"),
   bio: text("bio"),
+  
   country: text("country"),
   college: text("college"),
   degree: text("degree"),

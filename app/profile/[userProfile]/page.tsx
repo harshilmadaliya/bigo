@@ -1,6 +1,8 @@
 // 'use client'
+import { getEmailByUserId } from "@/actions/getEmailFromUserId";
 import UserProfile from "@/components/UserProfile";
 import { UserDataType } from "@/types/UserDataType";
+import { UserDetails } from "@/types/UserDetailsType";
 import axios from "axios";
 import React from "react";
 
@@ -8,6 +10,13 @@ interface PageProps {
   params: {
     userProfile: string;
   };
+}
+
+async function getUserDetailsData(email : string) {
+  const res = await axios.post(`${process.env.NEXT_PUBLIC_BASE_URL}/api/userDetails/getUserDetails` , {
+    email : email
+  })
+  return res.data.data as UserDetails
 }
 
 async function getUserData(userId: string) {
@@ -22,12 +31,16 @@ const page = async ({ params }: PageProps) => {
   // Access slug(userProfile as same as file name)
   const { userProfile } = await params;
   const userData = await getUserData(userProfile) as UserDataType;
+  const {email : email , createdAt :  createdAt} = await getEmailByUserId(userProfile)
+
+  const details = (await getUserDetailsData(email))
+  const userDetails = {...details , createdAt};
   // console.log(data)
 
   return (
     <div>
       <div>
-        <UserProfile userProfile={userProfile as string} data={userData} />
+        <UserProfile userProfile={userProfile as string} userDetails={userDetails as UserDetails} userData={userData} />
       </div>
     </div>
   );
