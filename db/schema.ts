@@ -310,3 +310,21 @@ export const platformProfileRelations = relations(
 //     references : [registeredUserTable.id]
 //   }),
 // }));
+
+
+
+// import { pgTable, text, integer, timestamp } from "drizzle-orm/pg-core";
+
+export const contests = pgTable("contests", {
+  id: text("id").primaryKey(),
+  platform: text("platform"),
+  name: text("name"),
+    startTime: timestamp("start_time"),
+  duration: integer("duration"),
+  url: text("url"),
+});
+
+export const meta = pgTable("meta", {
+  key: text("key").primaryKey(),
+  value: text("value"),
+});
