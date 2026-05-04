@@ -1,4 +1,4 @@
-import { CFFormatedData } from "./CodeForcesProblemSetType"
+import { CFFormatedData } from "./CodeForcesDataTypes"
 import { LeetCodeFromatedData } from "./LeetCodeDataTypes"
 
 export type UserDataType = {

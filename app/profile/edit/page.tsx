@@ -1,5 +1,6 @@
 "use client";
 
+import { UserDetails } from "@/types/UserDetailsType";
 import axios from "axios";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
@@ -21,8 +22,14 @@ export default function page() {
     github: "",
     twitter: "",
   });
+  const [leecodeHandle, setLeecodeHandle] = useState("");
+  const [codeforcesHandle, setCodeforcesHandle] = useState("");
+
+  const [leetcodeProfile, setLeetcodeProfile] = useState("");
+  const [codeforcesProfile, setCodeforcesProfile] = useState("");
 
   const [loading, setLoading] = useState(false);
+  const [connectingLoding, setConnectingLoding] = useState(false);
 
   useEffect(() => {
     if (status !== "authenticated") return;
@@ -33,24 +40,26 @@ export default function page() {
           email: session?.user?.email,
         });
 
-        const data = res.data.data;
-
+        const data = res.data.data as UserDetails;
 
         setForm({
-          name: data.name || "",
-          bio: data.bio || "",
-          country: data.country || "",
-          college: data.college || "",
-          degree: data.degree || "",
-          branch: data.branch || "",
-          yearOfGraduation: data.yearOfGraduation || "",
-          imageUrl: data.imageUrl || "",
-          instagram: data.instagram || "",
-          linkedin: data.linkedin || "",
-          github: data.github || "",
-          twitter: data.twitter || "",
-        })
-        console.log("Data:", data);
+          name: data?.name || "",
+          bio: data?.bio || "",
+          country: data?.country || "",
+          college: data?.college || "",
+          degree: data?.degree || "",
+          branch: data?.branch || "",
+          yearOfGraduation: data?.yearOfGraduation || "",
+          imageUrl: data?.imageUrl || "",
+          instagram: data?.instagram || "",
+          linkedin: data?.linkedin || "",
+          github: data?.github || "",
+          twitter: data?.twitter || "",
+        });
+        setCodeforcesProfile(data.codeforcesProfile);
+        setLeetcodeProfile(data.leetcodeProfile);
+
+        // console.log("Data:", data);
       } catch (err) {
         console.error("Fetch error", err);
       } finally {
@@ -70,6 +79,91 @@ export default function page() {
       ...prev,
       [name]: value,
     }));
+  };
+
+  const handleChangeLeetcode = (e: any) => {
+    setLeetcodeProfile(e.target.value);
+  };
+
+  const handleChangeCodeforces = (e: any) => {
+    setCodeforcesProfile(e.target.value);
+  };
+
+  const connectLeetcode = async (
+    email: string,
+    plateform: string,
+    leetcodeProfile: string,
+  ) => {
+    // console.log(email, plateform, handle);
+    setConnectingLoding(true);
+
+    try {
+
+      // Add User Plateform Profile(Handle) name into DB
+      const updateUserPlatformProfileName = await axios.post(
+        `${process.env.NEXT_PUBLIC_BASE_URL}/api/userDetails/addPlatformProfileName`,
+        {
+          leetcodeProfile: leetcodeProfile,
+          codeforcesProfile: codeforcesProfile,
+          platform: plateform,
+          email: email,
+        },
+      );
+      // console.log(updateUserPlatformProfileName.data)
+
+      // Connect PlateForm (Add plateForm Data into Our DB)
+      const res = await axios.post(
+        `${process.env.NEXT_PUBLIC_BASE_URL}/api/plateform/connectPlatform`,
+        {
+          email: email,
+          platform: plateform,
+          handle: leetcodeProfile,
+        },
+      );
+      // console.log(res.data);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setConnectingLoding(false);
+    }
+  };
+
+  const connectCodeforces = async (
+    email: string,
+    plateform: string,
+    codeforcesProfile: string,
+  ) => {
+    // console.log(plateform)
+    setConnectingLoding(true);
+    try {
+
+      const updateUserPlatformProfileName = await axios.post(
+        `${process.env.NEXT_PUBLIC_BASE_URL}/api/userDetails/addPlatformProfileName`,
+        {
+          leetcodeProfile: leetcodeProfile,
+          codeforcesProfile: codeforcesProfile,
+          platform: plateform,
+          email: email,
+        },
+      );
+      // console.log(updateUserPlatformProfileName.data)
+
+
+      const res = await axios.post(
+        `${process.env.NEXT_PUBLIC_BASE_URL}/api/plateform/connectPlatform`,
+        {
+          email: email,
+          platform: plateform,
+          handle: codeforcesProfile,
+        },
+      );
+      // console.log(res.data);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setConnectingLoding(false);
+    }
+    // console.log(email , plateform , handle)
   };
 
   // 🔹 Submit form
@@ -239,22 +333,47 @@ export default function page() {
         {/* PLATFORM LINKS */}
         <div className="card space-y-5">
           <h2 className="text-lg font-semibold">Connect Platforms</h2>
+          <div className="flex">
+            <Input
+              label="LeetCode Profile Link"
+              name="leetcode"
+              value={leetcodeProfile || "Noting Broooo"}
+              onChange={handleChangeLeetcode}
+              placeholder="LeetCode Username"
+            />
+            <button
+              onClick={() =>
+                connectLeetcode(
+                  session?.user?.email as string,
+                  "leetcode",
+                  leetcodeProfile as string,
+                )
+              }
+            >
+              Connect Leetcode
+            </button>
+          </div>
 
-          {/* <Input
-            label="LeetCode Profile Link"
-            name="leetcode"
-            value={form.leetcode}
-            onChange={handleChange}
-            placeholder="https://leetcode.com/username"
-          />
-
-          <Input
-            label="Codeforces Profile Link"
-            name="codeforces"
-            value={form.codeforces}
-            onChange={handleChange}
-            placeholder="https://codeforces.com/profile/username"
-          /> */}
+          <div className="flex">
+            <Input
+              label="Codeforces Profile Link"
+              name="codeforces"
+              value={codeforcesProfile || "Nothing Broo"}
+              onChange={handleChangeCodeforces}
+              placeholder="Code Forces username"
+            />
+            <button
+              onClick={() =>
+                connectCodeforces(
+                  session?.user?.email as string,
+                  "codeforces",
+                  codeforcesProfile as string,
+                )
+              }
+            >
+              Connect Leetcode
+            </button>
+          </div>
         </div>
 
         {/* BUTTON */}
@@ -278,7 +397,7 @@ function Input({ label, ...props }: any) {
   return (
     <div>
       <Label text={label} />
-      <input {...props}  className="input border" />
+      <input {...props} className="input border" />
     </div>
   );
 }

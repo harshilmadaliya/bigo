@@ -13,4 +13,6 @@ export type UserDetails = {
     linkedin: string
     github:string
     twitter: string
+    leetcodeProfile : string
+    codeforcesProfile : string
 };

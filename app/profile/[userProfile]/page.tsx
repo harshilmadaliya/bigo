@@ -23,7 +23,7 @@ async function getUserData(userId: string) {
   const res = await axios.post(`${process.env.NEXT_PUBLIC_BASE_URL}/api/plateform/fetchPlatformData`, {
     userId: userId,
   });
-
+  // console.log("plateform data :" + res.data.data)
   return res.data;
 }
 
@@ -35,7 +35,7 @@ const page = async ({ params }: PageProps) => {
 
   const details = (await getUserDetailsData(email))
   const userDetails = {...details , createdAt};
-  // console.log(data)
+  // console.log(userProfile)
 
   return (
     <div>

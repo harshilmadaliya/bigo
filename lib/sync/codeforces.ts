@@ -7,7 +7,7 @@ import {
   dailySubmissionActivity,
   streakStats,
 } from "@/db/schema";
-import { CFFormatedData } from "@/types/CodeForcesProblemSetType";
+import { CFFormatedData } from "@/types/CodeForcesDataTypes";
 import { eq } from "drizzle-orm";
 
 export async function syncCodeforcesData(

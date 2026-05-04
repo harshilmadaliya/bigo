@@ -1,4 +1,4 @@
-import { CodeforcesContestRawData, ContestType } from "@/types/contestsType";
+import { CodeforcesContestRawData, ContestType } from "@/types/ContestsType";
 import { getLastTwoMonthsRange } from "./contestFilter";
 import axios from "axios";
 

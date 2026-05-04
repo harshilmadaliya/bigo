@@ -10,7 +10,6 @@ export async function POST(req: NextRequest, res: NextResponse) {
     const { email } = body;
   try {
 
-    const {session} = body
     //const session = await getServerSession();
 
     if (!email) {

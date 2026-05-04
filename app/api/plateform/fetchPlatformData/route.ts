@@ -46,7 +46,7 @@ export async function POST(req: NextRequest, res: NextResponse) {
       result.codeforces = parsed;
     }
   }
-
+  
     return NextResponse.json(
       { message: "All ok", userData: {userId , ...result}},
       { status: 200 },

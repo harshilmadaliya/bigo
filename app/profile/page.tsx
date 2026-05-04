@@ -1,5 +1,5 @@
 'use client'
-import {  codeForcesUserSubmission } from '@/types/CodeForcesProblemSetType';
+import {  codeForcesUserSubmission } from '@/types/CodeForcesDataTypes';
 import axios from 'axios';
 import { useSession } from 'next-auth/react';
 import { redirect } from 'next/navigation';

@@ -17,7 +17,7 @@ type DailyActivity = {
 
 
 
-import { codeForcesUserRating, codeForcesUserSubmission } from "@/types/CodeForcesProblemSetType";
+import { codeForcesUserRating, codeForcesUserSubmission } from "@/types/CodeForcesDataTypes";
 
 // ===============================
 // 🔹 1. Preprocess (DEDUP CORE)

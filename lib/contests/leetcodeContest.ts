@@ -1,4 +1,4 @@
-import { ContestType, LeetcodeContestRawData } from "@/types/contestsType";
+import { ContestType, LeetcodeContestRawData } from "@/types/ContestsType";
 import { getLastTwoMonthsRange } from "./contestFilter";
 import axios from "axios";
 

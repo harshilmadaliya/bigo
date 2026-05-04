@@ -19,7 +19,7 @@ import {
 import {
   codeForcesUserRating,
   codeForcesUserSubmission,
-} from "@/types/CodeForcesProblemSetType";
+} from "@/types/CodeForcesDataTypes";
 import { LeetCodeFromatedData } from "@/types/LeetCodeDataTypes";
 import { getCodeforcesData, getLeetCodeData } from "@/utils/cache";
 

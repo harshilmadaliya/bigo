@@ -47,6 +47,9 @@ export const userDetails = pgTable("user_details", {
   linkedin: text("linkedin"),
   github: text("github"),
   twitter: text("twitter"),
+
+  leetcodeProfile : text("leetcode_profile"),
+  codeforcesProfile : text("codeforces_profile")
 });
 
 
@@ -73,6 +76,114 @@ export const platformProfiles = pgTable(
     uniqueUserPlatform: unique().on(table.userEmail, table.platform),
   })
 );
+
+// ==============================
+// 📊 GLOBAL USER STATS (🔥 NEW)
+// ==============================
+
+export const userGlobalStats = pgTable("user_global_stats", {
+  userEmail: text("user_email")
+    .primaryKey()
+    .references(() => registeredUsers.email, { onDelete: "cascade" }),
+
+  totalSolved: integer("total_solved"),
+  totalEasy: integer("total_easy"),
+  totalMedium: integer("total_medium"),
+  totalHard: integer("total_hard"),
+
+  leetcodeRating: integer("leetcode_rating"),
+  codeforcesRating: integer("codeforces_rating"),
+
+  globalRating: integer("global_rating"), // ⭐ for ranking
+
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+
+// ==============================
+// 🤝 FRIEND SYSTEM
+// ==============================
+
+export const friendships = pgTable(
+  "friendships",
+  {
+    id: serial("id").primaryKey(),
+
+    requesterEmail: text("requester_email")
+      .references(() => registeredUsers.email, { onDelete: "cascade" }),
+
+    receiverEmail: text("receiver_email")
+      .references(() => registeredUsers.email, { onDelete: "cascade" }),
+
+    status: text("status"), // pending, accepted, rejected
+
+    createdAt: timestamp("created_at").defaultNow(),
+  },
+  (table) => ({
+    uniqueFriend: unique().on(
+      table.requesterEmail,
+      table.receiverEmail
+    ),
+  })
+);
+
+
+// ==============================
+// ⚔️ BATTLE ROOM (OWNER BASED)
+// ==============================
+
+export const battleRooms = pgTable("battle_rooms", {
+  id: serial("id").primaryKey(),
+
+  ownerEmail: text("owner_email")
+    .unique() // 🔥 one room per user
+    .references(() => registeredUsers.email, { onDelete: "cascade" }),
+
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// ==============================
+// 👥 BATTLE ROOM MEMBERS
+// ==============================
+
+export const battleRoomMembers = pgTable(
+  "battle_room_members",
+  {
+    id: serial("id").primaryKey(),
+
+    roomId: integer("room_id").references(() => battleRooms.id, {
+      onDelete: "cascade",
+    }),
+
+    userEmail: text("user_email")
+      .references(() => registeredUsers.email, { onDelete: "cascade" }),
+
+    joinedAt: timestamp("joined_at").defaultNow(),
+  },
+  (table) => ({
+    uniqueMember: unique().on(table.roomId, table.userEmail),
+  })
+);
+
+
+// ==============================
+// 📅 DAILY USER STATS (🔥 FAST)
+// ==============================
+
+export const dailyUserStats = pgTable("daily_user_stats", {
+  id: serial("id").primaryKey(),
+
+  userEmail: text("user_email")
+    .references(() => registeredUsers.email, { onDelete: "cascade" }),
+
+  date: text("date"), // YYYY-MM-DD
+
+  submissions: integer("submissions"),
+  problemsSolved: integer("problems_solved"),
+
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 
 // Use Both LeetCode and Codeforces
 // export const platformStats = pgTable("platform_stats", {

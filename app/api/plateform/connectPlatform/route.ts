@@ -8,6 +8,14 @@ export async function POST(req: NextRequest, res: NextResponse) {
   try {
     const { email, platform, handle } = await req.json();
 
+    // // console.log("API Called")
+    // // return;
+
+    // console.log("Email :: "+email)
+    // console.log("LeetCode Profile in connectPlatform API : " + handle)
+    // console.log("Platform in connectPlatform API : " + handle)
+
+
     if (!handle) {
       return NextResponse.json(
         { error: "Enter Plateform User" },
@@ -22,12 +30,12 @@ export async function POST(req: NextRequest, res: NextResponse) {
 
     // isVerified: boolean("is_verified"),
     // lastUpdatedAt: bigint("last_updated_at", { mode: "number" }),
-    console.log("Hellooooo");
+    // console.log("Hellooooo");
     const profile = await getOrCreateProfile(email, platform, handle);
 
     // Step 1.)  -- Fetch Data From PlateForm , Set Done From For LeetCode
     const data = await fetchPlatformData(platform, handle);
-    console.log(data);
+    // console.log(data);
 
     // Step 2.)  -- Add into Databasee In different different Tables(Sync)
     // await syncPlatformData(profileId, data); -- set Up done For CodeForces

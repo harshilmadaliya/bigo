@@ -2,10 +2,14 @@
 
 import { UserDataType } from "@/types/UserDataType";
 import { UserDetails } from "@/types/UserDetailsType";
+import axios from "axios";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
+import CooldownButton from "./CooldownButton";
+import { triggerRefresh, getLastRefresh } from "@/actions/refresh";
+import { useRouter } from "next/navigation";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 interface LeetCodeContestStats {
@@ -113,7 +117,7 @@ function fmtTime(s: number) {
   return `${m}m ${sec}s`;
 }
 function totalCFSolved(stats: CFQuestionStat[]) {
-  return stats.reduce((a, b) => a + b.solvedCount, 0);
+  return stats[0].total;
 }
 
 // ─── Mini SVG Rating Line ─────────────────────────────────────────────────────
@@ -382,6 +386,79 @@ type UserProfileProps = {
   userDetails: UserDetails;
 };
 
+const emptyData = {
+  userData: {
+    codeforces: {
+      codeforcesContestStats: {
+        contestsAttended: 0,
+        bestRank: 0,
+        maxRating: 0,
+        currentRating: 0,
+        currentTitle: "",
+      },
+      codeforcesContestsHistory: [
+        {
+          contestId: 0,
+          contestName: "",
+          handle: "",
+          rank: 0,
+          ratingUpdateTimeSeconds: 0,
+          oldRating: 0,
+          newRating: 0,
+        },
+      ],
+      topicStats: {
+        "": 0,
+      },
+      codeForcesQuestionStats: [
+        {
+          rating: 0,
+          solvedCount: 0,
+          total: 0,
+        },
+      ],
+      dailySubmissionActivity: {
+        "": 0,
+      },
+      streakStats: {
+        maxStreak: 0,
+        totalActiveDays: 0,
+      },
+    },
+    leetcode: {
+      leetcodeContestStats: {
+        contestAttend: 0,
+        contestRating: 0,
+        contestGlobalRanking: 0,
+        totalParticipants: 0,
+        contestTopPercentage: 0,
+      },
+      leetcodeContestsHistory: [
+        {
+          title: "",
+          startTime: 0,
+          ranking: 0,
+          rating: 0,
+          problemsSolved: 0,
+          totalProblems: 0,
+          finishTimeInSeconds: 0,
+        },
+      ],
+      topicStats: {
+        "": 0,
+      },
+      leetCodeQuestionStats: { total: 0, easy: 0, medium: 0, hard: 0 },
+      dailySubmissionActivity: {
+        "": 0,
+      },
+      streakStats: { maxStreak: 0, totalActiveDays: 0 },
+    },
+    userId: "",
+  },
+};
+
+const FIFTEEN_MIN = 30 * 1000;
+
 // ─── Main Component ───────────────────────────────────────────────────────────
 const UserProfile = ({
   userProfile,
@@ -390,14 +467,22 @@ const UserProfile = ({
 }: UserProfileProps) => {
   const { data: session, status } = useSession();
 
+  const router = useRouter();
+
+  const [lastRefresh, setLastRefresh] = useState<any>(null);
+
   const [contestTab, setContestTab] = useState<"lc" | "cf">("lc");
   const [topicTab, setTopicTab] = useState<"lc" | "cf">("lc");
   const [heatTab, setHeatTab] = useState<"lc" | "cf" | "all">("lc");
 
   const data = userData.userData;
 
-  const lc = data.leetcode;
-  const cf = data.codeforces;
+  // console.log("plateform data : "  +data.codeforces)
+  // console.log("plateform data : "  +data.leetcode)
+  // console.log("User Details data : " + userDetails.leetcodeProfile);
+
+  const lc = data.leetcode || emptyData.userData.leetcode;
+  const cf = data.codeforces || emptyData.userData.codeforces;
   const lcTotal = lc.leetCodeQuestionStats.total;
   const cfTotal = totalCFSolved(cf.codeForcesQuestionStats);
   const totalSolved = lcTotal + cfTotal;
@@ -442,6 +527,16 @@ const UserProfile = ({
     1300: "#7c3aed",
   };
 
+  // fetch on Last Refresh
+  useEffect(() => {
+    const fetchData = async () => {
+      const lastRefresh = await getLastRefresh(userDetails.email);
+      setLastRefresh(lastRefresh);
+    };
+
+    fetchData();
+  }, []);
+
   if (status == "loading") {
     return <div>Loding...</div>;
   }
@@ -477,13 +572,15 @@ const UserProfile = ({
               </div>
               <div className="flex flex-wrap gap-3 text-xs text-zinc-400 mb-2">
                 <span>📍 {userDetails.country}</span>
-                <span>🎓 {userDetails.college}· {userDetails.branch}, 3rd year</span>
+                <span>
+                  🎓 {userDetails.college}· {userDetails.branch}, 3rd year
+                </span>
                 <span className="text-emerald-500 font-medium">
                   ● Active today
                 </span>
               </div>
               <div className="text-xs text-zinc-500 dark:text-zinc-400 mb-3 leading-relaxed max-w-md">
-               {userDetails.bio}
+                {userDetails.bio}
               </div>
               <div className="flex flex-wrap gap-2">
                 <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400">
@@ -520,12 +617,30 @@ const UserProfile = ({
           </div>
         </div>
 
-        <div className="">
-          <Link href={"/profile/edit"} className="p-2 border">
-            Edit Profile
-          </Link>
-        </div>
+        {(session?.user as User).userId == userProfile && (
+          <div className="">
+            <Link href={"/profile/edit"} className="p-2 border">
+              Edit Profile
+            </Link>
+          </div>
+        )}
 
+        <CooldownButton
+          cooldownTime={50000}
+          lastRefresh={lastRefresh}
+          onClick={async () => {
+            const res = await triggerRefresh(
+              userDetails.email,
+              userDetails.leetcodeProfile,
+              userDetails.codeforcesProfile,
+              50000,
+            );
+
+            if(res?.success) { 
+              router.refresh(); // THIS updates server data without hard reload
+            }
+          }}
+        />
         {/* ── Top Stats ── */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <StatCard

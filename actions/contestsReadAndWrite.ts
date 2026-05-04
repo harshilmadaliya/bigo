@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/db/index";
 import { contests, meta } from "@/db/schema";
-import { ContestType } from "@/types/contestsType";
+import { ContestType } from "@/types/ContestsType";
 
 export async function saveContestsToDB(data: ContestType[]) {
   // console.log("Into saveContestsToDB")
