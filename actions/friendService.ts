@@ -182,16 +182,18 @@ export async function rejectRequest(
   currentUser: string,
   senderEmail: string
 ) {
-  await db
-    .update(friendships)
-    .set({ status: "rejected" })
-    .where(
-      and(
-        eq(friendships.requesterEmail, senderEmail),
-        eq(friendships.receiverEmail, currentUser),
-        eq(friendships.status, "pending")
-      )
-    );
+  // await db
+  //   .update(friendships)
+  //   .set({ status: "rejected" })
+  //   .where(
+  //     and(
+  //       eq(friendships.requesterEmail, senderEmail),
+  //       eq(friendships.receiverEmail, currentUser),
+  //       eq(friendships.status, "pending")
+  //     )
+  //   );
+
+  await removeFriend(currentUser , senderEmail)
 }
 
 // remove that friend that already friend

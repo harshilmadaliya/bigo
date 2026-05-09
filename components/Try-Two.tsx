@@ -509,11 +509,7 @@ function ProfileTab({ data, details, username, currentUserEmail, avatarUrl }: { 
           </div>
         </div>
         <div>
-          Make Friend
-          <div>
-            
-            <GetUserFriendRelactionshipStatus currentUserEmail={currentUserEmail} friendEmail={details.email} />
-          </div>
+          <GetUserFriendRelactionshipStatus currentUserEmail={currentUserEmail} friendEmail={details.email} />
         </div>
         <div className="border-t border-zinc-100 dark:border-zinc-800 pt-3">
           <div className="flex flex-wrap justify-center gap-2">
