@@ -225,7 +225,7 @@ export type LeetCodeFromatedData = {
     contestTopPercentage: number;
   };
   leetcodeContestsHistory: LCFormatedContestHistory[];
-  topicStats: LCFormatedTopicStats[];
+  topicStats: Record<string, number>;
   leetCodeQuestionStats: {
     total: number;
     easy: number;
