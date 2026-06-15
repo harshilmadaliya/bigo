@@ -1,63 +1,55 @@
 import Link from "next/link";
 import React from "react";
 
-
-// icons
-import { FaLinkedinIn } from "react-icons/fa6";
-import { FaXTwitter } from "react-icons/fa6";
-import { FaInstagram } from "react-icons/fa6";
-
+import { FaLinkedinIn, FaXTwitter, FaInstagram } from "react-icons/fa6";
 
 const info = [
-  { lable: "FAQ", link: "/faq" },
-  { lable: "Contact Us", link: "/contect" },
-  { lable: "Terms", link: "/terms" },
+  { label: "FAQ", link: "/faq" },
+  { label: "Contact Us", link: "/contact" },
+  { label: "Terms", link: "/terms" },
 ];
 
-const sociaInfo = [
-    { lable: "Linked in", link: "/faq" , icon : <FaLinkedinIn  size={22} color="" />},
-    { lable: "X", link: "/contect" , icon :<FaXTwitter size={22}/> },
-    { lable: "instagram", link: "/terms" , icon : <FaInstagram size={22}/>
-},
-]
+const socialInfo = [
+  { label: "LinkedIn", link: "/faq", icon: <FaLinkedinIn size={18} /> },
+  { label: "X", link: "/contact", icon: <FaXTwitter size={18} /> },
+  { label: "Instagram", link: "/terms", icon: <FaInstagram size={18} /> },
+];
 
 const Footer = () => {
   return (
-    <div className="py-5">
-      {/* FAQ , Contact us , Trems */}
-      <div className="flex justify-center">
-        <div className="p-2 flex list-none">
-          {info.map((items, index) => (
-            <li className="px-2" key={index}>
-              <Link className="px-2" href={items.link}>
-                {items.lable}
-              </Link>
-            </li>
+    <footer className="py-8">
+      <div className="max-w-5xl mx-auto px-4">
+        <div className="flex flex-wrap items-center justify-center gap-6 mb-5">
+          {info.map((item, index) => (
+            <Link
+              key={index}
+              href={item.link}
+              className="text-sm text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 transition-colors duration-200"
+            >
+              {item.label}
+            </Link>
           ))}
         </div>
-      </div>
 
-       {/* Social */}
-      <div className="flex justify-center">
-          <div className="flex p-2 list-none">
-            {sociaInfo.map((items , index) => (
-                <li className="px-2" key={index}>
-                    <Link href={items.link}>{items.icon}</Link>
-                </li>
-            ))}
-          </div>
-      </div>
-
-      <hr className="w-1/8 mx-auto my-3"/>
-        
-        {/* Copy right */}
-        <div>
-            <div className="flex justify-center ">
-                <p>@ 2026 Project Name, inc.All rights reserved</p>
-            </div>
+        <div className="flex justify-center gap-4 mb-5">
+          {socialInfo.map((item, index) => (
+            <Link
+              key={index}
+              href={item.link}
+              className="p-2 rounded-xl text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-200/50 dark:hover:bg-zinc-800/50 transition-all duration-200"
+            >
+              {item.icon}
+            </Link>
+          ))}
         </div>
 
-    </div>
+        <div className="flex justify-center">
+          <p className="text-xs text-zinc-400 dark:text-zinc-500">
+            &copy; 2026 DSA Tracker. All rights reserved.
+          </p>
+        </div>
+      </div>
+    </footer>
   );
 };
 

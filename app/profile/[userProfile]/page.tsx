@@ -9,9 +9,9 @@ import { getServerSession } from "next-auth";
 import React from "react";
 
 interface PageProps {
-  params: {
+  params: Promise<{
     userProfile: string;
-  };
+  }>;
 }
 
 async function getUserDetailsData(email : string) {

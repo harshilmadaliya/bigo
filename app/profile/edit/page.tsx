@@ -5,8 +5,9 @@ import axios from "axios";
 import { useSession } from "next-auth/react";
 import { redirect } from "next/navigation";
 import { useEffect, useState } from "react";
+import { PageSkeleton } from "@/components/LoadingSkeleton";
 
-export default function page() {
+export default function Page() {
   const { data: session, status } = useSession();
 
   const [form, setForm] = useState({
@@ -23,16 +24,12 @@ export default function page() {
     github: "",
     twitter: "",
   });
-  const [leecodeHandle, setLeecodeHandle] = useState("");
-  const [codeforcesHandle, setCodeforcesHandle] = useState("");
-   
-
   const [leetcodeProfile, setLeetcodeProfile] = useState("");
   const [codeforcesProfile, setCodeforcesProfile] = useState("");
 
   const [loading, setLoading] = useState(false);
-  const [connectingLoding, setConnectingLoding] = useState(false);
- 
+  const [connectingLoading, setConnectingLoading] = useState(false);
+  const [fetching, setFetching] = useState(true);
 
   useEffect(() => {
     if (status !== "authenticated") return;
@@ -61,155 +58,81 @@ export default function page() {
         });
         setCodeforcesProfile(data.codeforcesProfile);
         setLeetcodeProfile(data.leetcodeProfile);
-
-        // console.log("Data:", data);
       } catch (err) {
         console.error("Fetch error", err);
       } finally {
-        setLoading(false);
+        setFetching(false);
       }
     };
 
     fetchUser();
   }, [status, session]);
-   if(status == "loading"){
-    return <div>Loding...</div>
+
+  if (status === "loading" || fetching) {
+    return <PageSkeleton />;
   }
-  if(status == "unauthenticated"){
-      redirect('/login')
-    }
-  // 🔹 Handle input change
+
+  if (status === "unauthenticated") {
+    redirect("/login");
+  }
+
   const handleChange = (e: any) => {
     const { name, value } = e.target;
-
     if (name === "bio" && value.length > 200) return;
-
-    setForm((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleChangeLeetcode = (e: any) => {
-    setLeetcodeProfile(e.target.value);
-  };
-
-  const handleChangeCodeforces = (e: any) => {
-    setCodeforcesProfile(e.target.value);
-  };
-
-  const connectLeetcode = async (
-    email: string,
-    plateform: string,
-    leetcodeProfile: string,
-  ) => {
-    // console.log(email, plateform, handle);
-    setConnectingLoding(true);
-
+  const connectLeetcode = async (email: string) => {
+    setConnectingLoading(true);
     try {
-
-      // Add User Plateform Profile(Handle) name into DB
-      const updateUserPlatformProfileName = await axios.post(
+      await axios.post(
         `${process.env.NEXT_PUBLIC_BASE_URL}/api/userDetails/addPlatformProfileName`,
-        {
-          leetcodeProfile: leetcodeProfile,
-          codeforcesProfile: codeforcesProfile,
-          platform: plateform,
-          email: email,
-        },
+        { leetcodeProfile, codeforcesProfile, platform: "leetcode", email }
       );
-      // console.log(updateUserPlatformProfileName.data)
-
-      // Connect PlateForm (Add plateForm Data into Our DB)
-      const res = await axios.post(
+      await axios.post(
         `${process.env.NEXT_PUBLIC_BASE_URL}/api/plateform/connectPlatform`,
-        {
-          email: email,
-          platform: plateform,
-          handle: leetcodeProfile,
-        },
+        { email, platform: "leetcode", handle: leetcodeProfile }
       );
-      // console.log(res.data);
     } catch (error) {
       console.log(error);
     } finally {
-      setConnectingLoding(false);
+      setConnectingLoading(false);
     }
   };
 
-  const connectCodeforces = async (
-    email: string,
-    plateform: string,
-    codeforcesProfile: string,
-  ) => {
-    // console.log(plateform)
-    setConnectingLoding(true);
+  const connectCodeforces = async (email: string) => {
+    setConnectingLoading(true);
     try {
-
-      const updateUserPlatformProfileName = await axios.post(
+      await axios.post(
         `${process.env.NEXT_PUBLIC_BASE_URL}/api/userDetails/addPlatformProfileName`,
-        {
-          leetcodeProfile: leetcodeProfile,
-          codeforcesProfile: codeforcesProfile,
-          platform: plateform,
-          email: email,
-        },
+        { leetcodeProfile, codeforcesProfile, platform: "codeforces", email }
       );
-      // console.log(updateUserPlatformProfileName.data)
-
-
-      const res = await axios.post(
+      await axios.post(
         `${process.env.NEXT_PUBLIC_BASE_URL}/api/plateform/connectPlatform`,
-        {
-          email: email,
-          platform: plateform,
-          handle: codeforcesProfile,
-        },
+        { email, platform: "codeforces", handle: codeforcesProfile }
       );
-      // console.log(res.data);
     } catch (error) {
       console.log(error);
     } finally {
-      setConnectingLoding(false);
+      setConnectingLoading(false);
     }
-    // console.log(email , plateform , handle)
   };
 
-  // 🔹 Submit form
   const handleSubmit = async () => {
     try {
       setLoading(true);
-
       const res = await axios.post(
         "/api/userDetails/saveAndUpdateUserDetails",
         {
-          name: form.name,
-          bio: form.bio,
-          country: form.country,
-          college: form.college,
-          degree: form.degree,
-          branch: form.branch,
-          yearOfGraduation: form.yearOfGraduation,
-          imageUrl: form.imageUrl,
-          instagram: form.instagram,
-          linkedin: form.linkedin,
-          github: form.github,
-          twitter: form.twitter,
-
+          ...form,
           email: session?.user?.email,
-        },
+        }
       );
-
-      const data = await res.data;
-
       if (!res.data) {
-        alert(data.error || "Something went wrong");
+        alert(res.data.error || "Something went wrong");
         return;
       }
-
-      // console.log(form.name);
-
-      alert("Profile updated successfully 🚀");
+      alert("Profile updated successfully!");
     } catch (error) {
       console.error(error);
       alert("Error updating profile");
@@ -218,181 +141,125 @@ export default function page() {
     }
   };
 
-  // console.log("Form:: "+form)
-  // if (status == "loading") {
-  //   return <div>Lodinggg....</div>;
-  // }
-
   return (
-    <div className="page px-6 py-10 ">
-      <div className="max-w-4xl mx-auto space-y-8">
-        {/* Header */}
-        <h1 className="text-2xl font-semibold">Edit Profile</h1>
-        <div>{session?.user?.image}</div>
-
-        {/* Profile Card (NON-EDITABLE) */}
-        <div className="card flex items-center gap-6">
-          <div className="w-20 h-20 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white text-2xl font-bold">
-            H
-          </div>
-
-          <div className="flex-1">
-            <p className="label">User ID</p>
-            <p className="font-medium">@karanpatel</p>
-
-            <p className="label mt-2">Email</p>
-            <p className="font-medium">karan@iitb.ac.in</p>
-          </div>
-
-          <p className="text-xs text-gray-400">Locked</p>
+    <div className="min-h-screen py-8 sm:py-12">
+      <div className="max-w-3xl mx-auto px-4 space-y-8">
+        <div className="text-center sm:text-left">
+          <h1 className="text-2xl sm:text-3xl font-bold">Edit Profile</h1>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+            Update your personal information and coding profiles
+          </p>
         </div>
 
-        {/* BASIC INFO */}
-        <div className="card space-y-5">
+        <div className="rounded-2xl bg-white/80 dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 p-6 sm:p-8 space-y-6">
+          <div className="flex items-center gap-4">
+            <div className="w-16 h-16 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white text-xl font-bold shrink-0">
+              {session?.user?.name?.charAt(0) || "U"}
+            </div>
+            <div>
+              <p className="font-medium">{session?.user?.name || "User"}</p>
+              <p className="text-sm text-zinc-500 dark:text-zinc-400">{session?.user?.email}</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="rounded-2xl bg-white/80 dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 p-6 sm:p-8 space-y-6">
           <h2 className="text-lg font-semibold">Basic Information</h2>
-
-          <Input
-            label="Name *"
-            name="name"
-            value={form.name}
-            onChange={handleChange}
-          />
-
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input label="Name *" name="name" value={form.name} onChange={handleChange} />
+            <Input label="Country" name="country" value={form.country} onChange={handleChange} />
+            <Input label="College / University *" name="college" value={form.college} onChange={handleChange} />
+            <Input label="Degree *" name="degree" value={form.degree} onChange={handleChange} />
+            <Input label="Branch *" name="branch" value={form.branch} onChange={handleChange} />
+            <Input label="Year of Graduation *" type="number" name="yearOfGraduation" value={form.yearOfGraduation} onChange={handleChange} />
+          </div>
           <div>
             <Label text="Bio (max 200 chars)" />
             <textarea
               name="bio"
               value={form.bio}
               onChange={handleChange}
-              className="input h-24 resize-none border"
+              rows={3}
+              className="w-full rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800/50 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all duration-200 resize-none"
             />
-            <p className="text-xs text-gray-400 mt-1">{form.bio?.length}/200</p>
+            <p className="text-xs text-zinc-400 mt-1 text-right">{form.bio?.length}/200</p>
           </div>
         </div>
 
-        {/* EDUCATION */}
-        <div className="card space-y-5">
-          <h2 className="text-lg font-semibold">Educational Details</h2>
-
-          <Input
-            label="Country"
-            name="country"
-            value={form.country}
-            onChange={handleChange}
-          />
-          <Input
-            label="School / College / University *"
-            name="college"
-            value={form.college}
-            onChange={handleChange}
-          />
-          <Input
-            label="Degree *"
-            name="degree"
-            value={form.degree}
-            onChange={handleChange}
-          />
-          <Input
-            label="Branch *"
-            name="branch"
-            value={form.branch}
-            onChange={handleChange}
-          />
-
-          <Input
-            label="Year of Graduation *"
-            type="number"
-            name="yearOfGraduation"
-            value={form.yearOfGraduation}
-            onChange={handleChange}
-          />
-          <Input
-            label="image *"
-            name="imageUrl"
-            value={form.imageUrl}
-            onChange={handleChange}
-          />
-
-          <Input
-            label="instagram *"
-            name="instagram"
-            value={form.instagram}
-            onChange={handleChange}
-          />
-          <Input
-            label="linkedin *"
-            name="linkedin"
-            value={form.linkedin}
-            onChange={handleChange}
-          />
-          <Input
-            label="github *"
-            name="github"
-            value={form.github}
-            onChange={handleChange}
-          />
-          <Input
-            label="twitter *"
-            name="twitter"
-            value={form.twitter}
-            onChange={handleChange}
-          />
+        <div className="rounded-2xl bg-white/80 dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 p-6 sm:p-8 space-y-6">
+          <h2 className="text-lg font-semibold">Social Links</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input label="Instagram" name="instagram" value={form.instagram} onChange={handleChange} placeholder="Instagram URL" />
+            <Input label="LinkedIn" name="linkedin" value={form.linkedin} onChange={handleChange} placeholder="LinkedIn URL" />
+            <Input label="GitHub" name="github" value={form.github} onChange={handleChange} placeholder="GitHub URL" />
+            <Input label="Twitter" name="twitter" value={form.twitter} onChange={handleChange} placeholder="Twitter URL" />
+            <Input label="Image URL" name="imageUrl" value={form.imageUrl} onChange={handleChange} placeholder="Profile image URL" />
+          </div>
         </div>
 
-        {/* PLATFORM LINKS */}
-        <div className="card space-y-5">
+        <div className="rounded-2xl bg-white/80 dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 p-6 sm:p-8 space-y-6">
           <h2 className="text-lg font-semibold">Connect Platforms</h2>
-          <div className="flex">
-            <Input
-              label="LeetCode Profile Link"
-              name="leetcode"
-              value={leetcodeProfile || "Noting Broooo"}
-              onChange={handleChangeLeetcode}
-              placeholder="LeetCode Username"
-            />
-            <button
-              onClick={() =>
-                connectLeetcode(
-                  session?.user?.email as string,
-                  "leetcode",
-                  leetcodeProfile as string,
-                )
-              }
-            >
-              Connect Leetcode
-            </button>
-          </div>
 
-          <div className="flex">
-            <Input
-              label="Codeforces Profile Link"
-              name="codeforces"
-              value={codeforcesProfile || "Nothing Broo"}
-              onChange={handleChangeCodeforces}
-              placeholder="Code Forces username"
-            />
-            <button
-              onClick={() =>
-                connectCodeforces(
-                  session?.user?.email as string,
-                  "codeforces",
-                  codeforcesProfile as string,
-                )
-              }
-            >
-              Connect Leetcode
-            </button>
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row gap-3">
+              <div className="flex-1">
+                <Label text="LeetCode Username" />
+                <input
+                  name="leetcode"
+                  value={leetcodeProfile}
+                  onChange={(e) => setLeetcodeProfile(e.target.value)}
+                  placeholder="LeetCode username"
+                  className="w-full rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800/50 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all duration-200"
+                />
+              </div>
+              <button
+                onClick={() => connectLeetcode(session?.user?.email as string)}
+                disabled={connectingLoading || !leetcodeProfile}
+                className="sm:mt-6 px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white text-sm font-medium hover:opacity-90 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              >
+                {connectingLoading ? "Connecting..." : "Connect"}
+              </button>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-3">
+              <div className="flex-1">
+                <Label text="Codeforces Handle" />
+                <input
+                  name="codeforces"
+                  value={codeforcesProfile}
+                  onChange={(e) => setCodeforcesProfile(e.target.value)}
+                  placeholder="Codeforces handle"
+                  className="w-full rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800/50 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all duration-200"
+                />
+              </div>
+              <button
+                onClick={() => connectCodeforces(session?.user?.email as string)}
+                disabled={connectingLoading || !codeforcesProfile}
+                className="sm:mt-6 px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-500 to-purple-500 text-white text-sm font-medium hover:opacity-90 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              >
+                {connectingLoading ? "Connecting..." : "Connect"}
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* BUTTON */}
         <div className="flex justify-end">
           <button
             onClick={handleSubmit}
             disabled={loading}
-            className="button-primary disabled:opacity-50"
+            className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold shadow-lg shadow-blue-500/20 hover:shadow-blue-500/40 hover:scale-[1.02] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
-            {loading ? <p>"Saving..." </p> : <p>"Save Changes"</p>}
+            {loading ? (
+              <span className="flex items-center gap-2">
+                <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                </svg>
+                Saving...
+              </span>
+            ) : (
+              "Save Changes"
+            )}
           </button>
         </div>
       </div>
@@ -400,17 +267,18 @@ export default function page() {
   );
 }
 
-/* ---------------- COMPONENTS ---------------- */
-
 function Input({ label, ...props }: any) {
   return (
     <div>
       <Label text={label} />
-      <input {...props} className="input border" />
+      <input
+        {...props}
+        className="w-full rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800/50 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all duration-200"
+      />
     </div>
   );
 }
 
 function Label({ text }: { text: string }) {
-  return <label className="label">{text}</label>;
+  return <label className="block text-sm font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">{text}</label>;
 }

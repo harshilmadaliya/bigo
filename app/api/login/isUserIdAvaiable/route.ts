@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 // import { URL } from "url";
 
-export async function GET(req: NextRequest, res: NextResponse) {
+export async function GET(req: NextRequest) {
   const url = new URL(req.url);
   const userInputId = url.searchParams.get("userId");
 
@@ -21,3 +21,4 @@ export async function GET(req: NextRequest, res: NextResponse) {
     available: existing.length === 0,
   });
 }
+

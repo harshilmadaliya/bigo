@@ -538,7 +538,34 @@ const UserProfile = ({
   }, []);
 
   if (status == "loading") {
-    return <div>Loding...</div>;
+    return (
+      <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950">
+        <div className="max-w-4xl mx-auto px-4 py-8 space-y-4 animate-pulse">
+          <div className="rounded-2xl bg-white/80 dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 p-5">
+            <div className="flex gap-4 items-start mb-4">
+              <div className="w-16 h-16 rounded-full bg-zinc-200 dark:bg-zinc-700" />
+              <div className="space-y-2 flex-1">
+                <div className="h-5 w-40 rounded bg-zinc-200 dark:bg-zinc-700" />
+                <div className="h-3 w-24 rounded bg-zinc-200 dark:bg-zinc-700" />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="h-20 rounded-xl bg-zinc-200 dark:bg-zinc-700" />
+              ))}
+            </div>
+          </div>
+          <div className="rounded-2xl bg-white/80 dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 p-5">
+            <div className="h-4 w-1/4 rounded bg-zinc-200 dark:bg-zinc-700 mb-4" />
+            <div className="space-y-2">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <div key={i} className="h-3 w-full rounded bg-zinc-200 dark:bg-zinc-700" />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (

@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 // let submissionsData = null as any;
 
-export async function POST(req: NextRequest, res: NextResponse) {
+export async function POST(req: NextRequest) {
   const body = await req.json();
 
   const { userId } = body;

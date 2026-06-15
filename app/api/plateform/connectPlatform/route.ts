@@ -4,7 +4,7 @@ import { getOrCreateProfile, saveSnapshot } from "@/lib/sync/common";
 import { syncLeetCodeData } from "@/lib/sync/leetcode";
 import { NextRequest, NextResponse } from "next/server";
 
-export async function POST(req: NextRequest, res: NextResponse) {
+export async function POST(req: NextRequest) {
   try {
     const { email, platform, handle } = await req.json();
 
@@ -55,3 +55,4 @@ export async function POST(req: NextRequest, res: NextResponse) {
     return NextResponse.json({ success: false, message: error });
   }
 }
+

@@ -5,7 +5,7 @@ import { db } from "@/db";
 import { userDetails } from "@/db/schema";
 import { eq } from "drizzle-orm";
 
-export async function POST(req: NextRequest, res: NextResponse) {
+export async function POST(req: NextRequest) {
     const body = await req.json();
     const { email } = body;
   try {
@@ -34,3 +34,4 @@ export async function POST(req: NextRequest, res: NextResponse) {
     );
   }
 }
+
