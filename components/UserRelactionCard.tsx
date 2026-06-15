@@ -27,10 +27,10 @@ const UserRelactionCard = ({ user, myEmail }: any) => {
         <p className="text-xs">{user.college}</p>
       </div>
 
-      <div><Link href={`/friends/${user.userId}`}>View Profile</Link></div>
+      {myEmail ? <div><Link href={`/friends/${user.userId}`}>View Profile</Link></div> : <div><Link href={`/profile/${user.userId}`}>View Profile</Link></div>}
 
       {/* 🔥 STATUS BUTTON */}
-      <div>
+      {myEmail && <div>
         {user.status === "none" && (
           <button
             onClick={() => sendRequest(myEmail, user.email)}
@@ -58,7 +58,7 @@ const UserRelactionCard = ({ user, myEmail }: any) => {
         {user.status === "accepted" && (
           <button className="bg-green-500 px-3 rounded">Friends</button>
         )}
-      </div>
+      </div>}
     </div>
   );
 };

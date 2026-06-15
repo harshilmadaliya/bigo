@@ -1,4 +1,4 @@
-"use server"
+"use server";
 import { db } from "@/db/index";
 import { friendships } from "@/db/schema";
 import { registeredUsers } from "@/db/schema";
@@ -6,10 +6,8 @@ import { and, or, eq } from "drizzle-orm";
 
 export async function getFriendshipStatus(
   currentUser: string,
-  targetUser: string
-): Promise<
-  "accepted" | "pending_sent" | "pending_received" | "none"
-> {
+  targetUser: string,
+): Promise<"accepted" | "pending_sent" | "pending_received" | "none"> {
   const result = await db
     .select()
     .from(friendships)
@@ -17,13 +15,13 @@ export async function getFriendshipStatus(
       or(
         and(
           eq(friendships.requesterEmail, currentUser),
-          eq(friendships.receiverEmail, targetUser)
+          eq(friendships.receiverEmail, targetUser),
         ),
         and(
           eq(friendships.requesterEmail, targetUser),
-          eq(friendships.receiverEmail, currentUser)
-        )
-      )
+          eq(friendships.receiverEmail, currentUser),
+        ),
+      ),
     )
     .limit(1);
 
@@ -44,9 +42,6 @@ export async function getFriendshipStatus(
   return "none";
 }
 
-
-
-
 export async function getAllFriends(currentUser: string) {
   const result = await db
     .select({
@@ -64,17 +59,17 @@ export async function getAllFriends(currentUser: string) {
       registeredUsers,
       or(
         eq(friendships.requesterEmail, registeredUsers.email),
-        eq(friendships.receiverEmail, registeredUsers.email)
-      )
+        eq(friendships.receiverEmail, registeredUsers.email),
+      ),
     )
     .where(
       and(
         or(
           eq(friendships.requesterEmail, currentUser),
-          eq(friendships.receiverEmail, currentUser)
+          eq(friendships.receiverEmail, currentUser),
         ),
-        eq(friendships.status, "accepted")
-      )
+        eq(friendships.status, "accepted"),
+      ),
     );
 
   // 🧠 clean output → return only "other user"
@@ -82,9 +77,7 @@ export async function getAllFriends(currentUser: string) {
     .map((row) => {
       const isMeRequester = row.requester === currentUser;
 
-      const friendEmail = isMeRequester
-        ? row.receiver
-        : row.requester;
+      const friendEmail = isMeRequester ? row.receiver : row.requester;
 
       if (friendEmail === currentUser) return null;
 
@@ -100,7 +93,6 @@ export async function getAllFriends(currentUser: string) {
   return friends;
 }
 
-
 export async function getPendingRequests(currentUser: string) {
   const result = await db
     .select({
@@ -114,18 +106,17 @@ export async function getPendingRequests(currentUser: string) {
     .from(friendships)
     .leftJoin(
       registeredUsers,
-      eq(friendships.requesterEmail, registeredUsers.email)
+      eq(friendships.requesterEmail, registeredUsers.email),
     )
     .where(
       and(
         eq(friendships.receiverEmail, currentUser),
-        eq(friendships.status, "pending")
-      )
+        eq(friendships.status, "pending"),
+      ),
     );
 
   return result;
 }
-
 
 export async function getSentRequests(currentUser: string) {
   const result = await db
@@ -140,31 +131,50 @@ export async function getSentRequests(currentUser: string) {
     .from(friendships)
     .leftJoin(
       registeredUsers,
-      eq(friendships.receiverEmail, registeredUsers.email)
+      eq(friendships.receiverEmail, registeredUsers.email),
     )
     .where(
       and(
         eq(friendships.requesterEmail, currentUser),
-        eq(friendships.status, "pending")
-      )
+        eq(friendships.status, "pending"),
+      ),
     );
 
   return result;
 }
 
-
 // Neww Thingsss...
-export async function makeRequest(fromEmail : string , toEmail : string){
+export async function makeRequest(fromEmail: string, toEmail: string) {
+  const existing = await db
+    .select()
+    .from(friendships)
+    .where(
+      or(
+        and(
+          eq(friendships.requesterEmail, fromEmail),
+          eq(friendships.receiverEmail, toEmail),
+        ),
+        and(
+          eq(friendships.requesterEmail, toEmail),
+          eq(friendships.receiverEmail, fromEmail),
+        ),
+      ),
+    )
+    .limit(1);
+
+  if (existing.length > 0) {
+    return;
+  }
   await db.insert(friendships).values({
-      requesterEmail: fromEmail,
-      receiverEmail: toEmail,
-      status: "pending",
-    });
+    requesterEmail: fromEmail,
+    receiverEmail: toEmail,
+    status: "pending",
+  });
 }
 
 export async function acceptRequest(
   currentUserEmail: string,
-  requestSenderEmail: string
+  requestSenderEmail: string,
 ) {
   await db
     .update(friendships)
@@ -173,15 +183,12 @@ export async function acceptRequest(
       and(
         eq(friendships.requesterEmail, requestSenderEmail),
         eq(friendships.receiverEmail, currentUserEmail),
-        eq(friendships.status, "pending")
-      )
+        eq(friendships.status, "pending"),
+      ),
     );
 }
 
-export async function rejectRequest(
-  currentUser: string,
-  senderEmail: string
-) {
+export async function rejectRequest(currentUser: string, senderEmail: string) {
   // await db
   //   .update(friendships)
   //   .set({ status: "rejected" })
@@ -193,23 +200,23 @@ export async function rejectRequest(
   //     )
   //   );
 
-  await removeFriend(currentUser , senderEmail)
+  await removeFriend(currentUser, senderEmail);
 }
 
 // remove that friend that already friend
-export async function removeFriend(currentUserEmail : any, friendEmail : any){
+export async function removeFriend(currentUserEmail: any, friendEmail: any) {
   const deleted = await db
     .delete(friendships)
     .where(
       or(
         and(
           eq(friendships.requesterEmail, currentUserEmail),
-          eq(friendships.receiverEmail, friendEmail)
+          eq(friendships.receiverEmail, friendEmail),
         ),
         and(
           eq(friendships.requesterEmail, friendEmail),
-          eq(friendships.receiverEmail, currentUserEmail)
-        )
-      )
-    )
+          eq(friendships.receiverEmail, currentUserEmail),
+        ),
+      ),
+    );
 }

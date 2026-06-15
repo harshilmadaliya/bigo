@@ -3,6 +3,7 @@
 import { UserDetails } from "@/types/UserDetailsType";
 import axios from "axios";
 import { useSession } from "next-auth/react";
+import { redirect } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export default function page() {
@@ -24,12 +25,14 @@ export default function page() {
   });
   const [leecodeHandle, setLeecodeHandle] = useState("");
   const [codeforcesHandle, setCodeforcesHandle] = useState("");
+   
 
   const [leetcodeProfile, setLeetcodeProfile] = useState("");
   const [codeforcesProfile, setCodeforcesProfile] = useState("");
 
   const [loading, setLoading] = useState(false);
   const [connectingLoding, setConnectingLoding] = useState(false);
+ 
 
   useEffect(() => {
     if (status !== "authenticated") return;
@@ -69,6 +72,12 @@ export default function page() {
 
     fetchUser();
   }, [status, session]);
+   if(status == "loading"){
+    return <div>Loding...</div>
+  }
+  if(status == "unauthenticated"){
+      redirect('/login')
+    }
   // 🔹 Handle input change
   const handleChange = (e: any) => {
     const { name, value } = e.target;
@@ -210,9 +219,9 @@ export default function page() {
   };
 
   // console.log("Form:: "+form)
-  if (status == "loading") {
-    return <div>Lodinggg....</div>;
-  }
+  // if (status == "loading") {
+  //   return <div>Lodinggg....</div>;
+  // }
 
   return (
     <div className="page px-6 py-10 ">

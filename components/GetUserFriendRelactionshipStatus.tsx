@@ -5,6 +5,7 @@ import {
   acceptRequest,
   rejectRequest,
   makeRequest,
+  removeFriend,
   getFriendshipStatus,
 } from "@/actions/friendService";
 import {
@@ -61,8 +62,7 @@ const GetUserFriendRelactionshipStatus = ({
   }, [currentUserEmail, friendEmail]);
 
   // =========================
-  // SEND REQUEST
-  // =========================
+  // SEND REQUEST function
   const handleSendRequest = () => {
     startTransition(async () => {
       try {
@@ -76,8 +76,7 @@ const GetUserFriendRelactionshipStatus = ({
   };
 
   // =========================
-  // ACCEPT REQUEST
-  // =========================
+  // ACCEPT REQUEST function
   const handleAccept = () => {
     startTransition(async () => {
       try {
@@ -91,8 +90,7 @@ const GetUserFriendRelactionshipStatus = ({
   };
 
   // =========================
-  // REJECT REQUEST
-  // =========================
+  // REJECT REQUEST Function
   const handleReject = () => {
     startTransition(async () => {
       try {
@@ -106,8 +104,21 @@ const GetUserFriendRelactionshipStatus = ({
   };
 
   // =========================
-  // LOADING
+  // Remove Friend Function
+  const handleRemoveFriend = () => {
+  startTransition(async () => {
+    try {
+      await removeFriend(currentUserEmail, friendEmail);
+
+      setStatus("none");
+    } catch (error) {
+      console.log(error);
+    }
+  });
+};
+
   // =========================
+  // LOADING
   if (loading) {
     return (
       <div className="h-11 w-40 rounded-xl bg-zinc-800 animate-pulse border border-zinc-700" />
@@ -115,23 +126,36 @@ const GetUserFriendRelactionshipStatus = ({
   }
 
   // =========================
-  // FRIENDS
-  // =========================
+  // FRIENDS And Remove Friend
   if (status === "accepted") {
-    return (
+  return (
+    <div className="flex items-center gap-3">
       <button
         disabled
-        className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-2.5 text-sm font-medium text-emerald-400 backdrop-blur-sm"
+        className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-2.5 text-sm font-medium text-emerald-400"
       >
         <UserCheck size={18} />
         Friends
       </button>
-    );
-  }
+
+      <button
+        onClick={handleRemoveFriend}
+        disabled={isPending}
+        className="flex items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-5 py-2.5 text-sm font-medium text-red-400 transition-all hover:bg-red-500/20 disabled:opacity-70"
+      >
+        {isPending ? (
+          <Loader2 size={18} className="animate-spin" />
+        ) : (
+          <X size={18} />
+        )}
+        Remove
+      </button>
+    </div>
+  );
+}
 
   // =========================
   // REQUEST SENT
-  // =========================
   if (status === "pending_sent") {
     return (
       <button
@@ -146,7 +170,6 @@ const GetUserFriendRelactionshipStatus = ({
 
   // =========================
   // REQUEST RECEIVED
-  // =========================
   if (status === "pending_received") {
     return (
       <div className="flex items-center gap-3">
@@ -183,7 +206,6 @@ const GetUserFriendRelactionshipStatus = ({
 
   // =========================
   // ADD REQUEST
-  // =========================
   return (
     <button
       onClick={handleSendRequest}

@@ -1,9 +1,11 @@
 // 'use client'
 import { getEmailByUserId } from "@/actions/getEmailFromUserId";
 import UserProfile from "@/components/UserProfile";
+import { authOpctions } from "@/lib/auth";
 import { UserDataType } from "@/types/UserDataType";
 import { UserDetails } from "@/types/UserDetailsType";
 import axios from "axios";
+import { getServerSession } from "next-auth";
 import React from "react";
 
 interface PageProps {
@@ -28,6 +30,12 @@ async function getUserData(userId: string) {
 }
 
 const page = async ({ params }: PageProps) => {
+  //User is Log in or not (This can see the user)
+  // const session = await getServerSession(authOpctions);
+  
+  //   if (session?.user?.email == null || "") {
+  //     return <div>Pls Loginnn this is new</div>;
+  //   }
   // Access slug(userProfile as same as file name)
   const { userProfile } = await params;
   const userData = await getUserData(userProfile) as UserDataType;

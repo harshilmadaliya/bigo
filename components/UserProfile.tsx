@@ -551,10 +551,10 @@ const UserProfile = ({
               <div className="w-16 h-16 rounded-full bg-amber-50 dark:bg-amber-900/30 flex items-center justify-center text-2xl font-bold text-amber-600 dark:text-amber-400 border-2 border-amber-200 dark:border-amber-800">
                 <Image
                   className="rounded-full"
-                  src={`${session?.user?.image}`}
+                  src={`${userDetails.imageUrl || "None"}`}
                   width={200}
                   height={200}
-                  alt={session?.user?.name as string}
+                  alt={userDetails.name as string || "None"}
                 />
               </div>
               <div className="absolute inset-[-3px] rounded-full border-2 border-amber-400/60 pointer-events-none" />
@@ -617,7 +617,7 @@ const UserProfile = ({
           </div>
         </div>
 
-        {(session?.user as User).userId == userProfile && (
+        {(session?.user as User)?.userId == userProfile && (
           <div className="">
             <Link href={"/profile/edit"} className="p-2 border">
               Edit Profile

@@ -508,6 +508,7 @@ function ProfileTab({ data, details, username, currentUserEmail, avatarUrl }: { 
             </div>
           </div>
         </div>
+        {/* Friend RelactionShip */}
         <div>
           <GetUserFriendRelactionshipStatus currentUserEmail={currentUserEmail} friendEmail={details.email} />
         </div>

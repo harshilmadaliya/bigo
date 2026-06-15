@@ -36,9 +36,9 @@ export default function FriendsPage() {
     return <div>Lodingggg..</div>
   }
 
-  if(status == "unauthenticated"){
-    return <div>Pls Loginnn</div>
-  }
+  // if(status == "unauthenticated"){
+  //   return <div>Pls Loginnn</div>
+  // }
 
   return (
     <div className="p-6 max-w-5xl mx-auto space-y-6">
