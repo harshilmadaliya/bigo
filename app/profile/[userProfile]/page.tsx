@@ -6,6 +6,7 @@ import { UserDataType } from "@/types/UserDataType";
 import { UserDetails } from "@/types/UserDetailsType";
 import axios from "axios";
 import { getServerSession } from "next-auth";
+import { redirect } from "next/navigation";
 import React from "react";
 
 interface PageProps {
@@ -20,6 +21,8 @@ async function getUserDetailsData(email : string) {
   })
   return res.data.data as UserDetails
 }
+
+
 
 async function getUserData(userId: string) {
   const res = await axios.post(`${process.env.NEXT_PUBLIC_BASE_URL}/api/plateform/fetchPlatformData`, {
@@ -38,12 +41,20 @@ const page = async ({ params }: PageProps) => {
   //   }
   // Access slug(userProfile as same as file name)
   const { userProfile } = await params;
-  const userData = await getUserData(userProfile) as UserDataType;
+  
   const {email : email , createdAt :  createdAt} = await getEmailByUserId(userProfile)
 
+  if (!email) {
+    return <div>Not user Found</div>
+  }
+  const userData = await getUserData(userProfile) as UserDataType;
+  
+  
   const details = (await getUserDetailsData(email))
   const userDetails = {...details , createdAt};
   // console.log(userProfile)
+  console.log(userData.userData)
+  // console.log(userDetails)
 
   return (
     <div>

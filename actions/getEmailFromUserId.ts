@@ -11,5 +11,5 @@ export const getEmailByUserId = async (useId: any) => {
     .where(eq(registeredUsers.userId, useId))
     .limit(1);
 
-  return ({email : user[0].email , createdAt : user[0].createdAt});
+  return ({email : user[0]?.email , createdAt : user[0]?.createdAt});
 };

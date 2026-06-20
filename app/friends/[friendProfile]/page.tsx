@@ -5,6 +5,7 @@ import { UserDataType } from "@/types/UserDataType";
 import { UserDetails } from "@/types/UserDetailsType";
 import axios from "axios";
 import { getServerSession } from "next-auth";
+import { redirect } from "next/navigation";
 
 type PageProps = {
   params: Promise<{
@@ -33,8 +34,15 @@ const Page = async ({ params }: PageProps) => {
 
   const { friendProfile } = await params;
 
-  const userData = await getUserData(friendProfile);
   const { email, createdAt } = await getEmailByUserId(friendProfile);
+  if(!session){
+    return redirect('/login');
+  }
+  if(!email){
+    return <div>Not user found</div>
+  }
+  
+  const userData = await getUserData(friendProfile);
 
   const details = await getUserDetailsData(email);
   const userDetails = { ...details, createdAt } as UserDetails;
