@@ -53,7 +53,7 @@ const page = async ({ params }: PageProps) => {
   const details = (await getUserDetailsData(email))
   const userDetails = {...details , createdAt};
   // console.log(userProfile)
-  console.log(userData.userData)
+  // console.log(userData.userData)
   // console.log(userDetails)
 
   return (
