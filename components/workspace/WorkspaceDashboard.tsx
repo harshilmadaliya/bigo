@@ -17,6 +17,7 @@ import {
   EligibleFriend,
 } from "@/types/WorkspaceTypes";
 import WorkspaceComparisonTable from "./WorkspaceComparisonTable";
+import RefreshButton from "@/components/RefreshButton";
 import { PageSkeleton } from "@/components/LoadingSkeleton";
 
 export default function WorkspaceDashboard() {
@@ -33,6 +34,7 @@ export default function WorkspaceDashboard() {
   const [eligibleFriends, setEligibleFriends] = useState<EligibleFriend[]>([]);
   const [showAddPanel, setShowAddPanel] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [lodingButtonEmail, setLodingButtonEmail] = useState("")
 
   const fetchData = useCallback(async () => {
     if (!email || !userId) return;
@@ -63,7 +65,7 @@ export default function WorkspaceDashboard() {
         }))
       );
 
-      const eligible = (await getEligibleFriends(email)).filter(Boolean) as EligibleFriend[];
+      const eligible = (await getEligibleFriends(email)).filter((friendEmail : any)  => friendEmail && friendEmail !== email) as EligibleFriend[];
       setEligibleFriends(eligible);
     } catch (err) {
       console.error("Failed to load workspace:", err);
@@ -85,6 +87,7 @@ export default function WorkspaceDashboard() {
   const handleAddFriend = async (friendEmail: string) => {
     if (!email) return;
     setAdding(true);
+    setLodingButtonEmail(friendEmail);
     try {
       await addFriendToRoom(email, friendEmail);
       await fetchData();
@@ -126,6 +129,11 @@ export default function WorkspaceDashboard() {
             <span className="text-sm text-zinc-500 dark:text-zinc-400">
               {members.length}/4 friends
             </span>
+            <RefreshButton
+              userEmails={[email].concat(members.map((m) => m.email)).filter(Boolean) as string[]}
+              cooldownSeconds={60}
+              variant="icon"
+            />
             {!isFull && (
               <button
                 onClick={() => setShowAddPanel(!showAddPanel)}
@@ -169,7 +177,7 @@ export default function WorkspaceDashboard() {
                       disabled={adding}
                       className="text-xs px-3 py-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-medium hover:opacity-90 transition-all disabled:opacity-50 cursor-pointer"
                     >
-                      {adding ? "Adding..." : "Add"}
+                      {(adding && f.email == lodingButtonEmail) ? "Adding..." : "Add"}
                     </button>
                   </div>
                 ))}
@@ -185,7 +193,7 @@ export default function WorkspaceDashboard() {
             </div>
             <div>
               <p className="text-sm font-semibold">
-                {session?.user?.name || "You"}
+                {session?.user?.name || "Yu"}
               </p>
               <p className="text-[11px] text-blue-100">@{userId} (You)</p>
             </div>

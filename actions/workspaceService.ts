@@ -103,6 +103,6 @@ export async function getEligibleFriends(ownerEmail: string) {
     .where(eq(battleRoomMembers.roomId, room.id));
 
   const memberEmails = new Set(members.map((m) => m.userEmail));
-
+   
   return friends.filter((f) => f !== null && !memberEmails.has(f.email));
 }

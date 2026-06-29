@@ -47,9 +47,6 @@ export async function triggerRefresh(
         };
       }
 
-      // console.log("till All right");
-      // console.log("LeetCode Profile in refresh : " + leetcodeProfile)
-
       // Add FetchPlateform Data api
       const res = await axios.post(
         `${process.env.NEXT_PUBLIC_BASE_URL}/api/plateform/connectPlatform`,
@@ -83,4 +80,59 @@ export async function triggerRefresh(
   } catch (error) {
     console.log("Error in Trigger function : " + error);
   }
+}
+
+export async function triggerBatchRefresh(userEmails: string[]) {
+  const results: { email: string; success: boolean; error?: string }[] = [];
+
+  for (const email of userEmails) {
+    try {
+      const details = await db.query.userDetails.findFirst({
+        where: (fields, { eq }) => eq(fields.email, email),
+      });
+
+      const lcHandle = details?.leetcodeProfile || "";
+      const cfHandle = details?.codeforcesProfile || "";
+
+      if (lcHandle) {
+        await axios.post(
+          `${process.env.NEXT_PUBLIC_BASE_URL}/api/plateform/connectPlatform`,
+          { email, platform: "leetcode", handle: lcHandle },
+        );
+      }
+
+      if (cfHandle) {
+        await axios.post(
+          `${process.env.NEXT_PUBLIC_BASE_URL}/api/plateform/connectPlatform`,
+          { email, platform: "codeforces", handle: cfHandle },
+        );
+      }
+
+      const existing = await db
+        .select()
+        .from(refreshLogs)
+        .where(eq(refreshLogs.userEmail, email))
+        .limit(1);
+
+      if (existing.length > 0) {
+        await db
+          .update(refreshLogs)
+          .set({ lastRefresh: new Date() })
+          .where(eq(refreshLogs.userEmail, email));
+      } else {
+        await db.insert(refreshLogs).values({
+          userEmail: email,
+          lastRefresh: new Date(),
+        });
+      }
+
+      results.push({ email, success: true });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unknown error";
+      console.log(`Error refreshing ${email}: ${message}`);
+      results.push({ email, success: false, error: message });
+    }
+  }
+
+  return results;
 }

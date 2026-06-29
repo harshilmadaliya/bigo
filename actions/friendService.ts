@@ -74,15 +74,11 @@ export async function getAllFriends(currentUser: string) {
 
   // 🧠 clean output → return only "other user"
   const friends = result
+    .filter((row) => row.email !== currentUser)
     .map((row) => {
-      const isMeRequester = row.requester === currentUser;
-
-      const friendEmail = isMeRequester ? row.receiver : row.requester;
-
-      if (friendEmail === currentUser) return null;
-
+     
       return {
-        email: friendEmail,
+        email: row.email,
         name: row.name,
         userId: row.userId,
         image: row.image,

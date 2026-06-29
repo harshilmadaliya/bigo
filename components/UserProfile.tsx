@@ -3,10 +3,8 @@
 import { UserDataType } from "@/types/UserDataType";
 import { UserDetails } from "@/types/UserDetailsType";
 import { useSession } from "next-auth/react";
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import CooldownButton from "./CooldownButton";
-import { triggerRefresh, getLastRefresh } from "@/actions/refresh";
+import { useState } from "react";
+import RefreshButton from "./RefreshButton";
 import ProfileHeader from "./profile/ProfileHeader";
 import StatCard from "./profile/StatCard";
 import ContestSection from "./profile/ContestSection";
@@ -53,8 +51,6 @@ type UserProfileProps = {
 
 const UserProfile = ({ userProfile, userData, userDetails }: UserProfileProps) => {
   const { data: session, status } = useSession();
-  const router = useRouter();
-  const [lastRefresh, setLastRefresh] = useState<any>(null);
   const [contestTab, setContestTab] = useState<"lc" | "cf">("lc");
   const [topicTab, setTopicTab] = useState<"lc" | "cf">("lc");
   const [heatTab, setHeatTab] = useState<"lc" | "cf" | "all">("lc");
@@ -65,14 +61,6 @@ const UserProfile = ({ userProfile, userData, userDetails }: UserProfileProps) =
   const lcTotal = lc.leetCodeQuestionStats.total;
   const cfTotal = cf.codeForcesQuestionStats.reduce((sum: number, s: { solvedCount: number }) => sum + s.solvedCount, 0);
   const totalSolved = lcTotal + cfTotal;
-
-  useEffect(() => {
-    const fetchData = async () => {
-      const lastRefresh = await getLastRefresh(userDetails.email);
-      setLastRefresh(lastRefresh);
-    };
-    fetchData();
-  }, []);
 
   if (status === "loading") {
     return (
@@ -133,20 +121,9 @@ const UserProfile = ({ userProfile, userData, userDetails }: UserProfileProps) =
             />
           </div>
           <div className="shrink-0">
-            <CooldownButton
-              cooldownTime={50000}
-              lastRefresh={lastRefresh}
-              onClick={async () => {
-                const res = await triggerRefresh(
-                  userDetails.email,
-                  userDetails.leetcodeProfile,
-                  userDetails.codeforcesProfile,
-                  50000,
-                );
-                if (res?.success) {
-                  router.refresh();
-                }
-              }}
+            <RefreshButton
+              userEmails={[userDetails.email]}
+              cooldownSeconds={50}
             />
           </div>
         </div>

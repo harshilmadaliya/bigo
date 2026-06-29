@@ -33,6 +33,9 @@ export default function FriendsPage() {
   };
 
   useEffect(() => {
+    if(status === "loading"){
+      return
+    }
     fetchUsers();
   }, [status]);
 
