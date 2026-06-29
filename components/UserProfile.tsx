@@ -4,6 +4,7 @@ import { UserDataType } from "@/types/UserDataType";
 import { UserDetails } from "@/types/UserDetailsType";
 import { useSession } from "next-auth/react";
 import { useState } from "react";
+import { acceptRequest, rejectRequest, removeFriend } from "@/actions/friendService";
 import RefreshButton from "./RefreshButton";
 import ProfileHeader from "./profile/ProfileHeader";
 import StatCard from "./profile/StatCard";
@@ -12,6 +13,8 @@ import DifficultyTopics from "./profile/DifficultyTopics";
 import ActivitySection from "./profile/ActivitySection";
 import PlatformStreak from "./profile/PlatformStreak";
 import ContestTable from "./profile/ContestTable";
+import FriendsSection from "./profile/FriendsSection";
+import RequestsSection from "./profile/RequestsSection";
 
 const emptyData = {
   userData: {
@@ -43,17 +46,80 @@ const emptyData = {
   },
 };
 
+type Friend = {
+  email: string | null;
+  name: string | null;
+  userId: string | null;
+  image: string | null;
+};
+
+type PendingRequest = {
+  id: number;
+  fromEmail: string | null;
+  name: string | null;
+  userId: string | null;
+  image: string | null;
+};
+
 type UserProfileProps = {
   userProfile: string;
   userData: UserDataType;
   userDetails: UserDetails;
+  friends: Friend[];
+  pendingRequests: PendingRequest[];
+  isOwnProfile: boolean;
 };
 
-const UserProfile = ({ userProfile, userData, userDetails }: UserProfileProps) => {
+const UserProfile = ({ userProfile, userData, userDetails, friends, pendingRequests, isOwnProfile }: UserProfileProps) => {
   const { data: session, status } = useSession();
   const [contestTab, setContestTab] = useState<"lc" | "cf">("lc");
   const [topicTab, setTopicTab] = useState<"lc" | "cf">("lc");
   const [heatTab, setHeatTab] = useState<"lc" | "cf" | "all">("lc");
+
+  const [friendList, setFriendList] = useState(friends);
+  const [requestList, setRequestList] = useState(pendingRequests);
+
+  const currentUserEmail = session?.user?.email;
+
+  const handleAcceptRequest = async (fromEmail: string | null) => {
+    if (!currentUserEmail || !fromEmail) return;
+    try {
+      const req = requestList.find((r) => r.fromEmail === fromEmail);
+      await acceptRequest(currentUserEmail, fromEmail);
+      setRequestList((prev) => prev.filter((r) => r.fromEmail !== fromEmail));
+      if (req) {
+        const newFriend: Friend = {
+          email: req.fromEmail,
+          name: req.name,
+          userId: req.userId,
+          image: req.image,
+        };
+        setFriendList((prev) => [...prev, newFriend]);
+      }
+    } catch {
+      console.error("Failed to accept request");
+    }
+  };
+
+  const handleRejectRequest = async (fromEmail: string | null) => {
+    if (!currentUserEmail || !fromEmail) return;
+    try {
+      await rejectRequest(currentUserEmail, fromEmail);
+      setRequestList((prev) => prev.filter((r) => r.fromEmail !== fromEmail));
+    } catch {
+      console.error("Failed to reject request");
+    }
+  };
+
+  const handleRemoveFriend = async (friendEmail: string | null) => {
+    if (!currentUserEmail || !friendEmail) return;
+    try {
+      await removeFriend(currentUserEmail, friendEmail);
+      setFriendList((prev) => prev.filter((f) => f.email !== friendEmail));
+    } catch {
+      console.error("Failed to remove friend");
+    }
+  };
 
   const data = userData.userData;
   const lc = data.leetcode || emptyData.userData.leetcode;
@@ -98,6 +164,14 @@ const UserProfile = ({ userProfile, userData, userDetails }: UserProfileProps) =
     <div className="min-h-screen bg-gradient-to-br from-zinc-50 to-zinc-100/50 dark:from-zinc-950 dark:to-zinc-900">
       <div className="max-w-4xl mx-auto px-4 py-8 space-y-5">
 
+        {isOwnProfile && (
+          <RequestsSection
+            requestList={requestList}
+            onAccept={handleAcceptRequest}
+            onReject={handleRejectRequest}
+          />
+        )}
+
         <ProfileHeader
           userDetails={userDetails}
           userProfile={userProfile}
@@ -120,12 +194,12 @@ const UserProfile = ({ userProfile, userData, userDetails }: UserProfileProps) =
               sub={cf.codeforcesContestStats.currentTitle}
             />
           </div>
-          <div className="shrink-0">
+          {isOwnProfile && <div className="shrink-0">
             <RefreshButton
               userEmails={[userDetails.email]}
               cooldownSeconds={50}
             />
-          </div>
+          </div>}
         </div>
 
         <ContestSection
@@ -157,6 +231,14 @@ const UserProfile = ({ userProfile, userData, userDetails }: UserProfileProps) =
         />
 
         <ContestTable history={lc.leetcodeContestsHistory} />
+
+        {isOwnProfile && (
+          <FriendsSection
+            friendList={friendList}
+            isOwnProfile={isOwnProfile}
+            onRemove={handleRemoveFriend}
+          />
+        )}
 
       </div>
     </div>
