@@ -9,12 +9,12 @@ const MainLayout = ({ children }: any) => {
     <>
       <ThemeProvider>
         <SessionProvider>
-          <div className="bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 transition-colors duration-300">
-            <div className="sticky top-0 w-full z-50 bg-white/70 dark:bg-zinc-950/70 backdrop-blur-xl border-b border-zinc-200/50 dark:border-zinc-800/50">
+          <div className="transition-colors duration-300" style={{ backgroundColor: 'var(--bg)', color: 'var(--text)' }}>
+            <div className="sticky top-0 w-full z-50" style={{ backgroundColor: 'color-mix(in srgb, var(--panel) 70%, transparent)', backdropFilter: 'blur(12px)', borderBottom: '1px solid var(--border-soft)' }}>
               <Navbar />
             </div>
             <div className="min-h-screen">{children}</div>
-            <div className="border-t border-zinc-200/50 dark:border-zinc-800/50 bg-white/50 dark:bg-zinc-950/50">
+            <div style={{ borderTop: '1px solid var(--border-soft)', backgroundColor: 'color-mix(in srgb, var(--panel) 50%, transparent)' }}>
               <Footer />
             </div>
           </div>

@@ -1,12 +1,12 @@
 import { getEmailByUserId } from "@/actions/getEmailFromUserId";
 import { getAllFriends, getPendingRequests } from "@/actions/friendService";
-import UserProfile from "@/components/UserProfile";
 import { authOpctions } from "@/lib/auth";
 import { UserDataType } from "@/types/UserDataType";
-import { UserDetails } from "@/types/UserDetailsType";
+import { UserDetails as OldUserDetails } from "@/types/UserDetailsType";
 import axios from "axios";
 import { getServerSession } from "next-auth";
-import React from "react";
+import { UserData, UserDetails, FriendsData, FriendSummary, FriendRequest } from "@/lib/profile/types";
+import UserProfile from "@/components/profile/UserProfile";
 
 interface PageProps {
   params: Promise<{
@@ -14,18 +14,39 @@ interface PageProps {
   }>;
 }
 
-async function getUserDetailsData(email : string) {
-  const res = await axios.post(`${process.env.NEXT_PUBLIC_BASE_URL}/api/userDetails/getUserDetails` , {
-    email : email
-  })
-  return res.data.data as UserDetails
+async function getUserDetailsData(email: string) {
+  const res = await axios.post(`${process.env.NEXT_PUBLIC_BASE_URL}/api/userDetails/getUserDetails`, {
+    email: email,
+  });
+  return res.data.data as OldUserDetails;
 }
 
 async function getUserData(userId: string) {
   const res = await axios.post(`${process.env.NEXT_PUBLIC_BASE_URL}/api/plateform/fetchPlatformData`, {
     userId: userId,
   });
-  return res.data;
+  return res.data as UserDataType;
+}
+
+function transformFriends(friends: { email: string | null; name: string | null; userId: string | null; image: string | null }[]): FriendSummary[] {
+  return friends
+    .filter((f) => f.userId)
+    .map((f) => ({
+      id: f.userId!,
+      name: f.name ?? 'Unknown',
+      avatarUrl: f.image ?? undefined,
+      status: 'online' as const,
+    }));
+}
+
+function transformRequests(requests: { id: number; fromEmail: string | null; name: string | null; userId: string | null; image: string | null }[]): FriendRequest[] {
+  return requests
+    .filter((r) => r.userId)
+    .map((r) => ({
+      id: String(r.id),
+      name: r.name ?? 'Unknown',
+      avatarUrl: r.image ?? undefined,
+    }));
 }
 
 const page = async ({ params }: PageProps) => {
@@ -33,37 +54,46 @@ const page = async ({ params }: PageProps) => {
   const currentUserEmail = session?.user?.email as string;
 
   const { userProfile } = await params;
-  
-  const {email : email , createdAt :  createdAt} = await getEmailByUserId(userProfile)
+
+  const { email: email, createdAt: createdAt } = await getEmailByUserId(userProfile);
 
   if (!email) {
-    return <div>Not user Found</div>
+    return <div>Not user Found</div>;
   }
 
   const isOwnProfile = currentUserEmail === email;
 
-  const [userData, friends, details] = await Promise.all([
-    getUserData(userProfile) as Promise<UserDataType>,
+  const [userDataResp, friends, details] = await Promise.all([
+    getUserData(userProfile),
     getAllFriends(email),
     getUserDetailsData(email),
   ]);
 
   const pendingRequests = isOwnProfile ? await getPendingRequests(email) : [];
-  const userDetails = {...details , createdAt};
+
+  const userData: UserData = {
+    userId: userProfile,
+    leetcode: userDataResp.userData.leetcode,
+    codeforces: userDataResp.userData.codeforces,
+  };
+
+  const userDetails: UserDetails = {
+    ...details,
+    createdAt: createdAt?.toISOString?.() ?? String(createdAt ?? ''),
+  };
+
+  const friendsData: FriendsData = {
+    friends: transformFriends(friends),
+    pendingRequests: transformRequests(pendingRequests),
+  };
 
   return (
-    <div>
-      <div>
-        <UserProfile
-          userProfile={userProfile as string}
-          userDetails={userDetails as UserDetails}
-          userData={userData}
-          friends={friends}
-          pendingRequests={pendingRequests}
-          isOwnProfile={isOwnProfile}
-        />
-      </div>
-    </div>
+    <UserProfile
+      data={userData}
+      details={userDetails}
+      friends={friendsData}
+      isOwnProfile={isOwnProfile}
+    />
   );
 };
 

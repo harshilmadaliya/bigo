@@ -6,6 +6,45 @@
     --my-backgroung-color : #262624;
 }
 
+:root {
+  --bg: #f7f7f2;
+  --panel: #ffffff;
+  --panel-2: #f0f0eb;
+  --border: #e2e2dc;
+  --border-soft: #ebebe5;
+  --text: #1a1a18;
+  --text-dim: #6b6b68;
+  --text-faint: #9e9e9a;
+  --lc: #f59e0b;
+  --lc-dim: #fef3c7;
+  --cf: #2563eb;
+  --cf-dim: #dbeafe;
+}
+
+:root.dark {
+  --bg: #0a0b0d;
+  --panel: #121417;
+  --panel-2: #0e1013;
+  --border: #212429;
+  --border-soft: #1a1d22;
+  --text: #e9eaec;
+  --text-dim: #9198a1;
+  --text-faint: #5b6169;
+  --lc: #ffa116;
+  --lc-dim: #4a3418;
+  --cf: #2f9bdb;
+  --cf-dim: #173445;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 @keyframes shimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
