@@ -61,3 +61,13 @@
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
 }
+/* Clear default focus rings on interactive SVG elements */
+.recharts-surface:focus {
+  outline: none;
+}
+/* Erase the default background block of the tooltip container */
+.recharts-default-tooltip {
+  background-color: transparent;
+  border: none ;
+  padding: 0 ;
+}

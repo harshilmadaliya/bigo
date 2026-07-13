@@ -21,6 +21,7 @@ import {
 } from "recharts";
 import { UserData } from "@/lib/profile/types";
 import { normalizeTopics } from "@/lib/profile/topicNormalization";
+import CombineRatingTimelineChart from "./CombineRatingtimelinechart";
 
 interface ComparisonCombineTabProps {
   data: UserData;
@@ -512,113 +513,11 @@ export default function ComparisonCombineTab({
       </div>
 
       {/* Row 2: Combined rating timeline */}
-      {timelineData.length > 0 && (
-        <Card
-          title="Contest rating"
-          subtitle="both platforms, one timeline, real dates"
-          className="stack-gap"
-        >
-          <div style={{ height: "260px", position: "relative" }}>
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={timelineData}>
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  stroke="var(--border-soft)"
-                />
-                <XAxis
-                  dataKey="x"
-                  tick={{
-                    fontSize: 10,
-                    fill: "var(--text-faint)",
-                    fontFamily: "var(--font-jetbrains-mono)",
-                  }}
-                  tickFormatter={(v) =>
-                    new Date(Number(v)).toLocaleDateString("en-US", {
-                      month: "short",
-                      year: "2-digit",
-                    })
-                  }
-                  interval="preserveStartEnd"
-                />
-                <YAxis
-                  yAxisId="left"
-                  orientation="left"
-                  tick={{
-                    fontSize: 10,
-                    fill: "var(--text-faint)",
-                    fontFamily: "var(--font-jetbrains-mono)",
-                  }}
-                  label={{
-                    value: "LC rating",
-                    angle: -90,
-                    position: "insideLeft",
-                    style: {
-                      fill: "var(--lc)",
-                      fontSize: 10.5,
-                      fontFamily: "var(--font-jetbrains-mono)",
-                    },
-                  }}
-                />
-                <YAxis
-                  yAxisId="right"
-                  orientation="right"
-                  tick={{
-                    fontSize: 10,
-                    fill: "var(--text-faint)",
-                    fontFamily: "var(--font-jetbrains-mono)",
-                  }}
-                  label={{
-                    value: "CF rating",
-                    angle: 90,
-                    position: "insideRight",
-                    style: {
-                      fill: "var(--cf)",
-                      fontSize: 10.5,
-                      fontFamily: "var(--font-jetbrains-mono)",
-                    },
-                  }}
-                />
-                <Tooltip
-                  contentStyle={TOOLTIP_STYLE}
-                  labelFormatter={(v: unknown) =>
-                    new Date(Number(v)).toLocaleDateString()
-                  }
-                />
-                <Legend
-                  wrapperStyle={{
-                    fontSize: "11px",
-                    fontFamily: "var(--font-jetbrains-mono)",
-                  }}
-                />
-                <Line
-                  yAxisId="left"
-                  type="monotone"
-                  dataKey="lcRating"
-                  stroke="var(--lc)"
-                  strokeWidth={2}
-                  dot={{ r: 3.5, fill: "var(--lc)" }}
-                  activeDot={{ r: 6, strokeWidth: 2, stroke: "var(--panel)" }}
-                  name="LeetCode"
-                  animationDuration={700}
-                  animationEasing="ease-out"
-                />
-                <Line
-                  yAxisId="right"
-                  type="monotone"
-                  dataKey="cfRating"
-                  stroke="var(--cf)"
-                  strokeWidth={2}
-                  dot={{ r: 3.5, fill: "var(--cf)" }}
-                  activeDot={{ r: 6, strokeWidth: 2, stroke: "var(--panel)" }}
-                  name="Codeforces"
-                  animationDuration={700}
-                  animationEasing="ease-out"
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
+      <div className="pt-3">
+        <Card title="Contest rating" subtitle="both platforms, real dates, independent scales">
+            <CombineRatingTimelineChart data={data} />
         </Card>
-      )}
+      </div>
 
       {/* Row 3: LC Difficulty + CF Buckets */}
       <div
@@ -712,7 +611,7 @@ function Card({
     <div
       className={`card ${className}`}
       style={{
-        backgroundColor: "var(--panel)",
+        //backgroundColor: "var(--panel)",
         border: "1px solid var(--border)",
         borderRadius: "14px",
         padding: "20px 22px",

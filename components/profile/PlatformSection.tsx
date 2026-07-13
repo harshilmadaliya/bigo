@@ -2,25 +2,19 @@
 
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import type { TooltipProps } from "recharts";
 import {
-  LineChart,
-  Line,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
   BarChart,
   Bar,
-  Legend,
   Sector,
 } from "recharts";
 import SubmissionHeatmap from "./SubmissionHeatmap";
 import { useCountUp } from "@/lib/profile/useCountUp";
+import SinglePlatformRatingTimelineChart from "./SinglePlatformRatingTimelineChart";
 
 interface DonutSlice {
   name: string;
@@ -34,7 +28,7 @@ interface LegendEntry {
   value: number;
 }
 
-type LeetCodeSlice = {
+export type LeetCodeSlice = {
   leetcodeContestStats: {
     contestAttend: number;
     contestRating: number;
@@ -62,7 +56,7 @@ type LeetCodeSlice = {
   streakStats: { maxStreak: number; totalActiveDays: number };
 };
 
-type CodeforcesSlice = {
+export type CodeforcesSlice = {
   codeforcesContestStats: {
     contestsAttended: number;
     bestRank: number;
@@ -387,27 +381,6 @@ export default function PlatformSection(props: PlatformSectionProps) {
   const isLC = platform === "leetcode";
   const accentColor = isLC ? "var(--lc)" : "var(--cf)";
 
-  const ratingTimeline = useMemo(() => {
-    if (isLC) {
-      const lc = data as LeetCodeSlice;
-      return (lc.leetcodeContestsHistory ?? [])
-        .filter((c) => c.startTime > 0)
-        .map((c) => ({
-          date: new Date(c.startTime).getTime(),
-          rating: Math.round(c.rating ?? 0),
-          label: c.title ?? "",
-        }));
-    }
-    const cf = data as CodeforcesSlice;
-    return (cf?.codeforcesContestsHistory ?? [])
-      .filter((c) => c.ratingUpdateTimeSeconds > 0)
-      .map((c) => ({
-        date: c.ratingUpdateTimeSeconds * 1000,
-        rating: c.newRating ?? 0,
-        label: c.contestName ?? "",
-      }));
-  }, [data, isLC]);
-
   const lcDifficulty = useMemo(() => {
     if (!isLC) return [];
     const qs = (data as LeetCodeSlice)?.leetCodeQuestionStats ?? {};
@@ -472,120 +445,7 @@ export default function PlatformSection(props: PlatformSectionProps) {
       <div
         style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}
       >
-        {/* Rating history */}
-        <div
-          className="card"
-          style={{
-            backgroundColor: "var(--panel)",
-            border: "1px solid var(--border)",
-            borderRadius: "14px",
-            padding: "20px 22px",
-          }}
-        >
-          <h3
-            style={{
-              fontFamily: "var(--font-space-grotesk)",
-              fontSize: "15px",
-              fontWeight: 600,
-              margin: "0 0 14px",
-              color: "var(--text)",
-            }}
-          >
-            {isLC ? "Contest rating history" : "Rating history"}
-          </h3>
-          <div style={{ height: "200px", position: "relative" }}>
-            {ratingTimeline.length === 0 ? (
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  height: "100%",
-                  color: "var(--text-faint)",
-                  fontSize: "12px",
-                  fontFamily: "var(--font-jetbrains-mono)",
-                }}
-              >
-                No contest data
-              </div>
-            ) : ratingTimeline.length === 1 ? (
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  height: "100%",
-                  flexDirection: "column",
-                  gap: "4px",
-                }}
-              >
-                <div
-                  style={{
-                    fontFamily: "var(--font-jetbrains-mono)",
-                    fontWeight: 700,
-                    fontSize: "32px",
-                    color: accentColor,
-                  }}
-                >
-                  {ratingTimeline[0].rating}
-                </div>
-                <div
-                  style={{
-                    fontSize: "11px",
-                    color: "var(--text-faint)",
-                    fontFamily: "var(--font-jetbrains-mono)",
-                  }}
-                >
-                  {ratingTimeline[0].label}
-                </div>
-              </div>
-            ) : (
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={ratingTimeline}>
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    stroke="var(--border-soft)"
-                  />
-                  <XAxis
-                    dataKey="date"
-                    tick={{
-                      fontSize: 10,
-                      fill: "var(--text-faint)",
-                      fontFamily: "var(--font-jetbrains-mono)",
-                    }}
-                    tickFormatter={(v) =>
-                      new Date(Number(v)).toLocaleDateString("en-US", {
-                        month: "short",
-                      })
-                    }
-                    interval="preserveStartEnd"
-                  />
-                  <YAxis
-                    domain={["dataMin - 50", "dataMax + 50"]}
-                    tick={{
-                      fontSize: 10,
-                      fill: "var(--text-faint)",
-                      fontFamily: "var(--font-jetbrains-mono)",
-                    }}
-                  />
-                  <Tooltip
-                    contentStyle={TOOLTIP_STYLE}
-                    labelFormatter={(v) =>
-                      new Date(Number(v)).toLocaleDateString()
-                    }
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="rating"
-                    stroke={accentColor}
-                    strokeWidth={2}
-                    dot={{ r: 4, fill: accentColor }}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            )}
-          </div>
-        </div>
+        <SinglePlatformRatingTimelineChart platform={platform} data={data} height={200} />
 
         {/* LC difficulty donut or CF progress bars */}
         <div
