@@ -16,41 +16,19 @@ export default function StatCard({ label, value, sub, accentColor, className = "
 
   return (
     <div
-      className={`stat-card ${className}`}
-      style={{
-        backgroundColor: 'var(--panel)',
-        border: '1px solid var(--border)',
-        borderRadius: '14px',
-        padding: '18px 20px',
-        transition: 'transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease',
-      }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.transform = 'translateY(-3px)';
-        e.currentTarget.style.borderColor = '#33373d';
-        e.currentTarget.style.boxShadow = '0 12px 30px rgba(0,0,0,0.35)';
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.transform = '';
-        e.currentTarget.style.borderColor = 'var(--border)';
-        e.currentTarget.style.boxShadow = '';
-      }}
+      className={`rounded-[14px] border border-[var(--border)] bg-[var(--panel)] px-5 py-[18px] transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-[3px] hover:border-[#33373d] hover:shadow-[0_12px_30px_rgba(0,0,0,0.35)] ${className}`}
     >
-      <div style={{ fontFamily: 'var(--font-jetbrains-mono)', fontSize: '11.5px', color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+      <div className="font-mono text-[11.5px] text-[var(--text-faint)] uppercase tracking-[0.04em]">
         {label}
       </div>
       <div
-        style={{
-          fontFamily: 'var(--font-jetbrains-mono)',
-          fontWeight: 700,
-          fontSize: '28px',
-          marginTop: '6px',
-          color: accentColor || 'var(--text)',
-        }}
+        className="font-mono font-bold text-[28px] mt-1.5"
+        style={{ color: accentColor || 'var(--text)' }}
       >
         {isNumeric ? count.toLocaleString() : value}
       </div>
       {sub && (
-        <div style={{ fontSize: '12px', color: 'var(--text-dim)', marginTop: '4px' }}>
+        <div className="text-xs text-[var(--text-dim)] mt-1">
           {sub}
         </div>
       )}

@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { UserDetails, FriendsData } from "@/lib/profile/types";
 import FriendsWidget from "./FriendsWidget";
@@ -41,111 +40,54 @@ export default function ProfileHeader({
     : '';
 
   return (
-    <div className="profile-header" style={{ display: 'flex', gap: '24px', alignItems: 'flex-start', marginBottom: '28px' }}>
+    <div className="flex gap-6 items-start mb-7 max-md:flex-col">
       {details.imageUrl ? (
         <img
-          className="avatar"
           src={details.imageUrl}
           alt="avatar"
-          style={{
-            width: '84px',
-            height: '84px',
-            borderRadius: '18px',
-            objectFit: 'cover',
-            border: '1px solid var(--border)',
-            flexShrink: 0,
-          }}
+          className="w-[84px] h-[84px] rounded-[18px] object-cover border border-[var(--border)] shrink-0"
         />
       ) : (
-        <div
-          style={{
-            width: '84px',
-            height: '84px',
-            borderRadius: '18px',
-            border: '1px solid var(--border)',
-            flexShrink: 0,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: '28px',
-            fontFamily: 'var(--font-space-grotesk)',
-            fontWeight: 700,
-            color: 'var(--text-dim)',
-            backgroundColor: 'var(--panel-2)',
-          }}
-        >
+        <div className="w-[84px] h-[84px] rounded-[18px] border border-[var(--border)] shrink-0 flex items-center justify-center text-[28px] font-[family-name:var(--font-space-grotesk)] font-bold text-[var(--text-dim)] bg-[var(--panel-2)]">
           {(details.name || 'U').charAt(0).toUpperCase()}
         </div>
       )}
 
-      <div className="id-block" style={{ flex: 1, minWidth: 0 }}>
-        <div className="id-top" style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
-          <h1 className="name" style={{ fontFamily: 'var(--font-space-grotesk)', fontWeight: 700, fontSize: '28px', letterSpacing: '-0.01em', margin: 0, color: 'var(--text)' }}>
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-3.5 flex-wrap">
+          <h1 className="font-[family-name:var(--font-space-grotesk)] font-bold text-[28px] tracking-[-0.01em] m-0 text-[var(--text)]">
             {details.name || 'User'}
           </h1>
-          <span className="handle" style={{ fontFamily: 'var(--font-jetbrains-mono)', fontSize: '13px', color: 'var(--text-faint)' }}>
+          <span className="font-mono text-[13px] text-[var(--text-faint)]">
             @{userId}
           </span>
         </div>
 
         {details.bio && (
-          <p className="bio" style={{ color: 'var(--text-dim)', fontSize: '14.5px', margin: '8px 0 12px', maxWidth: '520px' }}>
+          <p className="text-[14.5px] text-[var(--text-dim)] my-2 max-w-[520px]">
             {details.bio}
           </p>
         )}
 
-        <div className="meta-row" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+        <div className="flex flex-wrap gap-2">
           {chips.map((chip, i) => (
             <span
               key={i}
-              className="meta-chip"
-              style={{
-                fontSize: '12.5px',
-                fontFamily: 'var(--font-jetbrains-mono)',
-                color: 'var(--text-dim)',
-                backgroundColor: 'var(--panel)',
-                border: '1px solid var(--border)',
-                padding: '4px 10px',
-                borderRadius: '100px',
-              }}
+              className="font-mono text-[12.5px] text-[var(--text-dim)] bg-[var(--panel)] border border-[var(--border)] px-2.5 py-1 rounded-full"
             >
               {chip.label}
             </span>
           ))}
         </div>
 
-        <div className="socials" style={{ display: 'flex', gap: '10px', marginTop: '14px' }}>
+        <div className="flex gap-2.5 mt-3.5">
           {socialIcons.map((s) => (
             <a
               key={s.key}
               href={s.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="social-icon"
-              style={{
-                width: '30px',
-                height: '30px',
-                borderRadius: '9px',
-                border: '1px solid var(--border)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: 'var(--text-faint)',
-                fontSize: '12px',
-                fontFamily: 'var(--font-jetbrains-mono)',
-                transition: 'all 0.2s ease',
-                textDecoration: 'none',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = '#3a3f47';
-                e.currentTarget.style.color = 'var(--text)';
-                e.currentTarget.style.transform = 'translateY(-2px)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.borderColor = 'var(--border)';
-                e.currentTarget.style.color = 'var(--text-faint)';
-                e.currentTarget.style.transform = '';
-              }}
+              className="w-[30px] h-[30px] rounded-[9px] border border-[var(--border)] flex items-center justify-center text-[12px] font-mono text-[var(--text-faint)] no-underline transition-all duration-200 hover:border-[#3a3f47] hover:text-[var(--text)] hover:-translate-y-0.5"
             >
               {s.key}
             </a>
@@ -153,35 +95,11 @@ export default function ProfileHeader({
         </div>
       </div>
 
-      <div className="header-actions" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '12px', flexShrink: 0 }}>
+      <div className="flex flex-col items-end gap-3 shrink-0 max-md:flex-row max-md:w-full max-md:justify-between max-md:items-center">
         {isOwnProfile && (
           <Link
-            href="/edit"
-            className="edit-btn"
-            style={{
-              fontFamily: 'var(--font-jetbrains-mono)',
-              fontSize: '13px',
-              color: 'var(--bg)',
-              backgroundColor: 'var(--text)',
-              border: 'none',
-              padding: '10px 18px',
-              borderRadius: '9px',
-              fontWeight: 700,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              textDecoration: 'none',
-              transition: 'transform 0.15s ease, box-shadow 0.15s ease',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.transform = 'translateY(-2px)';
-              e.currentTarget.style.boxShadow = '0 8px 24px rgba(0,0,0,0.12)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.transform = '';
-              e.currentTarget.style.boxShadow = '';
-            }}
+            href="/profile/edit"
+            className="font-mono text-[13px] font-bold text-[var(--bg)] bg-[var(--text)] border-none px-[18px] py-2.5 rounded-[9px] flex items-center gap-2 no-underline cursor-pointer transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
           >
             ✎ Edit Profile
           </Link>
@@ -194,7 +112,7 @@ export default function ProfileHeader({
         />
 
         {memberDate && (
-          <span className="joined" style={{ fontSize: '11.5px', color: 'var(--text-faint)', fontFamily: 'var(--font-jetbrains-mono)' }}>
+          <span className="font-mono text-[11.5px] text-[var(--text-faint)]">
             joined {memberDate}
           </span>
         )}

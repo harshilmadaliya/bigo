@@ -1,0 +1,663 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { motion } from "framer-motion";
+import {
+  BarChart,
+  Bar,
+  Cell,
+  XAxis,
+  YAxis,
+  ResponsiveContainer,
+  Tooltip,
+} from "recharts";
+import { UserData } from "@/lib/profile/types";
+
+interface MomentumSectionProps {
+  data: UserData;
+}
+
+function computeTrend(data: UserData) {
+  const lcActivity = data.leetcode?.dailySubmissionActivity ?? {};
+  const cfActivity = data.codeforces?.dailySubmissionActivity ?? {};
+  const merged: Record<string, number> = {};
+  const allKeys = new Set([
+    ...Object.keys(lcActivity),
+    ...Object.keys(cfActivity),
+  ]);
+  for (const k of allKeys) {
+    merged[k] = (lcActivity[k] ?? 0) + (cfActivity[k] ?? 0);
+  }
+  const entries = Object.entries(merged).map(([ts, count]) => ({
+    ts: Number(ts),
+    count,
+  }));
+  entries.sort((a, b) => a.ts - b.ts);
+
+  const now = Date.now() / 1000;
+  const oneDay = 86400;
+  const thisWeek = entries
+    .filter((e) => e.ts > now - 7 * oneDay)
+    .reduce((s, e) => s + e.count, 0);
+  const lastWeek = entries
+    .filter((e) => e.ts > now - 14 * oneDay && e.ts <= now - 7 * oneDay)
+    .reduce((s, e) => s + e.count, 0);
+  const thisMonth = entries
+    .filter((e) => e.ts > now - 30 * oneDay)
+    .reduce((s, e) => s + e.count, 0);
+  const lastMonth = entries
+    .filter((e) => e.ts > now - 60 * oneDay && e.ts <= now - 30 * oneDay)
+    .reduce((s, e) => s + e.count, 0);
+
+  const sparkLabels: string[] = [];
+  const sparkValuesLC: number[] = [];
+  const sparkValuesCF: number[] = [];
+  for (let i = 5; i >= -1; i--) {
+    const start = now - (i + 1) * oneDay;
+    const end = now - i * oneDay;
+    const day = new Date(((start + end) / 2) * 1000);
+    const label = day.toLocaleDateString("en-US", { weekday: "short" });
+    const lcCount = Object.entries(lcActivity)
+      .filter(([ts]) => Number(ts) > start && Number(ts) <= end)
+      .reduce((s, [, v]) => s + v, 0);
+    const cfCount = Object.entries(cfActivity)
+      .filter(([ts]) => Number(ts) > start && Number(ts) <= end)
+      .reduce((s, [, v]) => s + v, 0);
+    sparkLabels.push(label);
+    sparkValuesLC.push(lcCount);
+    sparkValuesCF.push(cfCount);
+  }
+
+  return {
+    thisWeek,
+    lastWeek,
+    thisMonth,
+    lastMonth,
+    sparkLabels,
+    sparkValuesLC,
+    sparkValuesCF,
+  };
+}
+
+function getDelta(current: number, previous: number) {
+  if (previous === 0 && current > 0)
+    return { direction: "up" as const, pct: "+∞" };
+  if (previous === 0 && current === 0)
+    return { direction: "flat" as const, pct: "0%" };
+  const diff = current - previous;
+  const pct = ((diff / previous) * 100).toFixed(0);
+  const sign = diff > 0 ? "+" : "";
+  return {
+    direction:
+      diff > 0
+        ? ("up" as const)
+        : diff < 0
+          ? ("down" as const)
+          : ("flat" as const),
+    pct: `${sign}${pct}%`,
+  };
+}
+
+const TOOLTIP_STYLE: React.CSSProperties = {
+  backgroundColor: "var(--panel)",
+  border: "1px solid var(--border)",
+  borderRadius: "8px",
+  fontSize: "11px",
+  fontFamily: "var(--font-jetbrains-mono)",
+};
+
+function AnimatedBarShape(props: any) {
+  const {
+    x,
+    y,
+    width,
+    height,
+    fill,
+    fillOpacity,
+    payload,
+    isHovered,
+    onMouseEnter,
+    onMouseLeave,
+  } = props;
+  const isToday = payload?.isToday;
+  // const grow = isHovered ? 6 : 0;
+
+  return (
+    <motion.rect
+      x={x}
+      y={y}
+      width={width}
+      rx={4}
+      fill={fill}
+      stroke={isToday ? "var(--text)" : "none"}
+      strokeWidth={isToday ? 1.25 : 0}
+      strokeOpacity={0.9}
+      initial={false}
+      animate={{
+        opacity: fillOpacity ?? 1,
+        // y: y - grow,
+        height: height ,
+        // scale : isHovered ? 1.15 : 1
+      }}
+      transition={{ duration: 0.22, ease: "easeOut" }}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+      style={{ cursor: "pointer" }}
+    />
+  );
+}
+
+function AxisTick({ x, y, payload, index, isToday }: any) {
+  return (
+    <text
+      x={x}
+      y={y + 12}
+      textAnchor="middle"
+      fontSize={9.5}
+      fontFamily="var(--font-jetbrains-mono)"
+      fontWeight={isToday ? 700 : 400}
+      fill={isToday ? "var(--text)" : "var(--text-faint)"}
+    >
+      {payload.value}
+    </text>
+  );
+}
+
+function CustomTooltip({ active, payload }: any) {
+  if (!active || !payload?.length) return null;
+  const data = payload[0]?.payload;
+  if (!data) return null;
+
+  const items: { label: string; value: number; color: string }[] = [];
+  if (data.leetcode > 0)
+    items.push({ label: "LeetCode", value: data.leetcode, color: "var(--lc)" });
+  if (data.codeforces > 0)
+    items.push({
+      label: "Codeforces",
+      value: data.codeforces,
+      color: "var(--cf)",
+    });
+  if (items.length === 0) return null;
+
+  return (
+    <div style={TOOLTIP_STYLE} className="p-2">
+      <div
+        className=""
+        style={{
+          marginBottom: 4,
+          fontSize: 10,
+          color: "var(--text-faint)",
+          fontFamily: "var(--font-jetbrains-mono)",
+        }}
+      >
+        {data.label}
+      </div>
+      {items.map((item) => (
+        <div
+          key={item.label}
+          // className="text-non"
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            gap: 5,
+            fontSize: 11,
+            fontFamily: "var(--font-jetbrains-mono)",
+          }}
+        >
+          <span style={{ color: item.color }}>{item.label} : </span>
+          <span style={{ color: "var(--text)" }}>{item.value}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default function MomentumSection({ data }: MomentumSectionProps) {
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const lc = data?.leetcode ?? {};
+  const cf = data?.codeforces ?? {};
+  const lcContestStats = lc?.leetcodeContestStats ?? {};
+  const cfContestStats = cf?.codeforcesContestStats ?? {};
+
+  const lcHistory = lc?.leetcodeContestsHistory ?? [];
+  const cfHistory = cf?.codeforcesContestsHistory ?? [];
+
+  const lastLC = lcHistory.length > 0 ? lcHistory[lcHistory.length - 1] : null;
+  const lastCF = cfHistory.length > 0 ? cfHistory[cfHistory.length - 1] : null;
+
+  const lcQStats = lc?.leetCodeQuestionStats ?? {};
+  const totalSolved = lcQStats.total ?? 0;
+
+  const trend = useMemo(() => computeTrend(data), [data]);
+
+  const lcStreak = lc?.streakStats?.maxStreak ?? 0;
+  const cfStreak = cf?.streakStats?.maxStreak ?? 0;
+  const bestStreak = Math.max(lcStreak, cfStreak);
+  const totalActiveDays = lc?.streakStats?.totalActiveDays ?? 0;
+
+  const lcRating = Math.round(lcContestStats?.contestRating ?? 0);
+  const cfRating = cfContestStats?.currentRating ?? 0;
+
+  const lcNextMilestone = lcRating < 1500 ? 1500 - lcRating : 0;
+  const cfNextTitle = cfRating < 1200 ? 1200 - cfRating : 0;
+
+  const cfTitle = cfContestStats?.currentTitle ?? "Unrated";
+
+  const topicStats = lc?.topicStats ?? {};
+  const focusTopics = useMemo(() => {
+    return Object.entries(topicStats)
+      .filter(([, v]) => v <= 3)
+      .sort(([, a], [, b]) => a - b)
+      .slice(0, 7);
+  }, [topicStats]);
+
+  const progressInRatingCF = cfRating - (lastCF?.oldRating || 0);
+  const progressInRatingLC = lcRating - lcHistory[lcHistory.length - 2]?.rating;
+
+  const activeIndex = hoveredIndex ?? trend.sparkLabels.length - 1;
+  const activeLabel = trend.sparkLabels[activeIndex];
+  const activeLC = trend.sparkValuesLC[activeIndex] ?? 0;
+  const activeCF = trend.sparkValuesCF[activeIndex] ?? 0;
+  const activeTotal = activeLC + activeCF;
+  const isActiveToday = activeIndex === trend.sparkLabels.length - 1;
+
+  return (
+    <div>
+      <div className="flex items-center gap-2.5 mb-[18px] mt-[52px]">
+        <span className="font-mono text-xs text-[var(--text-faint)]">01</span>
+        <h2 className="font-[family-name:var(--font-space-grotesk)] text-xl font-semibold m-0 text-[var(--text)]">
+          Momentum
+        </h2>
+        <div className="flex-1 h-px bg-[var(--border-soft)]" />
+      </div>
+
+      <div className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
+        {/* LC last contest */}
+        <div className="relative overflow-hidden rounded-[14px] border border-[var(--border)] bg-[var(--panel)] p-5 transition-[border-color,transform] duration-200 hover:border-[#2a2e34]">
+          <div className="flex items-start justify-between gap-3 mb-3.5">
+            <div>
+              <div className="font-[family-name:var(--font-space-grotesk)] text-sm font-semibold text-[var(--lc)]">
+                Last contest — LeetCode
+              </div>
+              <div className="font-mono text-[11.5px] text-[var(--text-faint)] mt-0.5">
+                {lastLC ? lastLC.title : "No contests yet"}
+              </div>
+            </div>
+            {lastLC && (
+              <>
+                {progressInRatingLC > 0 ? (
+                  <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-[#132a18] text-[#3fb950] flex items-center gap-1 shrink-0">
+                    ▲ +{Math.abs(progressInRatingLC)}
+                  </span>
+                ) : (
+                  <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-[#2e1416] text-[#f85149] flex items-center gap-1 shrink-0">
+                    ▼ -{Math.abs(progressInRatingLC)}
+                  </span>
+                )}
+              </>
+            )}
+          </div>
+          <div className="font-mono font-bold text-2xl mb-1">
+            {lcRating}{" "}
+            <span className="text-[13px] text-[var(--text-faint)] font-normal">
+              rating
+            </span>
+          </div>
+          <div className="flex justify-between items-center py-2 border-b border-[var(--border-soft)] text-[12.5px]">
+            <span className="text-[var(--text-faint)] font-mono">Rank</span>
+            <span className="text-[var(--text)] font-mono font-semibold">
+              {lastLC ? lastLC.ranking.toLocaleString() : "—"}
+            </span>
+          </div>
+          <div className="flex justify-between items-center py-2 border-b border-[var(--border-soft)] text-[12.5px]">
+            <span className="text-[var(--text-faint)] font-mono">Solved</span>
+            <span className="text-[var(--lc)] font-mono font-semibold">
+              {lastLC
+                ? `${lastLC.problemsSolved} / ${lastLC.totalProblems} problems`
+                : "—"}
+            </span>
+          </div>
+          {/* <div className="flex justify-between items-center pt-2 text-[12.5px]">
+            <span className="text-[var(--text-faint)] font-mono">
+              To next milestone
+            </span>
+            <span className="text-[var(--lc)] font-mono font-semibold">
+              {lcNextMilestone} pts → 1500
+            </span>
+          </div> */}
+        </div>
+
+        {/* CF last contest */}
+        <div className="relative overflow-hidden rounded-[14px] border border-[var(--border)] bg-[var(--panel)] p-5 transition-[border-color,transform] duration-200 hover:border-[#2a2e34]">
+          <div className="flex items-start justify-between gap-3 mb-3.5">
+            <div>
+              <div className="font-[family-name:var(--font-space-grotesk)] text-sm font-semibold text-[var(--cf)]">
+                Last contest — Codeforces
+              </div>
+              <div className="font-mono text-[11.5px] text-[var(--text-faint)] mt-0.5">
+                {lastCF ? lastCF.contestName : "No contests yet"}
+              </div>
+            </div>
+            {lastCF && (
+              <>
+                {progressInRatingCF > 0 ? (
+                  <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-[#132a18] text-[#3fb950] flex items-center gap-1 shrink-0">
+                    ▲ +{Math.abs(progressInRatingCF)}
+                  </span>
+                ) : (
+                  <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-[#2e1416] text-[#f85149] flex items-center gap-1 shrink-0">
+                    ▼ -{Math.abs(progressInRatingCF)}
+                  </span>
+                )}
+              </>
+            )}
+          </div>
+          <div className="font-mono font-bold text-2xl mb-1">
+            {cfRating}{" "}
+            <span className="text-[13px] text-[var(--text-faint)] font-normal">
+              rating
+            </span>
+          </div>
+          <div className="flex justify-between items-center py-2 border-b border-[var(--border-soft)] text-[12.5px]">
+            <span className="text-[var(--text-faint)] font-mono">Rank</span>
+            <span className="text-[var(--text)] font-mono font-semibold">
+              {lastCF ? lastCF.rank.toLocaleString() : "—"}
+            </span>
+          </div>
+          <div className="flex justify-between items-center py-2 border-b border-[var(--border-soft)] text-[12.5px]">
+            <span className="text-[var(--text-faint)] font-mono">Title</span>
+            <span className="text-[var(--cf)] font-mono font-semibold">
+              {cfTitle}
+            </span>
+          </div>
+          {/* <div className="flex justify-between items-center pt-2 text-[12.5px]">
+            <span className="text-[var(--text-faint)] font-mono">
+              To next title
+            </span>
+            <span className="text-[var(--cf)] font-mono font-semibold">
+              {cfNextTitle} pts → Pupil
+            </span>
+          </div> */}
+        </div>
+      </div>
+
+      {/* Solving activity */}
+      <div className="rounded-[14px] border border-[var(--border)] bg-[var(--panel)] p-5 mt-4 transition-[border-color,transform] duration-200 hover:border-[#2a2e34]">
+        <h3 className="font-[family-name:var(--font-space-grotesk)] text-[15px] font-semibold m-0 mb-3.5 text-[var(--text)]">
+          Solving activity{" "}
+          <span className="font-mono text-xs font-normal text-[var(--text-faint)]">
+            — this week / month vs. the one before · sample trend
+          </span>
+        </h3>
+        <div className="grid grid-cols-4 gap-3 mb-4">
+          <TrendTile
+            label="This week"
+            value={trend.thisWeek}
+            delta={getDelta(trend.thisWeek, trend.lastWeek)}
+          />
+          <TrendTile label="Last week" value={trend.lastWeek} dim />
+          <TrendTile
+            label="This month"
+            value={trend.thisMonth}
+            delta={getDelta(trend.thisMonth, trend.lastMonth)}
+          />
+          <TrendTile label="Last month" value={trend.lastMonth} dim />
+        </div>
+        <div className="h-[110px] relative flex outline-none">
+          <div className="w-full flex">
+            <ResponsiveContainer
+              width="70%"
+              height="100%"
+              className={"outline-none"}
+            >
+              <BarChart
+                data={trend.sparkLabels.map((l, i) => ({
+                  label: l,
+                  leetcode: trend.sparkValuesLC[i],
+                  codeforces: trend.sparkValuesCF[i],
+                  isToday: i === trend.sparkLabels.length - 1, // rightmost = today
+                }))}
+                style={{ outline: "none" }}
+                className="outline-none"
+              >
+                <XAxis
+                  dataKey="label"
+                  tick={(props) => (
+                    <AxisTick
+                      {...props}
+                      isToday={props.index === trend.sparkLabels.length - 1}
+                    />
+                  )}
+                  axisLine={true}
+                  tickLine={false}
+                  // className="outline-none"
+                  style={{ outline: "none" }}
+                />
+                <YAxis hide />
+                <Bar
+                  dataKey="leetcode"
+                  name="LeetCode"
+                  stackId="a"
+                  barSize={14}
+                  shape={(props: any) => (
+                    <AnimatedBarShape
+                      {...props}
+                      isHovered={hoveredIndex === props.index}
+                    />
+                  )}
+                >
+                  {trend.sparkValuesLC.map((_, idx) => (
+                    <Cell
+                      key={idx}
+                      fill="var(--lc)"
+                      fillOpacity={
+                        hoveredIndex === null || hoveredIndex === idx ? 1 : 0.25
+                      }
+                      onMouseEnter={() => setHoveredIndex(idx)}
+                      onMouseLeave={() => setHoveredIndex(null)}
+                    />
+                  ))}
+                </Bar>
+                <Bar
+                  dataKey="codeforces"
+                  name="Codeforces"
+                  stackId="a"
+                  barSize={14}
+                  shape={(props: any) => (
+                    <AnimatedBarShape
+                      {...props}
+                      isHovered={hoveredIndex === props.index}
+                    />
+                  )}
+                >
+                  {trend.sparkValuesLC.map((_, idx) => (
+                    <Cell
+                      key={idx}
+                      fill="var(--cf)"
+                      fillOpacity={
+                        hoveredIndex === null || hoveredIndex === idx ? 1 : 0.25
+                      }
+                      onMouseEnter={() => setHoveredIndex(idx)}
+                      onMouseLeave={() => setHoveredIndex(null)}
+                    />
+                  ))}
+                </Bar>
+                {/* <Tooltip
+                content={<CustomTooltip />}
+                // contentStyle={TOOLTIP_STYLE}
+                cursor={{ fill: "var(--border-soft)", opacity: 0.3 }}
+                shared={false}
+              /> */}
+              </BarChart>
+            </ResponsiveContainer>
+            <div className=" h-full flex items-center pl-4">
+              <motion.div
+                key={activeIndex}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.18 }}
+              >
+                <div className="font-mono text-xs text-[var(--text-faint)]">
+                  {isActiveToday ? "Today" : activeLabel}
+                </div>
+                <div className="font-mono font-bold text-2xl text-[var(--text)] mt-1">
+                  {activeTotal}{" "}
+                  <span className="text-sm font-normal text-[var(--text-faint)]">
+                    submissions
+                  </span>
+                </div>
+                <div className="font-mono text-xs text-[var(--text-faint)] mt-1.5">
+                  <span style={{ color: "var(--lc)" }}>LC {activeLC}</span>
+                  {"  ·  "}
+                  <span style={{ color: "var(--cf)" }}>CF {activeCF}</span>
+                </div>
+              </motion.div>
+            </div>
+          </div>
+
+          <div className="w-1/2 h-full flex">
+            <div className="m-auto">Streak</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Streak nudge + Milestones */}
+      {/* <div className="grid grid-cols-2 gap-4 mt-4 max-md:grid-cols-1">
+        Streak nudge
+        <div className="rounded-[14px] border border-[var(--border)] bg-[var(--panel)] p-5 transition-[border-color,transform] duration-200 hover:border-[#2a2e34]">
+          <div className="flex items-center gap-4">
+            <div className="w-[52px] h-[52px] shrink-0 rounded-[14px] bg-gradient-to-br from-[#4a3418] to-[#2a1e0d] flex items-center justify-center text-2xl border border-[var(--lc-dim)]">
+              🔥
+            </div>
+            <div className="flex-1">
+              <div className="font-[family-name:var(--font-space-grotesk)] text-[14.5px] font-semibold text-[var(--text)]">
+                No submissions logged today
+              </div>
+              <div className="text-xs text-[var(--text-dim)] mt-1 leading-relaxed">
+                Current streak is <strong className="text-[var(--lc)]">{bestStreak} days</strong>{" "}
+                on LeetCode — solve one problem today to keep it going.
+              </div>
+            </div>
+          </div>
+          <button className="mt-3 font-mono text-xs font-bold text-[var(--bg)] bg-[var(--lc)] border-none px-3.5 py-2 rounded-lg cursor-pointer transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(255,161,22,0.18)]">
+            Solve today&apos;s problem →
+          </button>
+        </div>
+
+        Milestones
+        <div className="rounded-[14px] border border-[var(--border)] bg-[var(--panel)] p-5 transition-[border-color,transform] duration-200 hover:border-[#2a2e34]">
+          <h3 className="font-[family-name:var(--font-space-grotesk)] text-[15px] font-semibold m-0 mb-3.5 text-[var(--text)]">
+            Milestones{" "}
+            <span className="font-mono text-xs font-normal text-[var(--text-faint)]">
+              — you&apos;re close
+            </span>
+          </h3>
+          <ProgressRow label="500 total problems solved" current={totalSolved} total={500} color="linear-gradient(90deg,var(--lc),#ffcf80)" />
+          <ProgressRow label="Codeforces Pupil (1200 rating)" current={cfRating} total={1200} />
+          <ProgressRow label="30-day active-day streak" current={Math.min(totalActiveDays, 30)} total={30} color="linear-gradient(90deg,#8b7bd8,#b7a9f0)" last />
+        </div>
+      </div> */}
+
+      {/* Focus recommendation */}
+      {/* {focusTopics.length > 0 && (
+        <div className="rounded-[14px] border border-[var(--border)] bg-[var(--panel)] p-5 mt-4 transition-[border-color,transform] duration-200 hover:border-[#2a2e34]">
+          <h3 className="font-[family-name:var(--font-space-grotesk)] text-[15px] font-semibold m-0 mb-3.5 text-[var(--text)]">
+            Focus recommendation{" "}
+            <span className="font-mono text-xs font-normal text-[var(--text-faint)]">
+              — lightly practiced topics worth another pass
+            </span>
+          </h3>
+          <div className="flex flex-wrap gap-2">
+            {focusTopics.map(([topic, count]) => (
+              <span
+                key={topic}
+                className="flex items-center gap-1.5 font-mono text-xs px-2.5 py-1.5 rounded-full border border-[var(--border)] bg-[var(--panel-2)] text-[var(--text-dim)] border-[var(--lc-dim)]"
+              >
+                {topic.charAt(0).toUpperCase() + topic.slice(1)}{" "}
+                <span className="text-[var(--text-faint)]">· {count} solved</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      )} */}
+    </div>
+  );
+}
+
+function TrendTile({
+  label,
+  value,
+  delta,
+  dim,
+}: {
+  label: string;
+  value: number;
+  delta?: { direction: "up" | "down" | "flat"; pct: string };
+  dim?: boolean;
+}) {
+  return (
+    <div className="rounded-[10px] border border-[var(--border-soft)] bg-[var(--panel-2)] px-3.5 py-3">
+      <div className="font-mono text-[10.5px] text-[var(--text-faint)] uppercase tracking-[0.03em]">
+        {label}
+      </div>
+      <div
+        className={`font-mono font-bold text-xl mt-1 ${dim ? "text-[var(--text-dim)]" : "text-[var(--text)]"}`}
+      >
+        {value}
+      </div>
+      {delta && (
+        <span
+          className={`inline-flex items-center gap-1 font-mono text-xs font-bold px-2 py-0.5 rounded-full mt-1.5 ${
+            delta.direction === "up"
+              ? "bg-[#132a18] text-[#3fb950]"
+              : delta.direction === "down"
+                ? "bg-[#2e1416] text-[#f85149]"
+                : "bg-[var(--panel-2)] text-[var(--text-faint)]"
+          }`}
+        >
+          {delta.direction === "up"
+            ? "▲"
+            : delta.direction === "down"
+              ? "▼"
+              : "—"}{" "}
+          {delta.pct}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function ProgressRow({
+  label,
+  current,
+  total,
+  color,
+  last,
+}: {
+  label: string;
+  current: number;
+  total: number;
+  color?: string;
+  last?: boolean;
+}) {
+  const pct = Math.min((current / total) * 100, 100);
+  return (
+    <div className={`${last ? "" : "mb-4"}`}>
+      <div className="flex justify-between font-mono text-xs text-[var(--text-dim)] mb-1.5">
+        <span>{label}</span>
+        <span>
+          {current} / {total}
+        </span>
+      </div>
+      <div className="h-2 rounded-full bg-[var(--panel-2)] overflow-hidden border border-[var(--border-soft)]">
+        <div
+          className="h-full rounded-full transition-[width] duration-500 ease-out"
+          style={{
+            width: `${pct}%`,
+            background: color || "linear-gradient(90deg,var(--cf),#7fd1ff)",
+          }}
+        />
+      </div>
+    </div>
+  );
+}

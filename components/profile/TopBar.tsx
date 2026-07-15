@@ -2,48 +2,12 @@
 
 export default function TopBar() {
   return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        paddingBottom: '36px',
-        borderBottom: '1px solid var(--border-soft)',
-        marginBottom: '36px',
-      }}
-    >
-      <div
-        style={{
-          fontFamily: 'var(--font-space-grotesk)',
-          fontWeight: 600,
-          fontSize: '15px',
-          letterSpacing: '0.02em',
-          color: 'var(--text-dim)',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-        }}
-      >
-        <span
-          style={{
-            width: '7px',
-            height: '7px',
-            borderRadius: '50%',
-            background: 'linear-gradient(135deg, var(--lc), var(--cf))',
-            display: 'inline-block',
-          }}
-        />
+    <div className="flex items-center justify-between pb-9 border-b border-[var(--border-soft)] mb-9">
+      <div className="flex items-center gap-2 font-[family-name:var(--font-space-grotesk)] font-semibold text-[15px] tracking-[0.02em] text-[var(--text-dim)]">
+        <span className="inline-block w-[7px] h-[7px] rounded-full bg-gradient-to-br from-[var(--lc)] to-[var(--cf)]" />
         devstats / profile
       </div>
-      <div
-        style={{
-          display: 'flex',
-          gap: '28px',
-          fontSize: '13px',
-          color: 'var(--text-faint)',
-          fontFamily: 'var(--font-jetbrains-mono)',
-        }}
-      >
+      <div className="flex gap-7 text-[13px] text-[var(--text-faint)] font-mono">
         <span>overview</span>
         <span>compare</span>
         <span>activity</span>

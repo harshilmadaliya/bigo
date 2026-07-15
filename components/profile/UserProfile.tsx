@@ -5,6 +5,7 @@ import TopBar from "./TopBar";
 import ProfileHeader from "./ProfileHeader";
 import TerminalLine from "./TerminalLine";
 import StatOverviewStrip from "./StatOverviewStrip";
+import MomentumSection from "./MomentumSection";
 import PlatformComparison from "./PlatformComparison";
 
 interface UserProfileProps {
@@ -25,7 +26,7 @@ export default function UserProfile({
   onDeclineFriend,
 }: UserProfileProps) {
   return (
-    <div className="wrap" style={{ maxWidth: '1120px', margin: '0 auto', padding: '40px 24px 100px' }}>
+    <div className="mx-auto max-w-[1120px] px-6 pb-[100px] pt-10 max-md:px-4">
       <TopBar />
       <ProfileHeader
         details={details}
@@ -37,6 +38,7 @@ export default function UserProfile({
       />
       <TerminalLine userId={data.userId} />
       <StatOverviewStrip data={data} />
+      <MomentumSection data={data} />
       <PlatformComparison data={data} />
     </div>
   );

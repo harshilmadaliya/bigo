@@ -441,6 +441,35 @@ export default function PlatformSection(props: PlatformSectionProps) {
 
   return (
     <div>
+      {/* Submission Heatmap */}
+      <div
+        className="card stack-gap"
+        style={{
+          backgroundColor: "var(--panel)",
+          border: "1px solid var(--border)",
+          borderRadius: "14px",
+          padding: "20px 22px",
+          marginTop: "16px",  
+        }}
+      >
+        {/* <h3
+          style={{
+            fontFamily: "var(--font-space-grotesk)",
+            fontSize: "15px",
+            fontWeight: 600,
+            margin: "0 0 14px",
+            color: "var(--text)",
+          }}
+        >
+          Submission activity
+        </h3> */}
+        <SubmissionHeatmap
+          {...(isLC
+            ? { leetcode: data?.dailySubmissionActivity }
+            : { codeforces: data?.dailySubmissionActivity })}
+        />
+      </div>
+      
       {/* Rating + Difficulty / Progress */}
       <div
         style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}
@@ -690,35 +719,7 @@ export default function PlatformSection(props: PlatformSectionProps) {
         </div>
       </div>
 
-      {/* Submission Heatmap */}
-      <div
-        className="card stack-gap"
-        style={{
-          backgroundColor: "var(--panel)",
-          border: "1px solid var(--border)",
-          borderRadius: "14px",
-          padding: "20px 22px",
-          marginTop: "16px",
-        }}
-      >
-        <h3
-          style={{
-            fontFamily: "var(--font-space-grotesk)",
-            fontSize: "15px",
-            fontWeight: 600,
-            margin: "0 0 14px",
-            color: "var(--text)",
-          }}
-        >
-          Submission activity
-        </h3>
-        <SubmissionHeatmap
-          data={data?.dailySubmissionActivity}
-          accentColor={accentColor}
-          midColor={isLC ? "#8a6220" : "#1f5f82"}
-          lowColor={isLC ? "var(--lc-dim)" : "var(--cf-dim)"}
-        />
-      </div>
+      
     </div>
   );
 }

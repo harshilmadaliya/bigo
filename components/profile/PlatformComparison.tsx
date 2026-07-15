@@ -9,82 +9,56 @@ interface PlatformComparisonProps {
   data: UserData;
 }
 
-type Tab = 'combine' | 'leetcode' | 'codeforces';
+type Tab = "combine" | "leetcode" | "codeforces";
 
-const TABS: { id: Tab; label: string; dataset: string }[] = [
-  { id: 'combine', label: 'Combine', dataset: 'combine' },
-  { id: 'leetcode', label: 'LeetCode', dataset: 'leetcode' },
-  { id: 'codeforces', label: 'Codeforces', dataset: 'codeforces' },
+const TABS: { id: Tab; label: string }[] = [
+  { id: "combine", label: "Combine" },
+  { id: "leetcode", label: "LeetCode" },
+  { id: "codeforces", label: "Codeforces" },
 ];
 
+const TAB_ACTIVE: Record<Tab, string> = {
+  combine: "bg-[var(--text)] border-[var(--text)] text-[var(--bg)]",
+  leetcode: "bg-[var(--lc)] border-[var(--lc)] text-[#1a1204]",
+  codeforces: "bg-[var(--cf)] border-[var(--cf)] text-[#071824]",
+};
+
+const DOT_ACTIVE: Record<Tab, string> = {
+  combine: "bg-[var(--bg)]",
+  leetcode: "bg-[#1a1204]",
+  codeforces: "bg-[#071824]",
+};
+
 export default function PlatformComparison({ data }: PlatformComparisonProps) {
-  const [activeTab, setActiveTab] = useState<Tab>('combine');
+  const [activeTab, setActiveTab] = useState<Tab>("combine");
 
   return (
     <div>
-      <div
-        className="section-label"
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '10px',
-          margin: '52px 0 18px',
-        }}
-      >
-        <span className="idx" style={{ fontFamily: 'var(--font-jetbrains-mono)', fontSize: '12px', color: 'var(--text-faint)' }}>
-          01
-        </span>
-        <h2 style={{ fontFamily: 'var(--font-space-grotesk)', fontSize: '20px', fontWeight: 600, margin: 0, color: 'var(--text)' }}>
+      <div className="flex items-center gap-2.5 mb-[18px] mt-[52px]">
+        <span className="font-mono text-xs text-[var(--text-faint)]">02</span>
+        <h2 className="font-[family-name:var(--font-space-grotesk)] text-xl font-semibold m-0 text-[var(--text)]">
           Platform comparison
         </h2>
-        <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-soft)' }} />
+        <div className="flex-1 h-px bg-[var(--border-soft)]" />
       </div>
 
-      <div className="tabs" style={{ display: 'flex', gap: '8px', marginBottom: '22px' }}>
+      <div className="flex gap-2 mb-[22px] max-md:flex-wrap">
         {TABS.map((tab) => {
           const isActive = activeTab === tab.id;
-          let activeStyle: React.CSSProperties = {};
-          if (isActive) {
-            if (tab.id === 'leetcode') {
-              activeStyle = { backgroundColor: 'var(--lc)', borderColor: 'var(--lc)', color: '#1a1204' };
-            } else if (tab.id === 'codeforces') {
-              activeStyle = { backgroundColor: 'var(--cf)', borderColor: 'var(--cf)', color: '#071824' };
-            } else {
-              activeStyle = { backgroundColor: 'var(--text)', borderColor: 'var(--text)', color: 'var(--bg)' };
-            }
-          }
           return (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className="tab-btn"
-              data-tab={tab.id}
-              style={{
-                fontFamily: 'var(--font-jetbrains-mono)',
-                fontSize: '13px',
-                fontWeight: 600,
-                padding: '9px 18px',
-                borderRadius: '9px',
-                border: '1px solid var(--border)',
-                background: isActive ? activeStyle.backgroundColor : 'var(--panel)',
-                color: isActive ? activeStyle.color : 'var(--text-dim)',
-                cursor: 'pointer',
-                transition: 'all 0.18s ease',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '7px',
-                ...(isActive ? {} : { hover: { borderColor: '#33373d', color: 'var(--text)' } }),
-              }}
+              className={`font-mono text-[13px] font-semibold px-[18px] py-2.5 rounded-[9px] border flex items-center gap-[7px] cursor-pointer transition-all duration-[180ms] ${
+                isActive
+                  ? TAB_ACTIVE[tab.id]
+                  : "border-[var(--border)] bg-[var(--panel)] text-[var(--text-dim)] hover:border-[#33373d] hover:text-[var(--text)]"
+              }`}
             >
               <span
-                className="tab-dot"
-                style={{
-                  width: '6px',
-                  height: '6px',
-                  borderRadius: '50%',
-                  backgroundColor: isActive ? (activeStyle.color === 'var(--bg)' ? 'var(--bg)' : '#1a1204') : 'var(--text-faint)',
-                  display: 'inline-block',
-                }}
+                className={`w-[6px] h-[6px] rounded-full inline-block ${
+                  isActive ? DOT_ACTIVE[tab.id] : "bg-[var(--text-faint)]"
+                }`}
               />
               {tab.label}
             </button>
@@ -92,71 +66,36 @@ export default function PlatformComparison({ data }: PlatformComparisonProps) {
         })}
       </div>
 
-      <div
-        className="tab-content"
-        style={{ display: 'block', animation: 'fadeIn 0.25s ease' }}
-      >
-        {activeTab === 'combine' && <ComparisonCombineTab data={data} />}
-        {activeTab === 'leetcode' && (
+      <div className="animate-[fadeIn_0.25s_ease]">
+        {activeTab === "combine" && <ComparisonCombineTab data={data} />}
+        {activeTab === "leetcode" && (
           <>
-            <div
-              className="section-label"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '10px',
-                marginTop: 0,
-                marginBottom: '18px',
-              }}
-            >
-              <span
-                className="platform-tag lc"
-                style={{
-                  fontFamily: 'var(--font-jetbrains-mono)',
-                  fontSize: '11px',
-                  padding: '3px 9px',
-                  borderRadius: '100px',
-                  fontWeight: 700,
-                  backgroundColor: 'var(--lc-dim)',
-                  color: 'var(--lc)',
-                }}
-              >
+            <div className="flex items-center gap-2.5 mb-[18px] mt-0">
+              <span className="font-mono text-[11px] font-bold px-[9px] py-[3px] rounded-full bg-[var(--lc-dim)] text-[var(--lc)]">
                 {data.userId}
               </span>
-              <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-soft)' }} />
+              <div className="flex-1 h-px bg-[var(--border-soft)]" />
             </div>
-            <PlatformSection platform="leetcode" data={data.leetcode} userId={data.userId} />
+            <PlatformSection
+              platform="leetcode"
+              data={data.leetcode}
+              userId={data.userId}
+            />
           </>
         )}
-        {activeTab === 'codeforces' && (
+        {activeTab === "codeforces" && (
           <>
-            <div
-              className="section-label"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '10px',
-                marginTop: 0,
-                marginBottom: '18px',
-              }}
-            >
-              <span
-                className="platform-tag cf"
-                style={{
-                  fontFamily: 'var(--font-jetbrains-mono)',
-                  fontSize: '11px',
-                  padding: '3px 9px',
-                  borderRadius: '100px',
-                  fontWeight: 700,
-                  backgroundColor: 'var(--cf-dim)',
-                  color: 'var(--cf)',
-                }}
-              >
+            <div className="flex items-center gap-2.5 mb-[18px] mt-0">
+              <span className="font-mono text-[11px] font-bold px-[9px] py-[3px] rounded-full bg-[var(--cf-dim)] text-[var(--cf)]">
                 {data.userId}
               </span>
-              <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-soft)' }} />
+              <div className="flex-1 h-px bg-[var(--border-soft)]" />
             </div>
-            <PlatformSection platform="codeforces" data={data.codeforces} userId={data.userId} />
+            <PlatformSection
+              platform="codeforces"
+              data={data.codeforces}
+              userId={data.userId}
+            />
           </>
         )}
       </div>

@@ -56,8 +56,8 @@ export default function Page() {
           github: data?.github || "",
           twitter: data?.twitter || "",
         });
-        setCodeforcesProfile(data.codeforcesProfile);
-        setLeetcodeProfile(data.leetcodeProfile);
+        setCodeforcesProfile(data.codeforcesProfile || "" );
+        setLeetcodeProfile(data.leetcodeProfile || "");
       } catch (err) {
         console.error("Fetch error", err);
       } finally {
@@ -206,7 +206,7 @@ export default function Page() {
                 <Label text="LeetCode Username" />
                 <input
                   name="leetcode"
-                  value={leetcodeProfile}
+                  value={leetcodeProfile || ""}
                   onChange={(e) => setLeetcodeProfile(e.target.value)}
                   placeholder="LeetCode username"
                   className="w-full rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800/50 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all duration-200"

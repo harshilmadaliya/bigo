@@ -22,6 +22,7 @@ import {
 import { UserData } from "@/lib/profile/types";
 import { normalizeTopics } from "@/lib/profile/topicNormalization";
 import CombineRatingTimelineChart from "./CombineRatingtimelinechart";
+import SubmissionHeatmap from "./SubmissionHeatmap";
 
 interface ComparisonCombineTabProps {
   data: UserData;
@@ -59,10 +60,28 @@ function arcPath(
   const endInner = polarToCartesian(cx, cy, rInner, startAngle);
   const largeArc = endAngle - startAngle > 180 ? 1 : 0;
   return [
-    "M", startOuter.x, startOuter.y,
-    "A", rOuter, rOuter, 0, largeArc, 0, endOuter.x, endOuter.y,
-    "L", endInner.x, endInner.y,
-    "A", rInner, rInner, 0, largeArc, 1, startInner.x, startInner.y,
+    "M",
+    startOuter.x,
+    startOuter.y,
+    "A",
+    rOuter,
+    rOuter,
+    0,
+    largeArc,
+    0,
+    endOuter.x,
+    endOuter.y,
+    "L",
+    endInner.x,
+    endInner.y,
+    "A",
+    rInner,
+    rInner,
+    0,
+    largeArc,
+    1,
+    startInner.x,
+    startInner.y,
     "Z",
   ].join(" ");
 }
@@ -148,6 +167,7 @@ const TOOLTIP_STYLE: React.CSSProperties = {
   borderRadius: "8px",
   fontSize: "11px",
   fontFamily: "var(--font-jetbrains-mono)",
+  color:'white'
 };
 
 // Custom legend that stays in sync with pie hover state in both directions:
@@ -195,7 +215,8 @@ function SyncedLegend({
               color: active ? "var(--text)" : "var(--text-faint)",
               opacity: active ? 1 : 0.45,
               cursor: "pointer",
-              transition: "opacity 220ms cubic-bezier(0.22,1,0.36,1), color 220ms ease",
+              transition:
+                "opacity 220ms cubic-bezier(0.22,1,0.36,1), color 220ms ease",
             }}
           >
             <span
@@ -302,6 +323,20 @@ export default function ComparisonCombineTab({
     [leetcode, codeforces],
   );
 
+  const contestAttendanceData = useMemo(
+    () => [
+      {
+        name: "LeetCode",
+        contests: leetcode?.leetcodeContestStats?.contestAttend ?? 0,
+      },
+      {
+        name: "Codeforces",
+        contests: codeforces?.codeforcesContestStats?.contestsAttended ?? 0,
+      },
+    ],
+    [leetcode, codeforces],
+  );
+
   const timelineData = useMemo(() => {
     const lc = (leetcode?.leetcodeContestsHistory ?? [])
       .filter((c) => c.startTime > 0)
@@ -345,7 +380,6 @@ export default function ComparisonCombineTab({
     ];
   }, [leetcode?.leetCodeQuestionStats]);
 
-
   const lcTotal = useMemo(
     () => lcDifficulty.reduce((s, d) => s + d.value, 0),
     [lcDifficulty],
@@ -371,14 +405,62 @@ export default function ComparisonCombineTab({
       });
   }, [codeforces?.codeForcesQuestionStats]);
 
-
   const cfTotal = useMemo(
     () => cfBuckets.reduce((s, d) => s + d.value, 0),
     [cfBuckets],
   );
 
-  
   const [hoveredCF, setHoveredCF] = useState<number | null>(null);
+  const [hoveredContestAtt, setHoveredContestAtt] = useState<string | null>(null);
+
+  const renderContestTooltip = ({ active, payload }: any) => {
+    if (!active || !payload?.length) return null;
+    const entry = payload[0].payload;
+    const color = entry.name === "LeetCode" ? "var(--lc)" : "var(--cf)";
+    return (
+      <div
+        style={{
+          ...TOOLTIP_STYLE,
+          padding: "8px 12px",
+          display: "flex",
+          flexDirection: "column",
+          gap: "4px",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "6px",
+            fontSize: "11px",
+          }}
+        >
+          <span
+            style={{
+              width: 8,
+              height: 8,
+              borderRadius: "50%",
+              background: color,
+              display: "inline-block",
+            }}
+          />
+          <span style={{ fontWeight: 600 }} className="text-black dark:text-amber-50">{entry.name}</span>
+        </div>
+        <div style={{ fontSize: "11px", color: "var(--text-faint)" }}>
+          <span
+            style={{
+              fontWeight: 700,
+              color: "var(--text)",
+              fontSize: "13px",
+            }}
+          >
+            {entry.contests}
+          </span>{" "}
+          contests attended
+        </div>
+      </div>
+    );
+  };
 
   if (radarData.length === 0) {
     return (
@@ -395,10 +477,29 @@ export default function ComparisonCombineTab({
     );
   }
 
+  // const accentColor = isLC ? "var(--lc)" : "var(--cf)";
+
   return (
     <div>
+        <div
+        className="card stack-gap"
+        style={{
+          backgroundColor: "var(--panel)",
+          border: "1px solid var(--border)",
+          borderRadius: "14px",
+          padding: "20px 22px",
+          marginTop: "16px",
+        }}
+      >
+       <SubmissionHeatmap
+          leetcode={data.leetcode.dailySubmissionActivity}
+          codeforces={data.codeforces.dailySubmissionActivity}
+        /> 
+      </div>
+        
+
       {/* Row 1: Radar + Footprint */}
-      <div
+      {/* <div
         style={{
           display: "grid",
           gridTemplateColumns: "1.1fr 0.9fr",
@@ -510,12 +611,15 @@ export default function ComparisonCombineTab({
             </ResponsiveContainer>
           </div>
         </Card>
-      </div>
+      </div> */}
 
       {/* Row 2: Combined rating timeline */}
       <div className="pt-3">
-        <Card title="Contest rating" subtitle="both platforms, real dates, independent scales">
-            <CombineRatingTimelineChart data={data} />
+        <Card
+          title="Contest rating"
+          subtitle="both platforms, real dates, independent scales"
+        >
+          <CombineRatingTimelineChart data={data} />
         </Card>
       </div>
 
@@ -523,7 +627,7 @@ export default function ComparisonCombineTab({
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "1fr 1fr",
+          gridTemplateColumns: "1fr 1fr 1fr",
           gap: "16px",
           marginTop: "16px",
         }}
@@ -537,8 +641,12 @@ export default function ComparisonCombineTab({
               onLeave={() => setHoveredLC(null)}
             />
             <DonutCenterLabel
-              value={hoveredLC !== null ? lcDifficulty[hoveredLC].value : lcTotal}
-              label={hoveredLC !== null ? lcDifficulty[hoveredLC].name : "solved"}
+              value={
+                hoveredLC !== null ? lcDifficulty[hoveredLC].value : lcTotal
+              }
+              label={
+                hoveredLC !== null ? lcDifficulty[hoveredLC].name : "solved"
+              }
             />
           </div>
           <SyncedLegend
@@ -547,6 +655,86 @@ export default function ComparisonCombineTab({
             onHover={setHoveredLC}
             onLeave={() => setHoveredLC(null)}
           />
+        </Card>
+        <Card  title="Contest attendance" subtitle="">
+          <div style={{ height: "200px", position: "relative" }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={contestAttendanceData} barSize={40} >
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke="var(--border-soft)"
+                  
+                />
+                <XAxis
+                  type="category"
+                  dataKey="name"
+                  tick={{
+                    fontSize: 10,
+                    fill: "var(--text-dim)",
+                    fontFamily: "var(--font-jetbrains-mono)",
+                  }}
+                  // tickLine={false}
+                />
+                <YAxis
+                  type="number"
+                  tick={{
+                    fontSize: 10,
+                    fill: "var(--text-faint)",
+                    fontFamily: "var(--font-jetbrains-mono)",
+                  }}
+                  hide
+                />
+                <Tooltip
+                  content={renderContestTooltip}
+                  cursor={{ fill: "var(--border-soft)", opacity: 0.3 }}
+                  shared={false}
+                />
+                <Bar
+                  dataKey="contests"
+                  radius={[6, 6, 0, 0]}
+                  animationDuration={500}
+                  animationEasing="ease-out"
+                  
+                  shape={(props: any) => {
+                    const { x, y, width, height, index } = props;
+                    const entry = contestAttendanceData[index];
+                    const active =
+                      hoveredContestAtt === null ||
+                      hoveredContestAtt === entry.name;
+                    const dimmed =
+                      hoveredContestAtt !== null && !active;
+                    const color =
+                      entry.name === "LeetCode"
+                        ? "var(--lc)"
+                        : "var(--cf)";
+                    return (
+                      <motion.rect
+                        x={x}
+                        y={y}
+                        width={width}
+                        height={height}
+                        fill={color}
+                        rx={6}
+                        ry={6}
+                        animate={{ opacity: dimmed ? 0.28 : 1 }}
+                        transition={{
+                          duration: 0.32,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                        style={{ cursor: "pointer" }}
+                        onMouseEnter={() =>
+                          setHoveredContestAtt(entry.name)
+                        }
+                        onMouseLeave={() =>
+                          setHoveredContestAtt(null)
+                        }
+                      />
+                    );
+                  }}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         </Card>
         <Card
           title="Codeforces — by problem rating"
@@ -577,8 +765,12 @@ export default function ComparisonCombineTab({
             )}
             {cfBuckets.length > 0 && (
               <DonutCenterLabel
-                value={hoveredCF !== null ? cfBuckets[hoveredCF].value : cfTotal}
-                label={hoveredCF !== null ? cfBuckets[hoveredCF].name : "solved"}
+                value={
+                  hoveredCF !== null ? cfBuckets[hoveredCF].value : cfTotal
+                }
+                label={
+                  hoveredCF !== null ? cfBuckets[hoveredCF].name : "solved"
+                }
               />
             )}
           </div>
@@ -615,7 +807,8 @@ function Card({
         border: "1px solid var(--border)",
         borderRadius: "14px",
         padding: "20px 22px",
-        transition: "border-color 220ms ease, transform 220ms ease, box-shadow 220ms ease",
+        transition:
+          "border-color 220ms ease, transform 220ms ease, box-shadow 220ms ease",
       }}
       onMouseEnter={(e) => {
         e.currentTarget.style.borderColor = "var(--border-soft, var(--border))";

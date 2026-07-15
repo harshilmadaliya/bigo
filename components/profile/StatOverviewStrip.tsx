@@ -29,14 +29,7 @@ export default function StatOverviewStrip({ data }: StatOverviewStripProps) {
   const bestStreakPlatform = lcStreak >= cfStreak ? 'LeetCode' : 'Codeforces';
 
   return (
-    <div
-      className="overview-strip"
-      style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(4, 1fr)',
-        gap: '14px',
-      }}
-    >
+    <div className="grid grid-cols-4 gap-3.5 max-md:grid-cols-2">
       <StatCard
         label="Total Solved"
         value={lcTotal}

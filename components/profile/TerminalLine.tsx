@@ -2,34 +2,10 @@
 
 export default function TerminalLine({ userId }: { userId: string }) {
   return (
-    <div
-      style={{
-        fontFamily: 'var(--font-jetbrains-mono)',
-        fontSize: '13px',
-        color: 'var(--text-dim)',
-        backgroundColor: 'var(--panel-2)',
-        border: '1px solid var(--border-soft)',
-        borderRadius: '10px',
-        padding: '12px 16px',
-        marginBottom: '40px',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '10px',
-        overflow: 'hidden',
-      }}
-    >
-      <span style={{ color: 'var(--lc)' }}>$</span>
+    <div className="font-mono text-[13px] text-[var(--text-dim)] bg-[var(--panel-2)] border border-[var(--border-soft)] rounded-[10px] px-4 py-3 mb-10 flex items-center gap-2.5 overflow-hidden">
+      <span className="text-[var(--lc)]">$</span>
       fetch --user {userId} --platforms leetcode,codeforces --sync
-      <span
-        style={{
-          display: 'inline-block',
-          width: '7px',
-          height: '14px',
-          backgroundColor: 'var(--text-dim)',
-          marginLeft: '2px',
-          animation: 'blink 1s steps(1) infinite',
-        }}
-      />
+      <span className="inline-block w-[7px] h-3.5 bg-[var(--text-dim)] ml-0.5 animate-[blink_1s_steps(1)_infinite]" />
     </div>
   );
 }
