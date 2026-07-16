@@ -6,7 +6,6 @@ import {
   XAxis,
   YAxis,
   CartesianGrid,
-  Tooltip,
   ResponsiveContainer,
   BarChart,
   Bar,
@@ -437,6 +436,24 @@ export default function PlatformSection(props: PlatformSectionProps) {
   );
   const [hoveredCF, setHoveredCF] = useState<number | null>(null);
 
+  const [hoveredTopic, setHoveredTopic] = useState<number | null>(null);
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+
+  const topicTotal = useMemo(
+    () => topicEntries.reduce((s, d) => s + d.value, 0),
+    [topicEntries],
+  );
+
+  const topicNameShow = (topic : string) => {
+    const len = 12;
+    if(topic.length >= len+3){
+      const newStr = topic.substring(0,len) + "...";
+      return newStr;
+    }else{
+      return topic
+    }
+  }
+
   const streakStats = data?.streakStats ?? { maxStreak: 0, totalActiveDays: 0 };
 
   return (
@@ -633,10 +650,16 @@ export default function PlatformSection(props: PlatformSectionProps) {
               height: Math.max(200, displayedTopics.length * 24),
               position: "relative",
             }}
+            onMouseMove={(e) => setMousePos({ x: e.clientX, y: e.clientY })}
           >
             {topicEntries.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={displayedTopics} layout="vertical" barSize={14}>
+                <BarChart
+                  data={displayedTopics}
+                  layout="vertical"
+                  barSize={14}
+                  onMouseLeave={() => setHoveredTopic(null)}
+                >
                   <CartesianGrid
                     strokeDasharray="3 3"
                     stroke="var(--border-soft)"
@@ -653,18 +676,55 @@ export default function PlatformSection(props: PlatformSectionProps) {
                   <YAxis
                     type="category"
                     dataKey="name"
-                    tick={{
-                      fontSize: 10.5,
-                      fill: "var(--text-dim)",
-                      fontFamily: "var(--font-jetbrains-mono)",
+                    tick={(tickProps) => {
+                      const { x, y, payload, index } = tickProps;
+                      const isHovered = hoveredTopic === index;
+                      return (
+                        <g>
+                          <text
+                            x={x}
+                            y={y}
+                            fill={isHovered ? "var(--text)" : "var(--text-dim)"}
+                            fontFamily="var(--font-jetbrains-mono)"
+                            fontSize={10.5}
+                            textAnchor="end"
+                            style={{
+                              cursor: "pointer",
+                              transition:
+                                "fill 220ms cubic-bezier(0.22,1,0.36,1)",
+                            }}
+                          >
+                            {topicNameShow(payload.value)}
+                          </text>
+                          <rect
+                            x={0}
+                            y={y}
+                            width={110}
+                            height={24}
+                            fill="transparent"
+                            style={{ cursor: "pointer" }}
+                            onMouseEnter={() => setHoveredTopic(index)}
+                            onMouseLeave={() => setHoveredTopic(null)}
+                          />
+                        </g>
+                      );
                     }}
                     width={100}
+                    interval={0} 
                   />
-                  <Tooltip contentStyle={TOOLTIP_STYLE} />
                   <Bar
                     dataKey="value"
-                    fill={accentColor}
+                    shape={(props) => (
+                      <TopicBar
+                        {...props}
+                        accentColor={accentColor}
+                        hoveredTopic={hoveredTopic}
+                        onHover={setHoveredTopic}
+                        onLeave={() => setHoveredTopic(null)}
+                      />
+                    )}
                     radius={[0, 5, 5, 0]}
+                    isAnimationActive={false}
                   />
                 </BarChart>
               </ResponsiveContainer>
@@ -685,6 +745,64 @@ export default function PlatformSection(props: PlatformSectionProps) {
             )}
           </div>
         </div>
+
+        {topicEntries.length > 0 && (
+          <motion.div
+            animate={{
+              x: mousePos.x + 14,
+              y: mousePos.y + (hoveredTopic !== null ? -10 : -7),
+              opacity: hoveredTopic !== null ? 1 : 0,
+            }}
+            transition={{
+              x: { type: "spring", damping: 25, stiffness: 300, mass: 0.5 },
+              y: { type: "spring", damping: 25, stiffness: 300, mass: 0.5 },
+              opacity: { duration: 0.22, ease: [0.22, 1, 0.36, 1] },
+            }}
+            style={{
+              position: "fixed",
+              left: 0,
+              top: 0,
+              ...TOOLTIP_STYLE,
+              padding: "7px 11px",
+              boxShadow: "0 4px 20px rgba(0,0,0,0.18)",
+              pointerEvents: "none",
+              zIndex: 9999,
+              maxWidth: 260,
+            }}
+          >
+            <div
+              style={{
+                fontWeight: 600,
+                color: "var(--text)",
+                marginBottom: 1,
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+              }}
+            >
+              {hoveredTopic !== null ? displayedTopics[hoveredTopic]?.name : ""}
+            </div>
+            <div style={{ color: "var(--text-dim)", fontSize: 10.5 }}>
+              {hoveredTopic !== null ? displayedTopics[hoveredTopic]?.value : 0} solved
+            </div>
+            <div
+              style={{
+                color: accentColor,
+                fontSize: 10,
+                marginTop: 1,
+                fontWeight: 500,
+              }}
+            >
+              {hoveredTopic !== null && topicTotal > 0
+                ? (
+                    (displayedTopics[hoveredTopic]?.value / topicTotal) *
+                    100
+                  ).toFixed(1)
+                : "0"}
+              % of topics
+            </div>
+          </motion.div>
+        )}
 
         {/* Streak card */}
         <div
@@ -721,6 +839,30 @@ export default function PlatformSection(props: PlatformSectionProps) {
 
       
     </div>
+  );
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function TopicBar(props: any) {
+  const { x, y, width, height, index, accentColor, hoveredTopic, onHover, onLeave } = props;
+  const isHovered = hoveredTopic === index;
+  const isDimmed = hoveredTopic !== null && !isHovered;
+
+  return (
+    <motion.rect
+      x={x}
+      y={y}
+      width={width}
+      height={height}
+      fill={accentColor}
+      initial={false}
+      animate={{ opacity: isDimmed ? 0.25 : 1 }}
+      transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+      rx={5}
+      cursor="pointer"
+      onMouseEnter={() => onHover(index)}
+      onMouseLeave={onLeave}
+    />
   );
 }
 
