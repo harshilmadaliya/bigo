@@ -17,6 +17,43 @@ interface MomentumSectionProps {
   data: UserData;
 }
 
+function getISOWeekRange(date: Date) {
+  const d = new Date(date);
+  const day = d.getDay();
+  const diffToMonday = day === 0 ? -6 : 1 - day;
+  const monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() + diffToMonday);
+  monday.setHours(0, 0, 0, 0);
+  const sunday = new Date(monday);
+  sunday.setDate(monday.getDate() + 6);
+  sunday.setHours(23, 59, 59, 999);
+  return {
+    start: Math.floor(monday.getTime() / 1000),
+    end: Math.floor(sunday.getTime() / 1000),
+  };
+}
+
+function getMonthRange(year: number, month: number) {
+  const first = new Date(year, month, 1);
+  first.setHours(0, 0, 0, 0);
+  const last = new Date(year, month + 1, 0, 23, 59, 59, 999);
+  return {
+    start: Math.floor(first.getTime() / 1000),
+    end: Math.floor(last.getTime() / 1000),
+  };
+}
+
+function formatDateRangeLabel(startTs: number, endTs: number) {
+  const start = new Date(startTs * 1000);
+  const end = new Date(endTs * 1000);
+  const opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" };
+  return `${start.toLocaleDateString("en-US", opts)} – ${end.toLocaleDateString("en-US", opts)}`;
+}
+
+function formatMonthLabel(startTs: number) {
+  const d = new Date(startTs * 1000);
+  return d.toLocaleDateString("en-US", { month: "long" });
+}
+
 function computeTrend(data: UserData) {
   const lcActivity = data.leetcode?.dailySubmissionActivity ?? {};
   const cfActivity = data.codeforces?.dailySubmissionActivity ?? {};
@@ -34,27 +71,41 @@ function computeTrend(data: UserData) {
   }));
   entries.sort((a, b) => a.ts - b.ts);
 
-  const now = Date.now() / 1000;
-  const oneDay = 86400;
+  const now = new Date();
+  const thisWeekRange = getISOWeekRange(now);
+  const lastWeekDate = new Date(now);
+  lastWeekDate.setDate(now.getDate() - 7);
+  const lastWeekRange = getISOWeekRange(lastWeekDate);
+
+  const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  thisMonthStart.setHours(0, 0, 0, 0);
+  const thisMonthRange = {
+    start: Math.floor(thisMonthStart.getTime() / 1000),
+    end: Math.floor(now.getTime() / 1000),
+  };
+  const lastMonthRange = getMonthRange(now.getFullYear(), now.getMonth() - 1);
+
   const thisWeek = entries
-    .filter((e) => e.ts > now - 7 * oneDay)
+    .filter((e) => e.ts >= thisWeekRange.start && e.ts <= thisWeekRange.end)
     .reduce((s, e) => s + e.count, 0);
   const lastWeek = entries
-    .filter((e) => e.ts > now - 14 * oneDay && e.ts <= now - 7 * oneDay)
+    .filter((e) => e.ts >= lastWeekRange.start && e.ts <= lastWeekRange.end)
     .reduce((s, e) => s + e.count, 0);
   const thisMonth = entries
-    .filter((e) => e.ts > now - 30 * oneDay)
+    .filter((e) => e.ts >= thisMonthRange.start && e.ts <= thisMonthRange.end)
     .reduce((s, e) => s + e.count, 0);
   const lastMonth = entries
-    .filter((e) => e.ts > now - 60 * oneDay && e.ts <= now - 30 * oneDay)
+    .filter((e) => e.ts >= lastMonthRange.start && e.ts <= lastMonthRange.end)
     .reduce((s, e) => s + e.count, 0);
 
   const sparkLabels: string[] = [];
   const sparkValuesLC: number[] = [];
   const sparkValuesCF: number[] = [];
+  const nowSec = Date.now() / 1000;
+  const oneDay = 86400;
   for (let i = 5; i >= -1; i--) {
-    const start = now - (i + 1) * oneDay;
-    const end = now - i * oneDay;
+    const start = nowSec - (i + 1) * oneDay;
+    const end = nowSec - i * oneDay;
     const day = new Date(((start + end) / 2) * 1000);
     const label = day.toLocaleDateString("en-US", { weekday: "short" });
     const lcCount = Object.entries(lcActivity)
@@ -73,6 +124,10 @@ function computeTrend(data: UserData) {
     lastWeek,
     thisMonth,
     lastMonth,
+    thisWeekLabel: formatDateRangeLabel(thisWeekRange.start, thisWeekRange.end),
+    lastWeekLabel: formatDateRangeLabel(lastWeekRange.start, lastWeekRange.end),
+    thisMonthLabel: formatMonthLabel(thisMonthRange.start),
+    lastMonthLabel: formatMonthLabel(lastMonthRange.start),
     sparkLabels,
     sparkValuesLC,
     sparkValuesCF,
@@ -386,7 +441,7 @@ export default function MomentumSection({ data }: MomentumSectionProps) {
         <h3 className="font-[family-name:var(--font-space-grotesk)] text-[15px] font-semibold m-0 mb-3.5 text-[var(--text)]">
           Solving activity{" "}
           <span className="font-mono text-xs font-normal text-[var(--text-faint)]">
-            — this week / month vs. the one before · sample trend
+            — this week ({trend.thisWeekLabel}) · {trend.thisMonthLabel} snapshot
           </span>
         </h3>
         <div className="grid grid-cols-4 gap-3 mb-4">
@@ -394,14 +449,16 @@ export default function MomentumSection({ data }: MomentumSectionProps) {
             label="This week"
             value={trend.thisWeek}
             delta={getDelta(trend.thisWeek, trend.lastWeek)}
+            dateRange={trend.thisWeekLabel}
           />
-          <TrendTile label="Last week" value={trend.lastWeek} dim />
+          <TrendTile label="Last week" value={trend.lastWeek} dim dateRange={trend.lastWeekLabel} />
           <TrendTile
             label="This month"
             value={trend.thisMonth}
             delta={getDelta(trend.thisMonth, trend.lastMonth)}
+            dateRange={trend.thisMonthLabel}
           />
-          <TrendTile label="Last month" value={trend.lastMonth} dim />
+          <TrendTile label="Last month" value={trend.lastMonth} dim dateRange={trend.lastMonthLabel} />
         </div>
         <div className="h-[110px] relative flex outline-none">
           <div className="w-full flex">
@@ -589,11 +646,13 @@ function TrendTile({
   value,
   delta,
   dim,
+  dateRange,
 }: {
   label: string;
   value: number;
   delta?: { direction: "up" | "down" | "flat"; pct: string };
   dim?: boolean;
+  dateRange?: string;
 }) {
   return (
     <div className="rounded-[10px] border border-[var(--border-soft)] bg-[var(--panel-2)] px-3.5 py-3">
@@ -605,6 +664,11 @@ function TrendTile({
       >
         {value}
       </div>
+      {dateRange && (
+        <div className="font-mono text-[10px] text-[var(--text-faint)] mt-0.5">
+          {dateRange}
+        </div>
+      )}
       {delta && (
         <span
           className={`inline-flex items-center gap-1 font-mono text-xs font-bold px-2 py-0.5 rounded-full mt-1.5 ${

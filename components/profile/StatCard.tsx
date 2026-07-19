@@ -1,10 +1,11 @@
 "use client";
 
 import { useCountUp } from "@/lib/profile/useCountUp";
+import CountUp from 'react-countup';
 
 interface StatCardProps {
   label: string;
-  value: number | string;
+  value: number;
   sub?: string;
   accentColor?: string;
   className?: string;
@@ -25,7 +26,7 @@ export default function StatCard({ label, value, sub, accentColor, className = "
         className="font-mono font-bold text-[28px] mt-1.5"
         style={{ color: accentColor || 'var(--text)' }}
       >
-        {isNumeric ? count.toLocaleString() : value}
+        {<CountUp end={value} duration={1.5} />}
       </div>
       {sub && (
         <div className="text-xs text-[var(--text-dim)] mt-1">

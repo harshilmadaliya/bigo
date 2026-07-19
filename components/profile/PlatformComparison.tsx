@@ -7,6 +7,8 @@ import PlatformSection from "./PlatformSection";
 
 interface PlatformComparisonProps {
   data: UserData;
+  leetcodeProfile: string;
+  codeforcesProfile : string;
 }
 
 type Tab = "combine" | "leetcode" | "codeforces";
@@ -29,7 +31,7 @@ const DOT_ACTIVE: Record<Tab, string> = {
   codeforces: "bg-[#071824]",
 };
 
-export default function PlatformComparison({ data }: PlatformComparisonProps) {
+export default function PlatformComparison({ data,leetcodeProfile , codeforcesProfile }: PlatformComparisonProps) {
   const [activeTab, setActiveTab] = useState<Tab>("combine");
 
   return (
@@ -72,7 +74,7 @@ export default function PlatformComparison({ data }: PlatformComparisonProps) {
           <>
             <div className="flex items-center gap-2.5 mb-[18px] mt-0">
               <span className="font-mono text-[11px] font-bold px-[9px] py-[3px] rounded-full bg-[var(--lc-dim)] text-[var(--lc)]">
-                {data.userId}
+                &#65312;{leetcodeProfile}
               </span>
               <div className="flex-1 h-px bg-[var(--border-soft)]" />
             </div>
@@ -87,7 +89,7 @@ export default function PlatformComparison({ data }: PlatformComparisonProps) {
           <>
             <div className="flex items-center gap-2.5 mb-[18px] mt-0">
               <span className="font-mono text-[11px] font-bold px-[9px] py-[3px] rounded-full bg-[var(--cf-dim)] text-[var(--cf)]">
-                {data.userId}
+                &#65312;{codeforcesProfile}
               </span>
               <div className="flex-1 h-px bg-[var(--border-soft)]" />
             </div>

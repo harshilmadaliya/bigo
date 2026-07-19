@@ -492,8 +492,8 @@ export default function ComparisonCombineTab({
         }}
       >
        <SubmissionHeatmap
-          leetcode={data.leetcode.dailySubmissionActivity}
-          codeforces={data.codeforces.dailySubmissionActivity}
+          leetcode={data.leetcode?.dailySubmissionActivity}
+          codeforces={data.codeforces?.dailySubmissionActivity}
         /> 
       </div>
         

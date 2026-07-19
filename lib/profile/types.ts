@@ -68,6 +68,7 @@ export interface FriendSummary {
   id: string;
   name: string;
   avatarUrl?: string;
+  email?: string;
   status: 'online' | 'offline';
   lastActiveLabel?: string;
 }
@@ -76,6 +77,8 @@ export interface FriendRequest {
   id: string;
   name: string;
   avatarUrl?: string;
+  fromEmail?: string;
+  userId?: string;
   codeforcesRating?: number;
   leetcodeSolved?: number;
 }

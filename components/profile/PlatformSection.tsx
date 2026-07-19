@@ -14,6 +14,7 @@ import {
 import SubmissionHeatmap from "./SubmissionHeatmap";
 import { useCountUp } from "@/lib/profile/useCountUp";
 import SinglePlatformRatingTimelineChart from "./SinglePlatformRatingTimelineChart";
+import CountUp from 'react-countup';
 
 interface DonutSlice {
   name: string;
@@ -886,7 +887,7 @@ function StreakBlock({
           color,
         }}
       >
-        {count}
+        <CountUp end={value} duration={1}/>
       </div>
       <div
         style={{

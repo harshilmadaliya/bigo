@@ -35,6 +35,7 @@ function transformFriends(friends: { email: string | null; name: string | null; 
       id: f.userId!,
       name: f.name ?? 'Unknown',
       avatarUrl: f.image ?? undefined,
+      email: f.email ?? undefined,
       status: 'online' as const,
     }));
 }
@@ -46,6 +47,8 @@ function transformRequests(requests: { id: number; fromEmail: string | null; nam
       id: String(r.id),
       name: r.name ?? 'Unknown',
       avatarUrl: r.image ?? undefined,
+      fromEmail: r.fromEmail ?? undefined,
+      userId: r.userId ?? undefined,
     }));
 }
 
@@ -93,6 +96,7 @@ const page = async ({ params }: PageProps) => {
       details={userDetails}
       friends={friendsData}
       isOwnProfile={isOwnProfile}
+      currentUserEmail={currentUserEmail}
     />
   );
 };
