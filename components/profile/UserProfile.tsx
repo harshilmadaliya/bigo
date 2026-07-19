@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { UserData, UserDetails, FriendsData, FriendSummary, FriendRequest, SentFriendRequest } from "@/lib/profile/types";
 import { acceptRequest, rejectRequest, removeFriend, cancelRequest, getAllFriends, getPendingRequests, getSentRequests } from "@/actions/friendService";
 import TopBar from "./TopBar";
@@ -8,6 +9,8 @@ import TerminalLine from "./TerminalLine";
 import StatOverviewStrip from "./StatOverviewStrip";
 import MomentumSection from "./MomentumSection";
 import PlatformComparison from "./PlatformComparison";
+import RefreshButton from "./RefreshButton";
+import ProfileDataSkeleton from "./ProfileDataSkeleton";
 
 interface UserProfileProps {
   data: UserData;
@@ -60,6 +63,9 @@ export default function UserProfile({
   isOwnProfile,
   currentUserEmail,
 }: UserProfileProps) {
+  const [userData, setUserData] = useState(data);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
   const handleAccept = (fromEmail: string) => acceptRequest(currentUserEmail, fromEmail);
   const handleDecline = (fromEmail: string) => rejectRequest(currentUserEmail, fromEmail);
   const handleRemove = (friendEmail: string) => removeFriend(currentUserEmail, friendEmail);
@@ -83,7 +89,7 @@ export default function UserProfile({
       <TopBar />
       <ProfileHeader
         details={details}
-        userId={data.userId}
+        userId={userData.userId}
         friendsData={friends}
         isOwnProfile={isOwnProfile}
         onAcceptFriend={handleAccept}
@@ -91,11 +97,28 @@ export default function UserProfile({
         onRemoveFriend={handleRemove}
         onCancelFriendRequest={handleCancelRequest}
         onRefreshFriends={handleRefreshFriends}
+        refreshButton={
+          <RefreshButton
+            leetcodeProfile={details.leetcodeProfile || ""}
+            codeforcesProfile={details.codeforcesProfile || ""}
+            currentUserEmail={currentUserEmail}
+            userId={data.userId}
+            onRefreshComplete={(d) => setUserData(d)}
+            onRefreshStart={() => setIsRefreshing(true)}
+            onRefreshEnd={() => setIsRefreshing(false)}
+          />
+        }
       />
-      <TerminalLine userId={data.userId} />
-      <StatOverviewStrip data={data} />
-      <MomentumSection data={data} />
-      <PlatformComparison data={data}  leetcodeProfile={details.leetcodeProfile || ""} codeforcesProfile={details.codeforcesProfile || ""} />
+      <TerminalLine userId={userData.userId} />
+      {isRefreshing ? (
+        <ProfileDataSkeleton />
+      ) : (
+        <>
+          <StatOverviewStrip data={userData} />
+          <MomentumSection data={userData} />
+          <PlatformComparison data={userData}  leetcodeProfile={details.leetcodeProfile || ""} codeforcesProfile={details.codeforcesProfile || ""} />
+        </>
+      )}
     </div>
   );
 }

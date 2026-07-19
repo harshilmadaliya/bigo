@@ -14,6 +14,7 @@ interface ProfileHeaderProps {
   onRemoveFriend?: (friendEmail: string) => void;
   onCancelFriendRequest?: (toEmail: string) => void;
   onRefreshFriends?: () => Promise<FriendsData> | FriendsData;
+  refreshButton?: React.ReactNode;
 }
 
 export default function ProfileHeader({
@@ -26,6 +27,7 @@ export default function ProfileHeader({
   onRemoveFriend,
   onCancelFriendRequest,
   onRefreshFriends,
+  refreshButton,
 }: ProfileHeaderProps) {
   const chips = [
     { label: details.college, show: !!details.college },
@@ -47,17 +49,25 @@ export default function ProfileHeader({
 
   return (
     <div className="flex gap-6 items-start mb-7 max-md:flex-col">
-      {details.imageUrl ? (
-        <img
+      <div>
+
+        {details.imageUrl ? (
+          <img
           src={details.imageUrl}
           alt="avatar"
           className="w-[84px] h-[84px] rounded-[18px] object-cover border border-[var(--border)] shrink-0"
-        />
-      ) : (
-        <div className="w-[84px] h-[84px] rounded-[18px] border border-[var(--border)] shrink-0 flex items-center justify-center text-[28px] font-[family-name:var(--font-space-grotesk)] font-bold text-[var(--text-dim)] bg-[var(--panel-2)]">
-          {(details.name || 'U').charAt(0).toUpperCase()}
-        </div>
-      )}
+          />
+        ) : (
+          <div className="w-[84px] h-[84px] rounded-[18px] border border-[var(--border)] shrink-0 flex items-center justify-center text-[28px] font-[family-name:var(--font-space-grotesk)] font-bold text-[var(--text-dim)] bg-[var(--panel-2)]">
+            {(details.name || 'U').charAt(0).toUpperCase()}
+          </div>
+        )}
+        {memberDate && (
+          <span className="font-mono text-[11.5px] text-[var(--text-faint)]">
+            joined {memberDate}
+          </span>
+        )}
+      </div>
 
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-3.5 flex-wrap">
@@ -103,12 +113,15 @@ export default function ProfileHeader({
 
       <div className="flex flex-col items-end gap-3 shrink-0 max-md:flex-row max-md:w-full max-md:justify-between max-md:items-center">
         {isOwnProfile && (
+          <>
+          {refreshButton}
           <Link
             href="/profile/edit"
             className="font-mono text-[13px] font-bold text-[var(--bg)] bg-[var(--text)] border-none px-[18px] py-2.5 rounded-[9px] flex items-center gap-2 no-underline cursor-pointer transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
           >
             ✎ Edit Profile
           </Link>
+          </>
         )}
 
         <FriendsWidget
@@ -121,11 +134,7 @@ export default function ProfileHeader({
           onRefresh={onRefreshFriends}
         />
 
-        {memberDate && (
-          <span className="font-mono text-[11.5px] text-[var(--text-faint)]">
-            joined {memberDate}
-          </span>
-        )}
+        
       </div>
     </div>
   );

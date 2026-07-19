@@ -2,7 +2,7 @@ import axios from "axios";
 
 const cache = new Map();
 const pending = new Map();
-const TTL = 15 * 60 * 1000; // 15 minutes
+const TTL =  process.env.NEXT_PUBLIC_COOLDOWN_TIME as any; // CoolDown Time
 
 export async function getCodeforcesData(handle: string) {
   const key = `cf:${handle}`;

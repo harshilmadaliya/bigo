@@ -10,8 +10,9 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     // ✅ Validate input
+    console.log("Bodyyy :: " + body)
     const parsed = userDetailsVelidator.safeParse(body);
-
+    
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error },

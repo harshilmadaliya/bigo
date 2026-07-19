@@ -19,8 +19,8 @@ export const userDetailsVelidator = z.object({
 
   imageUrl: z.string().url().optional(),
 
-  instagram: z.string().url().optional().or(z.literal("")),
-  linkedin: z.string().url().optional().or(z.literal("")),
-  github: z.string().url().optional().or(z.literal("")),
-  twitter: z.string().url().optional().or(z.literal("")),
+  instagram: z.string().optional().or(z.literal("")),
+  linkedin: z.string().optional().or(z.literal("")),
+  github: z.string().optional().or(z.literal("")),
+  twitter: z.string().optional().or(z.literal("")),
 });
