@@ -199,6 +199,18 @@ export async function rejectRequest(currentUser: string, senderEmail: string) {
   await removeFriend(currentUser, senderEmail);
 }
 
+export async function cancelRequest(currentUser: string, toEmail: string) {
+  await db
+    .delete(friendships)
+    .where(
+      and(
+        eq(friendships.requesterEmail, currentUser),
+        eq(friendships.receiverEmail, toEmail),
+        eq(friendships.status, "pending"),
+      ),
+    );
+}
+
 // remove that friend that already friend
 export async function removeFriend(currentUserEmail: any, friendEmail: any) {
   const deleted = await db

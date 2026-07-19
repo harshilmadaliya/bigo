@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { UserDetails, FriendsData } from "@/lib/profile/types";
+import FriendsWidget from "./FriendsWidget";
 
 interface ProfileHeaderProps {
   details: UserDetails;
@@ -11,6 +12,8 @@ interface ProfileHeaderProps {
   onAcceptFriend?: (fromEmail: string) => void;
   onDeclineFriend?: (fromEmail: string) => void;
   onRemoveFriend?: (friendEmail: string) => void;
+  onCancelFriendRequest?: (toEmail: string) => void;
+  onRefreshFriends?: () => Promise<FriendsData> | FriendsData;
 }
 
 export default function ProfileHeader({
@@ -21,6 +24,8 @@ export default function ProfileHeader({
   onAcceptFriend,
   onDeclineFriend,
   onRemoveFriend,
+  onCancelFriendRequest,
+  onRefreshFriends,
 }: ProfileHeaderProps) {
   const chips = [
     { label: details.college, show: !!details.college },
@@ -106,13 +111,15 @@ export default function ProfileHeader({
           </Link>
         )}
 
-        {/* <FriendsWidget
+        <FriendsWidget
           data={friendsData}
           isOwnProfile={isOwnProfile}
           onAccept={onAcceptFriend}
           onDecline={onDeclineFriend}
           onRemove={onRemoveFriend}
-        /> */}
+          onCancelRequest={onCancelFriendRequest}
+          onRefresh={onRefreshFriends}
+        />
 
         {memberDate && (
           <span className="font-mono text-[11.5px] text-[var(--text-faint)]">

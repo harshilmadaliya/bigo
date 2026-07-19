@@ -73,6 +73,7 @@ export interface FriendSummary {
   lastActiveLabel?: string;
 }
 
+// Incoming request — someone else sent this to the profile owner.
 export interface FriendRequest {
   id: string;
   name: string;
@@ -83,7 +84,20 @@ export interface FriendRequest {
   leetcodeSolved?: number;
 }
 
+// Outgoing request — the profile owner sent this to someone else and it's
+// still awaiting a response.
+export interface SentFriendRequest {
+  id: string;
+  name: string;
+  avatarUrl?: string;
+  toEmail?: string;
+  userId?: string;
+  codeforcesRating?: number;
+  leetcodeSolved?: number;
+}
+
 export interface FriendsData {
   friends: FriendSummary[];
   pendingRequests: FriendRequest[];
+  sentRequests: SentFriendRequest[];
 }

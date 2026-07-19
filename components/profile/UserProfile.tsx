@@ -1,7 +1,7 @@
 "use client";
 
-import { UserData, UserDetails, FriendsData } from "@/lib/profile/types";
-import { acceptRequest, rejectRequest, removeFriend } from "@/actions/friendService";
+import { UserData, UserDetails, FriendsData, FriendSummary, FriendRequest, SentFriendRequest } from "@/lib/profile/types";
+import { acceptRequest, rejectRequest, removeFriend, cancelRequest, getAllFriends, getPendingRequests, getSentRequests } from "@/actions/friendService";
 import TopBar from "./TopBar";
 import ProfileHeader from "./ProfileHeader";
 import TerminalLine from "./TerminalLine";
@@ -17,6 +17,42 @@ interface UserProfileProps {
   currentUserEmail: string;
 }
 
+function transformFriends(friends: { email: string | null; name: string | null; userId: string | null; image: string | null }[]): FriendSummary[] {
+  return friends
+    .filter((f) => f.userId)
+    .map((f) => ({
+      id: f.userId!,
+      name: f.name ?? 'Unknown',
+      avatarUrl: f.image ?? undefined,
+      email: f.email ?? undefined,
+      status: 'online' as const,
+    }));
+}
+
+function transformRequests(requests: { id: number; fromEmail: string | null; name: string | null; userId: string | null; image: string | null }[]): FriendRequest[] {
+  return requests
+    .filter((r) => r.userId)
+    .map((r) => ({
+      id: String(r.id),
+      name: r.name ?? 'Unknown',
+      avatarUrl: r.image ?? undefined,
+      fromEmail: r.fromEmail ?? undefined,
+      userId: r.userId ?? undefined,
+    }));
+}
+
+function transformSentRequests(requests: { id: number; toEmail: string | null; name: string | null; userId: string | null; image: string | null }[]): SentFriendRequest[] {
+  return requests
+    .filter((r) => r.userId)
+    .map((r) => ({
+      id: String(r.id),
+      name: r.name ?? 'Unknown',
+      avatarUrl: r.image ?? undefined,
+      toEmail: r.toEmail ?? undefined,
+      userId: r.userId ?? undefined,
+    }));
+}
+
 export default function UserProfile({
   data,
   details,
@@ -27,6 +63,20 @@ export default function UserProfile({
   const handleAccept = (fromEmail: string) => acceptRequest(currentUserEmail, fromEmail);
   const handleDecline = (fromEmail: string) => rejectRequest(currentUserEmail, fromEmail);
   const handleRemove = (friendEmail: string) => removeFriend(currentUserEmail, friendEmail);
+  const handleCancelRequest = (toEmail: string) => cancelRequest(currentUserEmail, toEmail);
+
+  const handleRefreshFriends = async (): Promise<FriendsData> => {
+    const [freshFriends, freshPending, freshSent] = await Promise.all([
+      getAllFriends(currentUserEmail),
+      getPendingRequests(currentUserEmail),
+      getSentRequests(currentUserEmail),
+    ]);
+    return {
+      friends: transformFriends(freshFriends),
+      pendingRequests: transformRequests(freshPending),
+      sentRequests: transformSentRequests(freshSent),
+    };
+  };
 
   return (
     <div className="mx-auto max-w-[1120px] px-6 pb-[100px] pt-10 max-md:px-4">
@@ -39,6 +89,8 @@ export default function UserProfile({
         onAcceptFriend={handleAccept}
         onDeclineFriend={handleDecline}
         onRemoveFriend={handleRemove}
+        onCancelFriendRequest={handleCancelRequest}
+        onRefreshFriends={handleRefreshFriends}
       />
       <TerminalLine userId={data.userId} />
       <StatOverviewStrip data={data} />

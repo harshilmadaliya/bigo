@@ -1,11 +1,11 @@
 import { getEmailByUserId } from "@/actions/getEmailFromUserId";
-import { getAllFriends, getPendingRequests } from "@/actions/friendService";
+import { getAllFriends, getPendingRequests, getSentRequests } from "@/actions/friendService";
 import { authOpctions } from "@/lib/auth";
 import { UserDataType } from "@/types/UserDataType";
 import { UserDetails as OldUserDetails } from "@/types/UserDetailsType";
 import axios from "axios";
 import { getServerSession } from "next-auth";
-import { UserData, UserDetails, FriendsData, FriendSummary, FriendRequest } from "@/lib/profile/types";
+import { UserData, UserDetails, FriendsData, FriendSummary, FriendRequest, SentFriendRequest } from "@/lib/profile/types";
 import UserProfile from "@/components/profile/UserProfile";
 
 interface PageProps {
@@ -52,6 +52,26 @@ function transformRequests(requests: { id: number; fromEmail: string | null; nam
     }));
 }
 
+function transformSentRequests(
+  requests: {
+    id: number;
+    toEmail: string | null;
+    name: string | null;
+    userId: string | null;
+    image: string | null;
+  }[]
+): SentFriendRequest[] {
+  return requests
+    .filter((r): r is typeof r & { userId: string } => !!r.userId)
+    .map((r) => ({
+      id: String(r.id),
+      name: r.name ?? "Unknown",
+      avatarUrl: r.image ?? undefined,
+      toEmail: r.toEmail ?? undefined,
+      userId: r.userId,
+    }));
+}
+
 const page = async ({ params }: PageProps) => {
   const session = await getServerSession(authOpctions);
   const currentUserEmail = session?.user?.email as string;
@@ -72,7 +92,9 @@ const page = async ({ params }: PageProps) => {
     getUserDetailsData(email),
   ]);
 
-  const pendingRequests = isOwnProfile ? await getPendingRequests(email) : [];
+  const [pendingRequests, sentRequests] = isOwnProfile
+    ? await Promise.all([getPendingRequests(email), getSentRequests(email)])
+    : [[], []];
 
   const userData: UserData = {
     userId: userProfile,
@@ -88,6 +110,7 @@ const page = async ({ params }: PageProps) => {
   const friendsData: FriendsData = {
     friends: transformFriends(friends),
     pendingRequests: transformRequests(pendingRequests),
+    sentRequests: transformSentRequests(sentRequests),
   };
 
   return (
