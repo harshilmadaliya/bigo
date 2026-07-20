@@ -109,7 +109,7 @@ export default function UserProfile({
           />
         }
       />
-      <TerminalLine userId={userData.userId} />
+      <TerminalLine />
       {isRefreshing ? (
         <ProfileDataSkeleton />
       ) : (
