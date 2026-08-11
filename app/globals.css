@@ -24,7 +24,7 @@
   --fill-success: #3fb950;
   --lc: #f59e0b;
   --lc-dim: #fef3c7;
-  --cf: #2563eb;
+  --cf: #3b82f6;
   --cf-dim: #dbeafe;
 }
 
@@ -46,8 +46,8 @@
   --fill-success: #3fb950;
   --lc: #ffa116;
   --lc-dim: #4a3418;
-  --cf: #2f9bdb;
-  --cf-dim: #173445;
+  --cf: #60a5fa;
+  --cf-dim: #1a2a4a;
 }
 
 @keyframes blink {

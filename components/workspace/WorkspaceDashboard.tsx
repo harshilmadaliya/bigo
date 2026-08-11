@@ -16,9 +16,12 @@ import {
   WorkspacePlatformData,
   EligibleFriend,
 } from "@/types/WorkspaceTypes";
-import WorkspaceComparisonTable from "./WorkspaceComparisonTable";
-import RefreshButton from "@/components/RefreshButton";
+import WorkspaceComparison from "./WorkspaceComparison";
+import { USER_COLORS } from "./comparison/constants";
+import { assignFriendColors } from "./comparison/utils";
+// import RefreshButton from "@/components/RefreshButton";
 import { PageSkeleton } from "@/components/LoadingSkeleton";
+import Image from "next/image";
 
 export default function WorkspaceDashboard() {
   const { data: session, status } = useSession();
@@ -114,6 +117,8 @@ export default function WorkspaceDashboard() {
   }
 
   const isFull = members.length >= 4;
+  const friendColorMap = assignFriendColors(members.map((m) => m.userId));
+  const ownerColor = USER_COLORS[0];
 
   return (
     <div className="min-h-screen py-8 sm:py-12">
@@ -129,11 +134,11 @@ export default function WorkspaceDashboard() {
             <span className="text-sm text-zinc-500 dark:text-zinc-400">
               {members.length}/4 friends
             </span>
-            <RefreshButton
+            {/* <RefreshButton
               userEmails={[email].concat(members.map((m) => m.email)).filter(Boolean) as string[]}
               cooldownSeconds={60}
               variant="icon"
-            />
+            /> */}
             {!isFull && (
               <button
                 onClick={() => setShowAddPanel(!showAddPanel)}
@@ -187,15 +192,15 @@ export default function WorkspaceDashboard() {
         )}
 
         <div className="flex flex-wrap gap-3">
-          <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-lg shadow-blue-500/20">
-            <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-sm font-bold">
-              {session?.user?.name?.charAt(0) || "U"}
-            </div>
+          <div className="flex items-center gap-3 px-4 py-3  rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm pr-12" style={{ borderColor: ownerColor }}>
+            <div className="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold overflow-hidden">
+                <Image src={`${session?.user?.image}`} alt="f" width={400} height={400} className="rounded-full"></Image>
+              </div>
             <div>
-              <p className="text-sm font-semibold">
+              <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
                 {session?.user?.name || "Yu"}
               </p>
-              <p className="text-[11px] text-blue-100">@{userId} (You)</p>
+              <p className="text-[11px] text-zinc-400">@{userId} (You)</p>
             </div>
           </div>
 
@@ -203,9 +208,10 @@ export default function WorkspaceDashboard() {
             <div
               key={m.email}
               className="group flex items-center gap-3 px-4 py-3 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm"
+              style={{ borderColor: friendColorMap[m.userId] }}
             >
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-zinc-400 to-zinc-600 flex items-center justify-center text-white text-sm font-bold">
-                {m.name?.charAt(0) || "U"}
+              <div className="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold overflow-hidden">
+                <Image src={`${m.image}`} alt="f" width={400} height={400} className="rounded-full"></Image>
               </div>
               <div>
                 <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
@@ -269,7 +275,7 @@ export default function WorkspaceDashboard() {
             )}
           </div>
         ) : (
-          <WorkspaceComparisonTable
+          <WorkspaceComparison
             ownerUserId={userId}
             ownerData={ownerData}
             members={members}
