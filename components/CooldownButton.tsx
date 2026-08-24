@@ -2,10 +2,15 @@
 
 import { useEffect, useState, useTransition } from "react";
 
+type RefreshResponse = {
+  success?: boolean;
+  remaining?: number;
+} | void;
+
 type Props = {
   cooldownTime: number;
   lastRefresh?: Date | null;
-  onClick: () => Promise<any>;
+  onClick: () => Promise<RefreshResponse>;
   children?: React.ReactNode;
   className?: string;
 };
@@ -29,23 +34,40 @@ export default function CooldownButton({
   };
 
   useEffect(() => {
+    if (!lastTime) {
+      setRemaining(0);
+      return;
+    }
+
+    // ⏱ compute instantly instead of waiting for the first tick
+    const diff = Date.now() - new Date(lastTime).getTime();
+    setRemaining(Math.max(0, cooldownTime - diff));
+
     const interval = setInterval(() => {
-      if (!lastTime) return;
-      const diff = Date.now() - new Date(lastTime).getTime();
-      setRemaining(Math.max(0, cooldownTime - diff));
+      const d = Date.now() - new Date(lastTime).getTime();
+      setRemaining(Math.max(0, cooldownTime - d));
     }, 1000);
     return () => clearInterval(interval);
   }, [lastTime, cooldownTime]);
 
   const handleClick = () => {
-    if (remaining > 0) return;
+    if (remaining > 0 || isPending) return;
     startTransition(async () => {
-      const res = await onClick();
-      if (res?.success === false && res?.remaining) {
-        setRemaining(res.remaining);
-        return;
+      try {
+        const res = await onClick();
+        // 🚫 server rejected → backdate lastTime to server truth, no fake countdown
+        if (res?.success === false) {
+          const left = res.remaining ?? 0;
+          setLastTime(new Date(Date.now() - Math.max(0, cooldownTime - left)));
+          return;
+        }
+        setLastTime(new Date());
+        // 🔥 show countdown on the next frame (server value wins for partial batches)
+        const left = res?.remaining ?? 0;
+        setRemaining(left > 0 ? left : cooldownTime);
+      } catch {
+        // ❌ failed → stay clickable so the user can retry
       }
-      setLastTime(new Date());
     });
   };
 
@@ -53,7 +75,10 @@ export default function CooldownButton({
     <button
       onClick={handleClick}
       disabled={remaining > 0 || isPending}
-      className={`px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-medium shadow-lg shadow-blue-500/20 hover:shadow-blue-500/40 hover:scale-[1.02] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 ${className}`}
+      className={
+        className ||
+        "px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-medium shadow-lg shadow-blue-500/20 hover:shadow-blue-500/40 hover:scale-[1.02] transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+      }
     >
       {remaining > 0 ? (
         <span className="flex items-center gap-2">

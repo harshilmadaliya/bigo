@@ -26,6 +26,7 @@
   --lc-dim: #fef3c7;
   --cf: #3b82f6;
   --cf-dim: #dbeafe;
+  --timeline-accent: #6366f1;
 }
 
 :root.dark {
@@ -48,6 +49,7 @@
   --lc-dim: #4a3418;
   --cf: #60a5fa;
   --cf-dim: #1a2a4a;
+  --timeline-accent: #818cf8;
 }
 
 @keyframes blink {
@@ -84,4 +86,24 @@
   background-color: transparent;
   border: none ;
   padding: 0 ;
+}
+
+/* Rating timeline brush — full-height, theme-aware scrollbar with an indigo
+   selection window and a mini per-member bar preview (the Brush panorama child). */
+.rating-timeline-brush > rect:first-child {
+  fill: var(--panel-2);
+  stroke: none;
+  rx: 4px;
+}
+
+.rating-timeline-brush .recharts-brush-slide {
+  fill: rgb(136 132 216 / 0.2);
+  stroke: #8884d8;
+  stroke-width: 1;
+  rx: 2px;
+}
+
+.rating-timeline-brush .recharts-brush-texts text {
+  fill: var(--text-dim);
+  font-size: 10px;
 }

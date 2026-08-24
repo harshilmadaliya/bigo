@@ -656,8 +656,8 @@ export default function ComparisonCombineTab({
             onLeave={() => setHoveredLC(null)}
           />
         </Card>
-        <Card  title="Contest attendance" subtitle="">
-          <div style={{ height: "200px", position: "relative" }}>
+        <Card  title="Contest attendance" className="my-auto" subtitle="">
+          <div style={{ height: "200px", position: "relative" }} className="my-auto ">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={contestAttendanceData} barSize={40} >
                 <CartesianGrid

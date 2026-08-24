@@ -19,9 +19,12 @@ import {
 import WorkspaceComparison from "./WorkspaceComparison";
 import { USER_COLORS } from "./comparison/constants";
 import { assignFriendColors } from "./comparison/utils";
-// import RefreshButton from "@/components/RefreshButton";
+import CooldownButton from "@/components/CooldownButton";
+import { triggerBatchRefresh, getLatestLastRefresh } from "@/actions/refresh";
 import { PageSkeleton } from "@/components/LoadingSkeleton";
 import Image from "next/image";
+
+const WORKSPACE_REFRESH_KEY = "workspaceRefreshTimestamp";
 
 export default function WorkspaceDashboard() {
   const { data: session, status } = useSession();
@@ -37,45 +40,54 @@ export default function WorkspaceDashboard() {
   const [eligibleFriends, setEligibleFriends] = useState<EligibleFriend[]>([]);
   const [showAddPanel, setShowAddPanel] = useState(false);
   const [adding, setAdding] = useState(false);
-  const [lodingButtonEmail, setLodingButtonEmail] = useState("")
+  const [lodingButtonEmail, setLodingButtonEmail] = useState("");
+  const [latestRefresh, setLatestRefresh] = useState<Date | null>(null);
 
-  const fetchData = useCallback(async () => {
-    if (!email || !userId) return;
-    setLoading(true);
-    try {
-      const room = await getOrCreateRoom(email);
+  const fetchData = useCallback(
+    async (silent = false) => {
+      if (!email || !userId) return;
+      if (!silent) setLoading(true);
+      try {
+        const room = await getOrCreateRoom(email);
 
-      const rawMembers = await getRoomMembers(room.id);
-      const memberUserIds = rawMembers.map((m) => m.userId);
+        const rawMembers = await getRoomMembers(room.id);
+        const memberUserIds = rawMembers.map((m) => m.userId);
 
-      const allUserIds = [userId, ...memberUserIds];
+        const allUserIds = [userId, ...memberUserIds];
 
-      const platRes = await axios.post(
-        "/api/workspace/getWorkspaceData",
-        { userIds: allUserIds }
-      );
-      const platData = platRes.data.data as Record<
-        string,
-        WorkspacePlatformData
-      >;
+        const platRes = await axios.post(
+          "/api/workspace/getWorkspaceData",
+          { userIds: allUserIds }
+        );
+        const platData = platRes.data.data as Record<
+          string,
+          WorkspacePlatformData
+        >;
 
-      setOwnerData(platData[userId] || null);
+        setOwnerData(platData[userId] || null);
 
-      setMembers(
-        rawMembers.map((m) => ({
-          ...m,
-          data: platData[m.userId] || null,
-        }))
-      );
+        setMembers(
+          rawMembers.map((m) => ({
+            ...m,
+            data: platData[m.userId] || null,
+          }))
+        );
 
-      const eligible = (await getEligibleFriends(email)).filter((friendEmail : any)  => friendEmail && friendEmail !== email) as EligibleFriend[];
-      setEligibleFriends(eligible);
-    } catch (err) {
-      console.error("Failed to load workspace:", err);
-    } finally {
-      setLoading(false);
-    }
-  }, [email, userId]);
+        const eligible = (await getEligibleFriends(email)).filter((friendEmail : any)  => friendEmail && friendEmail !== email) as EligibleFriend[];
+        setEligibleFriends(eligible);
+
+        const latest = await getLatestLastRefresh(
+          [email, ...rawMembers.map((m) => m.email)].filter(Boolean)
+        );
+        setLatestRefresh(latest);
+      } catch (err) {
+        console.error("Failed to load workspace:", err);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [email, userId]
+  );
 
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -112,6 +124,14 @@ export default function WorkspaceDashboard() {
     }
   };
 
+  const handleRefreshAll = async () => {
+    if (!email) return;
+    await triggerBatchRefresh(
+      [email, ...members.map((m) => m.email)].filter(Boolean)
+    );
+    await fetchData(true);
+  };
+
   if (status === "loading" || loading) {
     return <PageSkeleton />;
   }
@@ -134,11 +154,13 @@ export default function WorkspaceDashboard() {
             <span className="text-sm text-zinc-500 dark:text-zinc-400">
               {members.length}/4 friends
             </span>
-            {/* <RefreshButton
-              userEmails={[email].concat(members.map((m) => m.email)).filter(Boolean) as string[]}
-              cooldownSeconds={60}
-              variant="icon"
-            /> */}
+            <CooldownButton
+              cooldownTime={Number(process.env.NEXT_PUBLIC_COOLDOWN_TIME) || 30000}
+              lastRefresh={latestRefresh}
+              onClick={handleRefreshAll}
+            >
+              ⟳ Refresh
+            </CooldownButton>
             {!isFull && (
               <button
                 onClick={() => setShowAddPanel(!showAddPanel)}

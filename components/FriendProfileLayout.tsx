@@ -4,7 +4,7 @@ import { useSession } from "next-auth/react";
 import { UserDetails } from "@/types/UserDetailsType";
 import { UserDataType } from "@/types/UserDataType";
 import axios from "axios";
-import TryTwo from "./Try-Two";
+// import TryTwo from "./Try-Two";
 import { ProfileSkeleton } from "./LoadingSkeleton";
 
 type ComponentProps = {
@@ -58,13 +58,13 @@ const FriendProfileLayout = ({
 
   return (
     <div>
-      <TryTwo
+      {/* <TryTwo
         friendProfileId={friendProfile}
         friendData={friendProfileData}
         friendDetails={friendPersonalDetails as UserDetails}
         userData={currentUserData}
         userDetails={currentUserDetails}
-      />
+      /> */}
     </div>
   );
 };

@@ -202,7 +202,7 @@ const RatingBarChart = React.memo(function RatingBarChart({
           barCategoryGap="30%"
         >
           <CartesianGrid
-            strokeDasharray="3 3"
+            strokeDasharray="5 5 5 5"
             stroke="#27272a"
             vertical={false}
           />

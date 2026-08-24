@@ -58,6 +58,7 @@ export const RatingTimelineSection = React.memo(function RatingTimelineSection({
       subtitle={`${ratingTimelineTab === "leetcode" ? "LeetCode" : "Codeforces"} contest history, all members`}
     >
       <RatingTimelineChart
+        key={ratingTimelineTab}
         data={ratingTimelineTab === "leetcode" ? lcTimeline : cfTimeline}
         columns={columns}
       />

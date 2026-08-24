@@ -1,7 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import axios from "axios";
+import CooldownButton from "@/components/CooldownButton";
+import { triggerRefresh } from "@/actions/refresh";
 import { UserData } from "@/lib/profile/types";
 
 interface RefreshButtonProps {
@@ -9,101 +11,75 @@ interface RefreshButtonProps {
   codeforcesProfile: string;
   currentUserEmail: string;
   userId: string;
+  lastRefresh?: Date | null;
   onRefreshComplete: (data: UserData) => void;
   onRefreshStart?: () => void;
   onRefreshEnd?: () => void;
 }
+
+const COOLDOWN = Number(process.env.NEXT_PUBLIC_COOLDOWN_TIME) || 30000;
 
 export default function RefreshButton({
   leetcodeProfile,
   codeforcesProfile,
   currentUserEmail,
   userId,
+  lastRefresh = null,
   onRefreshComplete,
   onRefreshStart,
   onRefreshEnd,
 }: RefreshButtonProps) {
-  const [refreshing, setRefreshing] = useState(false);
-  const [cooldown, setCooldown] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
-  // const COOLDOWN_MS = process.env.COOLDOWN_TIME ;
-  const STORAGE_KEY = "profileRefreshTimestamp";
-
-  useEffect(() => {
-    if (cooldown <= 0) return;
-    const timer = setInterval(() => setCooldown((p) => Math.max(0, p - 1000)), 1000);
-    return () => clearInterval(timer);
-  }, [cooldown]);
-
-  useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      const elapsed = Date.now() - Number(saved);
-      const remaining = process.env.NEXT_PUBLIC_COOLDOWN_TIME as any - elapsed;
-      if (remaining > 0) setCooldown(remaining);
-    }
-  }, []);
+  const showError = (message: string) => {
+    setError(message);
+    setTimeout(() => setError(null), 3000);
+  };
 
   const handleRefresh = async () => {
-    if (refreshing || cooldown > 0) return;
-    setRefreshing(true);
     setError(null);
+
+    if (!leetcodeProfile && !codeforcesProfile) {
+      showError("No platforms connected");
+      return { success: false as const, remaining: 0 };
+    }
+
     onRefreshStart?.();
-
     try {
-      const calls: Promise<any>[] = [];
-      if (leetcodeProfile) {
-        calls.push(
-          axios.post("/api/plateform/connectPlatform", {
-            email: currentUserEmail,
-            platform: "leetcode",
-            handle: leetcodeProfile,
-          }),
-        );
-      }
-      if (codeforcesProfile) {
-        calls.push(
-          axios.post("/api/plateform/connectPlatform", {
-            email: currentUserEmail,
-            platform: "codeforces",
-            handle: codeforcesProfile,
-          }),
-        );
-      }
+      const res = await triggerRefresh(
+        currentUserEmail,
+        leetcodeProfile,
+        codeforcesProfile,
+        COOLDOWN,
+      );
 
-      if (calls.length === 0) {
-        setError("No platforms connected");
-        setTimeout(() => setError(null), 3000);
-        return;
+      // 🚫 still cooling down on the server (e.g. another tab refreshed)
+      if (!res || res.success === false) {
+        return { success: false as const, remaining: res?.remaining ?? 0 };
       }
-
-      await Promise.all(calls);
 
       const fresh = await axios.post("/api/plateform/fetchPlatformData", { userId });
       onRefreshComplete(fresh.data.userData);
 
-      localStorage.setItem(STORAGE_KEY, String(Date.now()));
-      setCooldown(process.env.NEXT_PUBLIC_COOLDOWN_TIME as any);
+      return { success: true as const };
     } catch {
-      setError("Refresh failed");
-      setTimeout(() => setError(null), 3000);
+      showError("Refresh failed");
+      return { success: false as const, remaining: 0 };
     } finally {
-      setRefreshing(false);
       onRefreshEnd?.();
-    } 
+    }
   };
 
   return (
     <>
-      <button
+      <CooldownButton
+        cooldownTime={COOLDOWN}
+        lastRefresh={lastRefresh}
         onClick={handleRefresh}
-        disabled={refreshing || cooldown > 0}
         className="font-mono text-[13px] font-bold text-[var(--text-dim)] bg-transparent border border-[var(--border)] px-[18px] py-2.5 rounded-[9px] flex items-center gap-2 cursor-pointer transition-all duration-150 hover:-translate-y-0.5 hover:border-[var(--text-dim)] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
       >
-        <span className={`inline-block transition-transform duration-500 ${refreshing ? 'animate-spin' : ''}`}>⟳</span>
-        {refreshing ? 'Refreshing...' : cooldown > 0 ? `Wait ${Math.ceil(cooldown / 1000)}s` : 'Refresh Data'}
-      </button>
+        ⟳ Refresh Data
+      </CooldownButton>
       {error && <span className="text-[12px] text-red-500">{error}</span>}
     </>
   );

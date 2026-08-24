@@ -1,25 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
-import {
-  CartesianGrid,
-  Line,
-  LineChart,
-  Tooltip,
-  XAxis,
-  YAxis,
-  ResponsiveContainer,
-} from "recharts";
-import { AXIS_STYLE } from "./constants";
+import React, { useMemo } from "react";
 import { Column } from "./types";
-
-function formatDate(t: number) {
-  return new Date(t).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
+import {
+  RatingTimelineChart as BaseRatingTimelineChart,
+  formatDate,
+} from "@/components/rating-timeline/RatingTimelineChart";
+import type { TimelineDataRow } from "@/components/rating-timeline/useTimelineZoom";
 
 type TooltipRow = { t?: number; contest?: string };
 
@@ -76,79 +63,44 @@ function TimelineTooltip({
   );
 }
 
+// The workshop rating timeline chart — one line per workspace member, shared
+// true-time x-axis, zoom/pan slider and Y rescale. The mechanics live in the
+// shared rating-timeline module so every contest-rating chart across the app
+// behaves identically.
 export const RatingTimelineChart = React.memo(function RatingTimelineChart({
   data,
   columns,
 }: {
-  data: Record<string, any>[];
+  data: TimelineDataRow[];
   columns: Column[];
 }) {
-  const [hoveredLineUserId, setHoveredLineUserId] = useState<string | null>(
-    null,
+  const series = useMemo(
+    () =>
+      columns.map((c) => ({
+        key: c.userId,
+        name: c.name,
+        color: c.color,
+        yAxisId: "main",
+        dashed: false,
+        connectNulls: true,
+      })),
+    [columns],
   );
 
-  if (data.length === 0) {
-    return (
-      <div className="h-[280px] flex items-center justify-center text-sm text-zinc-400">
-        No contest history yet.
-      </div>
-    );
-  }
+  const axes = useMemo(
+    () => [{ id: "main", orientation: "left" as const }],
+    [],
+  );
+
+  const tooltip = useMemo(() => <TimelineTooltip />, []);
 
   return (
-    <ResponsiveContainer width="100%" height={280}>
-      <LineChart
-        data={data}
-        margin={{ top: 10, right: 20, left: -10, bottom: 0 }}
-      >
-        <CartesianGrid
-          strokeDasharray="3 3"
-          stroke="#27272a"
-          vertical={false}
-        />
-        <XAxis
-          dataKey="t"
-          type="number"
-          domain={["dataMin", "dataMax"]}
-          tickFormatter={formatDate}
-          tick={AXIS_STYLE}
-          axisLine={{ stroke: "#27272a" }}
-          tickLine={false}
-          minTickGap={48}
-          padding={{ left: 12, right: 12 }}
-        />
-        <YAxis
-          tick={AXIS_STYLE}
-          axisLine={false}
-          tickLine={false}
-          domain={["auto", "auto"]}
-        />
-        <Tooltip
-          content={<TimelineTooltip />}
-          cursor={{ stroke: "#52525b", strokeDasharray: "4 4" }}
-        />
-        {columns.map((c) => {
-          const active = hoveredLineUserId === c.userId;
-          return (
-            <Line
-              key={c.userId}
-              type="monotone"
-              dataKey={c.userId}
-              name={c.name}
-              stroke={c.color}
-              strokeWidth={active ? 4 : 2.5}
-              strokeLinecap="round"
-              dot={{ r: active ? 4 : 3, fill: c.color, strokeWidth: 0 }}
-              activeDot={{ r: 6, stroke: "#fff", strokeWidth: 2 }}
-              connectNulls
-              animationDuration={600}
-              onMouseEnter={() => setHoveredLineUserId(c.userId)}
-              onMouseLeave={() => setHoveredLineUserId(null)}
-              style={{ transition: "stroke-width 200ms ease" }}
-            />
-          );
-        })}
-      </LineChart>
-    </ResponsiveContainer>
+    <BaseRatingTimelineChart
+      data={data}
+      series={series}
+      axes={axes}
+      variant="workspace"
+      tooltipContent={tooltip}
+    />
   );
 });

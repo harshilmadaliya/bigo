@@ -1,5 +1,6 @@
 import { getEmailByUserId } from "@/actions/getEmailFromUserId";
 import { getAllFriends, getPendingRequests, getSentRequests } from "@/actions/friendService";
+import { getLastRefresh } from "@/actions/refresh";
 import { authOpctions } from "@/lib/auth";
 import { UserDataType } from "@/types/UserDataType";
 import { UserDetails as OldUserDetails } from "@/types/UserDetailsType";
@@ -86,10 +87,11 @@ const page = async ({ params }: PageProps) => {
 
   const isOwnProfile = currentUserEmail === email;
 
-  const [userDataResp, friends, details] = await Promise.all([
+  const [userDataResp, friends, details, lastRefresh] = await Promise.all([
     getUserData(userProfile),
     getAllFriends(email),
     getUserDetailsData(email),
+    getLastRefresh(email),
   ]);
 
   const [pendingRequests, sentRequests] = isOwnProfile
@@ -120,6 +122,7 @@ const page = async ({ params }: PageProps) => {
       friends={friendsData}
       isOwnProfile={isOwnProfile}
       currentUserEmail={currentUserEmail}
+      lastRefresh={lastRefresh}
     />
   );
 };

@@ -17,5 +17,8 @@ export const CF_COLOR = "#318CE7"; // Codeforces brand blue
 // Static — hoisted so it isn't recreated (and doesn't invalidate memo comparisons) every render.
 export const AXIS_STYLE = { fontSize: 11, fill: "#71717a" };
 
+// Rating timeline brush accent — matches the indigo slide border + label stroke.
+export const BRUSH_STROKE = "#8884d8";
+
 export const PROGRESS_UP = "#10b981";
 export const PROGRESS_DOWN = "#ef4444";

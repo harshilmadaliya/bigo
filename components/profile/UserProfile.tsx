@@ -18,6 +18,7 @@ interface UserProfileProps {
   friends: FriendsData;
   isOwnProfile: boolean;
   currentUserEmail: string;
+  lastRefresh?: Date | null;
 }
 
 function transformFriends(friends: { email: string | null; name: string | null; userId: string | null; image: string | null }[]): FriendSummary[] {
@@ -62,6 +63,7 @@ export default function UserProfile({
   friends,
   isOwnProfile,
   currentUserEmail,
+  lastRefresh = null,
 }: UserProfileProps) {
   const [userData, setUserData] = useState(data);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -103,6 +105,7 @@ export default function UserProfile({
             codeforcesProfile={details.codeforcesProfile || ""}
             currentUserEmail={currentUserEmail}
             userId={data.userId}
+            lastRefresh={lastRefresh}
             onRefreshComplete={(d) => setUserData(d)}
             onRefreshStart={() => setIsRefreshing(true)}
             onRefreshEnd={() => setIsRefreshing(false)}

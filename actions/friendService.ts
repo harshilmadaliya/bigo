@@ -2,7 +2,9 @@
 import { db } from "@/db/index";
 import { friendships } from "@/db/schema";
 import { registeredUsers } from "@/db/schema";
-import { and, or, eq } from "drizzle-orm";
+import { battleRooms, battleRoomMembers } from "@/db/schema";
+import { and, or, eq, inArray } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
 
 export async function getFriendshipStatus(
   currentUser: string,
@@ -212,7 +214,7 @@ export async function cancelRequest(currentUser: string, toEmail: string) {
 }
 
 // remove that friend that already friend
-export async function removeFriend(currentUserEmail: any, friendEmail: any) {
+export async function removeFriend(currentUserEmail: string, friendEmail: string) {
   const deleted = await db
     .delete(friendships)
     .where(
@@ -226,5 +228,40 @@ export async function removeFriend(currentUserEmail: any, friendEmail: any) {
           eq(friendships.receiverEmail, currentUserEmail),
         ),
       ),
-    );
+    )
+    .returning();
+
+  if (deleted.length > 0) {
+    // 🔥 friendship gone → auto-remove both users from each other's battle rooms
+    await db
+      .delete(battleRoomMembers)
+      .where(
+        or(
+          and(
+            eq(battleRoomMembers.userEmail, currentUserEmail),
+            inArray(
+              battleRoomMembers.roomId,
+              db
+                .select({ id: battleRooms.id })
+                .from(battleRooms)
+                .where(eq(battleRooms.ownerEmail, friendEmail)),
+            ),
+          ),
+          and(
+            eq(battleRoomMembers.userEmail, friendEmail),
+            inArray(
+              battleRoomMembers.roomId,
+              db
+                .select({ id: battleRooms.id })
+                .from(battleRooms)
+                .where(eq(battleRooms.ownerEmail, currentUserEmail)),
+            ),
+          ),
+        ),
+      );
+
+    revalidatePath("/workspace");
+  }
+
+  return deleted;
 }

@@ -3,9 +3,10 @@
 import { db } from "@/db";
 import { refreshLogs } from "@/db/schema";
 import axios from "axios";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 
-const COOLDOWN = 30 * 1000; // 30 sec
+// 🔥 cooldown driven by .env (NEXT_PUBLIC_COOLDOWN_TIME), fallback 30s
+const COOLDOWN = Number(process.env.NEXT_PUBLIC_COOLDOWN_TIME) || 30 * 1000;
 
 export async function getLastRefresh(userEmail: string) {
   //   const email = await getUserEmail();
@@ -17,6 +18,26 @@ export async function getLastRefresh(userEmail: string) {
     .limit(1);
 
   return data[0]?.lastRefresh ?? null;
+}
+
+// 🕒 latest refresh timestamp across multiple users (e.g. room owner + members)
+export async function getLatestLastRefresh(userEmails: string[]) {
+  if (!userEmails || userEmails.length === 0) return null;
+
+  const rows = await db
+    .select()
+    .from(refreshLogs)
+    .where(inArray(refreshLogs.userEmail, userEmails));
+
+  let latest: Date | null = null;
+
+  for (const row of rows) {
+    if (!row.lastRefresh) continue;
+    const t = new Date(row.lastRefresh as Date);
+    if (!latest || t > latest) latest = t;
+  }
+
+  return latest;
 }
 
 export async function triggerRefresh(
@@ -47,29 +68,57 @@ export async function triggerRefresh(
         };
       }
 
-      // Add FetchPlateform Data api
-      const res = await axios.post(
-        `${process.env.NEXT_PUBLIC_BASE_URL}/api/plateform/connectPlatform`,
-        {
-          email: userEmail,
-          platform: "leetcode",
-          handle: leetcodeProfile,
-        },
-      );
-      const res2 = await axios.post(
-        `${process.env.NEXT_PUBLIC_BASE_URL}/api/plateform/connectPlatform`,
-        {
-          email: userEmail,
-          platform: "codeforces",
-          handle: codeforcesProfile,
-        },
-      );
+      // Add FetchPlateform Data api (skip platforms without a handle, same as first-ever refresh)
+      if (leetcodeProfile) {
+        await axios.post(
+          `${process.env.NEXT_PUBLIC_BASE_URL}/api/plateform/connectPlatform`,
+          {
+            email: userEmail,
+            platform: "leetcode",
+            handle: leetcodeProfile,
+          },
+        );
+      }
+
+      if (codeforcesProfile) {
+        await axios.post(
+          `${process.env.NEXT_PUBLIC_BASE_URL}/api/plateform/connectPlatform`,
+          {
+            email: userEmail,
+            platform: "codeforces",
+            handle: codeforcesProfile,
+          },
+        );
+      }
 
       await db
         .update(refreshLogs)
         .set({ lastRefresh: new Date() })
         .where(eq(refreshLogs.userEmail, userEmail));
     } else {
+      // 🆕 first ever refresh → actually fetch platform data before logging
+      if (leetcodeProfile) {
+        await axios.post(
+          `${process.env.NEXT_PUBLIC_BASE_URL}/api/plateform/connectPlatform`,
+          {
+            email: userEmail,
+            platform: "leetcode",
+            handle: leetcodeProfile,
+          },
+        );
+      }
+
+      if (codeforcesProfile) {
+        await axios.post(
+          `${process.env.NEXT_PUBLIC_BASE_URL}/api/plateform/connectPlatform`,
+          {
+            email: userEmail,
+            platform: "codeforces",
+            handle: codeforcesProfile,
+          },
+        );
+      }
+
       await db.insert(refreshLogs).values({
         userEmail: userEmail,
         lastRefresh: new Date(),
@@ -82,11 +131,33 @@ export async function triggerRefresh(
   }
 }
 
-export async function triggerBatchRefresh(userEmails: string[]) {
+export async function triggerBatchRefresh(
+  userEmails: string[],
+  cooldownTime: number = COOLDOWN
+) {
   const results: { email: string; success: boolean; error?: string }[] = [];
+  let remaining = 0;
 
   for (const email of userEmails) {
     try {
+      // 🚫 per-user cooldown check (server side, can't be bypassed by client)
+      const existing = await db
+        .select()
+        .from(refreshLogs)
+        .where(eq(refreshLogs.userEmail, email))
+        .limit(1);
+
+      const last = existing[0]?.lastRefresh
+        ? new Date(existing[0].lastRefresh as Date).getTime()
+        : null;
+
+      if (last !== null && Date.now() - last < cooldownTime) {
+        const left = cooldownTime - (Date.now() - last);
+        if (left > remaining) remaining = left;
+        results.push({ email, success: false });
+        continue;
+      }
+
       const details = await db.query.userDetails.findFirst({
         where: (fields, { eq }) => eq(fields.email, email),
       });
@@ -108,12 +179,6 @@ export async function triggerBatchRefresh(userEmails: string[]) {
         );
       }
 
-      const existing = await db
-        .select()
-        .from(refreshLogs)
-        .where(eq(refreshLogs.userEmail, email))
-        .limit(1);
-
       if (existing.length > 0) {
         await db
           .update(refreshLogs)
@@ -134,5 +199,5 @@ export async function triggerBatchRefresh(userEmails: string[]) {
     }
   }
 
-  return results;
+  return { results, remaining };
 }
