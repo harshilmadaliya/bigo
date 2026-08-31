@@ -4,8 +4,9 @@ import UserRelactionCard from "@/components/UserRelactionCard";
 import { UserFriendsTypes } from "@/types/UserFriendsTypes";
 import axios from "axios";
 import { useSession } from "next-auth/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PageSkeleton, CardSkeleton } from "@/components/LoadingSkeleton";
+import { useDebounce } from "@/hooks/useDebounce";
 
 type FriendType = {
   users: UserFriendsTypes[];
@@ -16,28 +17,45 @@ export default function FriendsPage() {
   const [search, setSearch] = useState("");
   const [mode, setMode] = useState("username");
   const [searching, setSearching] = useState(false);
+  const controllerRef = useRef<AbortController | null>(null);
 
   const { data: session, status } = useSession();
+  const debouncedSearch = useDebounce(search, 400);
 
-  const fetchUsers = async () => {
+  const fetchUsers = async (
+    searchValue: string,
+    modeValue: string,
+    signal?: AbortSignal
+  ) => {
     setSearching(true);
     try {
       const res = await axios.get(
-        `/api/users/discover?search=${search}&mode=${mode}&currentUser=${session?.user?.email}`
+        `/api/users/discover?search=${searchValue}&mode=${modeValue}&currentUser=${session?.user?.email}`,
+        { signal }
       );
       const data = (await res.data) as FriendType;
       setUsers(data.users);
+    } catch (err) {
+      if (axios.isCancel(err)) return;
+      throw err;
     } finally {
-      setSearching(false);
+      if (!signal?.aborted) {
+        setSearching(false);
+      }
     }
   };
 
   useEffect(() => {
-    if(status === "loading"){
-      return
-    }
-    fetchUsers();
-  }, [status]);
+    if (status === "loading") return;
+
+    controllerRef.current?.abort();
+    const controller = new AbortController();
+    controllerRef.current = controller;
+
+    fetchUsers(debouncedSearch, mode, controller.signal);
+
+    return () => controller.abort();
+  }, [debouncedSearch, status]);
 
   if (status === "loading") {
     return <PageSkeleton />;
@@ -54,25 +72,36 @@ export default function FriendsPage() {
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3">
-          <select
-            value={mode}
-            onChange={(e) => setMode(e.target.value)}
-            className="sm:w-40 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800/50 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all duration-200 appearance-none cursor-pointer"
-          >
-            <option value="username">Username</option>
-            <option value="institute">Institute</option>
-          </select>
+          <div className="relative sm:w-40">
+            <select
+              value={mode}
+              onChange={(e) => setMode(e.target.value)}
+              className="w-full rounded-xl bg-[var(--panel-2)] border border-[var(--border)] text-[var(--text)] px-4 py-2.5 pr-6 text-sm appearance-none cursor-pointer outline-none hover:border-[var(--text-faint)] focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all duration-200"
+            >
+              <option value="username">Username</option>
+              <option value="institute">Institute</option>
+            </select>
+            <svg
+              className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 w-3 h-3 text-[var(--text-faint)]"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </div>
 
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && fetchUsers()}
-            placeholder="Search users..."
+            onKeyDown={(e) => e.key === "Enter" && fetchUsers(search, mode)}
+            placeholder= {mode === "username" ? "Search by username..." : "Search by collage name..."}
             className="flex-1 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800/50 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all duration-200"
           />
 
           <button
-            onClick={fetchUsers}
+            onClick={() => fetchUsers(search, mode)}
             disabled={searching}
             className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-medium shadow-lg shadow-blue-500/20 hover:shadow-blue-500/40 hover:scale-[1.02] transition-all duration-200 disabled:opacity-50 cursor-pointer"
           >

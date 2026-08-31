@@ -1,5 +1,6 @@
 "use client";
 import { acceptRequest, makeRequest } from "@/actions/friendService";
+import Image from "next/image";
 import Link from "next/link";
 import React, { useState } from "react";
 
@@ -30,7 +31,7 @@ const UserRelactionCard = ({ user, myEmail }: any) => {
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-sm font-bold shrink-0">
-            {user.name?.charAt(0) || "U"}
+            <Image src={`${user.image}`} alt="" width={200} height={200} className="rounded-full" />
           </div>
           <div className="min-w-0">
             <p className="font-medium text-sm truncate">{user.name}</p>
@@ -42,7 +43,8 @@ const UserRelactionCard = ({ user, myEmail }: any) => {
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          {myEmail ? (
+          {/* VIEW Button Disable */}
+          {/* {myEmail ? (
             <Link
               href={`/friends/${user.userId}`}
               className="text-xs px-3 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all duration-200"
@@ -56,7 +58,13 @@ const UserRelactionCard = ({ user, myEmail }: any) => {
             >
               View
             </Link>
-          )}
+          )} */}
+          <Link
+              href={`/profile/${user.userId}`}
+              className="text-xs px-3 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all duration-200"
+            >
+              View
+            </Link>
 
           {myEmail && (
             <>
