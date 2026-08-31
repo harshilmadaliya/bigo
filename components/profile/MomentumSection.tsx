@@ -11,10 +11,12 @@ import {
   ResponsiveContainer,
   Tooltip,
 } from "recharts";
+import { Flame } from "lucide-react";
 import { UserData } from "@/lib/profile/types";
 
 interface MomentumSectionProps {
   data: UserData;
+  lastRefresh?: Date | null;
 }
 
 function getISOWeekRange(date: Date) {
@@ -54,7 +56,7 @@ function formatMonthLabel(startTs: number) {
   return d.toLocaleDateString("en-US", { month: "long" });
 }
 
-function computeTrend(data: UserData) {
+function computeTrend(data: UserData, lastRefresh?: Date | null) {
   const lcActivity = data.leetcode?.dailySubmissionActivity ?? {};
   const cfActivity = data.codeforces?.dailySubmissionActivity ?? {};
   const merged: Record<string, number> = {};
@@ -119,6 +121,55 @@ function computeTrend(data: UserData) {
     sparkValuesCF.push(cfCount);
   }
 
+  const activeDays = new Set(
+    entries.filter((e) => e.count > 0).map((e) => {
+      const d = new Date(e.ts * 1000);
+      return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    })
+  );
+
+  const anchor = lastRefresh ? new Date(lastRefresh) : new Date();
+  anchor.setHours(0, 0, 0, 0);
+  const anchorKey = `${anchor.getFullYear()}-${anchor.getMonth()}-${anchor.getDate()}`;
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const isAnchorToday = anchor.getTime() === today.getTime();
+
+  // Grace period: if anchor is today and no submissions yet, don't break streak
+  const cursor = new Date(anchor);
+  if (isAnchorToday && !activeDays.has(anchorKey)) {
+    cursor.setDate(cursor.getDate() - 1);
+  }
+
+  let currentStreak = 0;
+  while (true) {
+    const key = `${cursor.getFullYear()}-${cursor.getMonth()}-${cursor.getDate()}`;
+    if (activeDays.has(key)) {
+      currentStreak++;
+      cursor.setDate(cursor.getDate() - 1);
+    } else {
+      break;
+    }
+  }
+
+  let bestStreak = 0;
+  {
+    const sorted = Array.from(activeDays).map((key) => {
+      const [y, m, d] = key.split("-").map(Number);
+      return new Date(y, m, d).getTime() / 1000;
+    }).sort((a, b) => a - b);
+    let run = 0;
+    for (let i = 0; i < sorted.length; i++) {
+      if (i === 0 || sorted[i] - sorted[i - 1] !== 86400) {
+        run = 1;
+      } else {
+        run++;
+      }
+      bestStreak = Math.max(bestStreak, run);
+    }
+  }
+
   return {
     thisWeek,
     lastWeek,
@@ -131,6 +182,8 @@ function computeTrend(data: UserData) {
     sparkLabels,
     sparkValuesLC,
     sparkValuesCF,
+    currentStreak,
+    bestStreak,
   };
 }
 
@@ -267,7 +320,7 @@ function CustomTooltip({ active, payload }: any) {
   );
 }
 
-export default function MomentumSection({ data }: MomentumSectionProps) {
+export default function MomentumSection({ data, lastRefresh }: MomentumSectionProps) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const lc = data?.leetcode ?? {};
   const cf = data?.codeforces ?? {};
@@ -283,7 +336,7 @@ export default function MomentumSection({ data }: MomentumSectionProps) {
   const lcQStats = lc?.leetCodeQuestionStats ?? {};
   const totalSolved = lcQStats.total ?? 0;
 
-  const trend = useMemo(() => computeTrend(data), [data]);
+  const trend = useMemo(() => computeTrend(data, lastRefresh), [data, lastRefresh]);
 
   const lcStreak = lc?.streakStats?.maxStreak ?? 0;
   const cfStreak = cf?.streakStats?.maxStreak ?? 0;
@@ -460,8 +513,8 @@ export default function MomentumSection({ data }: MomentumSectionProps) {
           />
           <TrendTile label="Last month" value={trend.lastMonth} dim dateRange={trend.lastMonthLabel} />
         </div>
-        <div className="h-[110px] relative flex outline-none">
-          <div className="w-full flex">
+        <div className="h-[110px] relative flex outline-none gap-6">
+          <div className="flex-1 flex min-w-0">
             <ResponsiveContainer
               width="70%"
               height="100%"
@@ -572,8 +625,21 @@ export default function MomentumSection({ data }: MomentumSectionProps) {
             </div>
           </div>
 
-          <div className="w-1/2 h-full flex">
-            <div className="m-auto">Streak</div>
+          <div className="w-[180px] shrink-0 h-full flex flex-col justify-center">
+            <div className=" items-center ">
+              <div className="flex items-center gap-2">
+                <Flame className="w-5 h-5 text-orange-400 shrink-0" />
+                <span className="font-mono font-bold text-[28px] leading-none text-[var(--text)]">
+                  {trend.currentStreak}
+                </span>
+              </div>
+              <span className="font-mono text-xs text-[var(--text-faint)]">
+                submission streak
+              </span>
+            </div>
+            <div className="font-mono text-[11px] text-[var(--text-faint)] ">
+              longest: {trend.bestStreak} days
+            </div>
           </div>
         </div>
       </div>

@@ -67,6 +67,7 @@ export default function UserProfile({
 }: UserProfileProps) {
   const [userData, setUserData] = useState(data);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [lastRefreshTime, setLastRefreshTime] = useState(lastRefresh);
 
   const handleAccept = (fromEmail: string) => acceptRequest(currentUserEmail, fromEmail);
   const handleDecline = (fromEmail: string) => rejectRequest(currentUserEmail, fromEmail);
@@ -88,7 +89,7 @@ export default function UserProfile({
 
   return (
     <div className="mx-auto max-w-[1120px] px-6 pb-[100px] pt-10 max-md:px-4">
-      <TopBar />
+      {/* <StatOverviewStrip data={userData} /> */}
       <ProfileHeader
         details={details}
         userId={userData.userId}
@@ -105,8 +106,9 @@ export default function UserProfile({
             codeforcesProfile={details.codeforcesProfile || ""}
             currentUserEmail={currentUserEmail}
             userId={data.userId}
-            lastRefresh={lastRefresh}
+            lastRefresh={lastRefreshTime}
             onRefreshComplete={(d) => setUserData(d)}
+            onLastRefreshUpdate={(date) => setLastRefreshTime(date)}
             onRefreshStart={() => setIsRefreshing(true)}
             onRefreshEnd={() => setIsRefreshing(false)}
           />
@@ -117,8 +119,8 @@ export default function UserProfile({
         <ProfileDataSkeleton />
       ) : (
         <>
-          <StatOverviewStrip data={userData} />
-          <MomentumSection data={userData} />
+          {/* <StatOverviewStrip data={userData} /> */}
+          <MomentumSection data={userData} lastRefresh={lastRefreshTime} />
           <PlatformComparison data={userData}  leetcodeProfile={details.leetcodeProfile || ""} codeforcesProfile={details.codeforcesProfile || ""} />
         </>
       )}

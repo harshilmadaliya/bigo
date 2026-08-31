@@ -29,7 +29,8 @@ export default function StatOverviewStrip({ data }: StatOverviewStripProps) {
   const bestStreakPlatform = lcStreak >= cfStreak ? 'LeetCode' : 'Codeforces';
 
   return (
-    <div className="grid grid-cols-4 gap-3.5 max-md:grid-cols-2">
+    <>
+    <div className="grid grid-cols-4 gap-3.5 max-md:grid-cols-2 mb-3  pb-6 border-b border-[var(--border-soft)]">
       <StatCard
         label="Total Solved"
         value={lcTotal}
@@ -53,5 +54,9 @@ export default function StatOverviewStrip({ data }: StatOverviewStripProps) {
         sub={`days, on ${bestStreakPlatform}`}
       />
     </div>
+    {/* <div>
+      <hr />
+    </div> */}
+    </>
   );
 }

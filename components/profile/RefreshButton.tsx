@@ -13,6 +13,7 @@ interface RefreshButtonProps {
   userId: string;
   lastRefresh?: Date | null;
   onRefreshComplete: (data: UserData) => void;
+  onLastRefreshUpdate?: (date: Date) => void;
   onRefreshStart?: () => void;
   onRefreshEnd?: () => void;
 }
@@ -26,10 +27,35 @@ export default function RefreshButton({
   userId,
   lastRefresh = null,
   onRefreshComplete,
+  onLastRefreshUpdate,
   onRefreshStart,
   onRefreshEnd,
 }: RefreshButtonProps) {
   const [error, setError] = useState<string | null>(null);
+
+  const formatRelativeTime = (date: Date) => {
+    const now = Date.now();
+    const diffMs = now - date.getTime();
+    const diffSec = Math.floor(diffMs / 1000);
+    const diffMin = Math.floor(diffSec / 60);
+    const diffHr = Math.floor(diffMin / 60);
+    const diffDay = Math.floor(diffHr / 24);
+
+    if (diffDay > 0) return `${diffDay}d ago`;
+    if (diffHr > 0) return `${diffHr}h ago`;
+    if (diffMin > 0) return `${diffMin}m ago`;
+    return "just now";
+  };
+
+  const formatAbsoluteTime = (date: Date) => {
+    return date.toLocaleString("en-US", {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    });
+  };
 
   const showError = (message: string) => {
     setError(message);
@@ -60,6 +86,7 @@ export default function RefreshButton({
 
       const fresh = await axios.post("/api/plateform/fetchPlatformData", { userId });
       onRefreshComplete(fresh.data.userData);
+      onLastRefreshUpdate?.(new Date());
 
       return { success: true as const };
     } catch {
@@ -71,7 +98,16 @@ export default function RefreshButton({
   };
 
   return (
-    <>
+    <div className="flex items-center  gap-3">
+      <div>
+
+      {error && <span className="text-[12px] text-red-500">{error}</span>}
+      {lastRefresh && (
+        <span className="font-mono text-[11px] text-[var(--text-faint)]">
+          {formatRelativeTime(new Date(lastRefresh))} · {formatAbsoluteTime(new Date(lastRefresh))}
+        </span>
+      )}
+      </div>
       <CooldownButton
         cooldownTime={COOLDOWN}
         lastRefresh={lastRefresh}
@@ -80,7 +116,7 @@ export default function RefreshButton({
       >
         ⟳ Refresh Data
       </CooldownButton>
-      {error && <span className="text-[12px] text-red-500">{error}</span>}
-    </>
+      
+    </div>
   );
 }
