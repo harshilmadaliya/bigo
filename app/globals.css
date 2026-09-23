@@ -2,23 +2,23 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme{
+/* @theme{
     --my-backgroung-color : #262624;
-}
+} */
 
 :root {
-  --bg: #f7f7f2;
-  --panel: #ffffff;
-  --panel-2: #f0f0eb;
-  --surface-2: #f0f0eb;
-  --border: #e2e2dc;
-  --border-soft: #ebebe5;
+  --bg: #F5F4ED;
+  --panel: #FFFFFF;
+  --panel-2: #F0EFE6;
+  --surface-2: #F0EFE6;
+  --border: #E7E6E1;
+  --border-soft: #F0EFE6;
   --border-success: #2fb350;
   --border-danger: #f85149;
-  --text: #1a1a18;
-  --text-dim: #6b6b68;
-  --text-faint: #9e9e9a;
-  --text-muted: #9e9e9a;
+  --text: #141413;
+  --text-dim: #3D3D3A;
+  --text-faint: #73726C;
+  --text-muted: #73726C;
   --text-success: #2fb350;
   --text-danger: #f85149;
   --fill-success: #3fb950;
@@ -26,30 +26,107 @@
   --lc-dim: #fef3c7;
   --cf: #3b82f6;
   --cf-dim: #dbeafe;
-  --timeline-accent: #6366f1;
+  --timeline-accent: #C6613F;
+  /* Brand / platform (single-value; same in both modes) */
+  --lc-foreground: #1a1204;
+  --cf-foreground: #071824;
+  --lc-chip-from: #4a3418;
+  --lc-chip-to: #2a1e0d;
+  --lc-progress-tint: #ffcf80;
+  --cf-progress-tint: #7fd1ff;
+  --lc-easy: #3fb950;
+  --lc-medium: #ffa116;
+  --lc-hard: #f85149;
+  --google-blue: #4285F4;
+  --google-green: #34A853;
+  --google-yellow: #FBBC05;
+  --google-red: #EA4335;
+  /* Workspace difficulty chart categories */
+  --difficulty-easy: #22c55e;
+  --difficulty-medium: #f59e0b;
+  --difficulty-hard: #ef4444;
+  /* Codeforces rating hue ladder */
+  --rating-0: #6b7280;
+  --rating-800: #22c55e;
+  --rating-1000: #16a34a;
+  --rating-1100: #14b8a6;
+  --rating-1200: #06b6d4;
+  --rating-1300: #0ea5e9;
+  --rating-1400: #6366f1;
+  --rating-1500: #8b5cf6;
+  --rating-1600: #a855f7;
+  --rating-1700: #f97316;
+  --rating-1900: #ef4444;
+  --rating-2000: #dc2626;
+  /* Workspace member colors */
+  --member-owner: #6366f1;
+  --member-1: #f43f5e;
+  --member-2: #06b6d4;
+  --member-3: #f59e0b;
+  --member-4: #10b981;
+  /* Chart / workspace neutrals */
+  --chart-grid: #27272a;
+  --chart-axis: #71717a;
+  --chart-tick: #52525b;
+  --chart-dot-fallback: #a1a1aa;
+  --chart-active-dot: #ffffff;
+  --brush-stroke: #8884d8;
+  --brush-fill: rgb(136 132 216 / 0.2);
+  /* Status / progress */
+  --progress-up: #10b981;
+  --progress-down: #ef4444;
+  --heatmap-mixed: #ef4444;
+  --badge-success-bg: #132a18;
+  --badge-success-text: #3fb950;
+  --badge-danger-bg: #2e1416;
+  --badge-danger-text: #f85149;
+  /* Shared hover / glow / tooltip chrome */
+  --hover-border: #33373d;
+  --hover-shadow: rgba(0, 0, 0, 0.35);
+  --glow-lc: rgba(255, 161, 22, 0.18);
+  --tooltip-bg: #1a1a1a;
+  --streak-gradient-a: #8b7bd8;
+  --streak-gradient-b: #b7a9f0;
+  /* Shadow color */
+   --shadow-sm: 0 1px 2px rgba(20,19,17,0.04), 0 1px 1px rgba(20,19,17,0.03);
+  --shadow-md: 0 4px 12px rgba(20,19,17,0.06), 0 2px 4px rgba(20,19,17,0.04);
+  --shadow-lg: 0 12px 32px rgba(20,19,17,0.10), 0 4px 8px rgba(20,19,17,0.05);
 }
 
 :root.dark {
-  --bg: #0a0b0d;
-  --panel: #121417;
-  --panel-2: #0e1013;
-  --surface-2: #0e1013;
-  --border: #212429;
-  --border-soft: #1a1d22;
-  --border-success: #3fb950;
-  --border-danger: #f85149;
-  --text: #e9eaec;
-  --text-dim: #9198a1;
-  --text-faint: #5b6169;
-  --text-muted: #5b6169;
-  --text-success: #3fb950;
-  --text-danger: #f85149;
+  /* --bg: #141413;  */
+  --bg: #1F1B1C;
+  --panel: #2A2526;
+  --panel-2: #363032;
+  --border: #4A4241;
+  --border-soft: #332E2E;
+
+  --text: #F5F1EE;
+  --text-dim: #C9C3C0;
+  --text-faint: #8C8582;
+
+  --timeline-accent: #D97757;
+
+  --btn-primary-bg: #F5F1EE;
+  --btn-primary-text: #1F1B1C;
+  --btn-primary-hover: #FFFFFF;
+
+  --success: #6FBF73;
+  --success-bg: #20291F;
+  --warning: #D6A756;
+  --warning-bg: #332B1C;
+  --danger: #E5484D;
+  --danger-bg: #2E1C1C;
   --fill-success: #3fb950;
   --lc: #ffa116;
   --lc-dim: #4a3418;
   --cf: #60a5fa;
   --cf-dim: #1a2a4a;
-  --timeline-accent: #818cf8;
+  --timeline-accent: #D97757;
+  /* Shadow color */
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.4), 0 1px 1px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.35);
+  --shadow-lg: 0 12px 32px rgba(0,0,0,0.6), 0 4px 8px rgba(0,0,0,0.4);
 }
 
 @keyframes blink {
@@ -97,8 +174,8 @@
 }
 
 .rating-timeline-brush .recharts-brush-slide {
-  fill: rgb(136 132 216 / 0.2);
-  stroke: #8884d8;
+  fill: var(--brush-fill);
+  stroke: var(--brush-stroke);
   stroke-width: 1;
   rx: 2px;
 }

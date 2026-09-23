@@ -31,48 +31,70 @@ export default function ProfileHeader({
 }: ProfileHeaderProps) {
   const chips = [
     { label: details.college, show: !!details.college },
-    { label: `${details.degree || ''}${details.degree && details.branch ? ', ' : ''}${details.branch || ''}`, show: !!(details.degree || details.branch) },
-    { label: details.yearOfGraduation ? `Class of ${details.yearOfGraduation}` : '', show: !!details.yearOfGraduation },
+    {
+      label: `${details.degree || ""}${details.degree && details.branch ? ", " : ""}${details.branch || ""}`,
+      show: !!(details.degree || details.branch),
+    },
+    {
+      label: details.yearOfGraduation
+        ? `Class of ${details.yearOfGraduation}`
+        : "",
+      show: !!details.yearOfGraduation,
+    },
     { label: details.country, show: !!details.country },
   ].filter((c) => c.show);
 
   const socialIcons = [
-    { key: 'gh', url: details.github, show: !!details.github },
-    { key: 'in', url: details.linkedin, show: !!details.linkedin },
-    { key: 'tw', url: details.twitter, show: !!details.twitter },
-    { key: 'ig', url: details.instagram, show: !!details.instagram },
+    { key: "gh", url: details.github, show: !!details.github },
+    { key: "in", url: details.linkedin, show: !!details.linkedin },
+    { key: "tw", url: details.twitter, show: !!details.twitter },
+    { key: "ig", url: details.instagram, show: !!details.instagram },
   ].filter((s) => s.show);
 
   const memberDate = details.createdAt
-    ? new Date(details.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
-    : '';
+    ? new Date(details.createdAt).toLocaleDateString("en-US", {
+        month: "short",
+        year: "numeric",
+      })
+    : "";
 
   return (
     <div className="flex gap-6 items-start mb-7 max-md:flex-col">
-      <div>
-
-        {details.imageUrl ? (
-          <img
-          src={details.imageUrl}
-          alt="avatar"
-          className="w-[84px] h-[84px] rounded-[18px] object-cover border border-[var(--border)] shrink-0"
-          />
-        ) : (
-          <div className="w-[84px] h-[84px] rounded-[18px] border border-[var(--border)] shrink-0 flex items-center justify-center text-[28px] font-[family-name:var(--font-space-grotesk)] font-bold text-[var(--text-dim)] bg-[var(--panel-2)]">
-            {(details.name || 'U').charAt(0).toUpperCase()}
-          </div>
-        )}
-        {memberDate && (
-          <span className="font-mono text-[11.5px] text-[var(--text-faint)]">
-            joined {memberDate}
-          </span>
+      <div className="flex flex-col self-stretch">
+        <div className="mx-auto">
+          {details.imageUrl ? (
+            <img
+              src={details.imageUrl}
+              alt="avatar"
+              className="w-[84px] h-[84px] rounded-[18px] object-cover border border-[var(--border)] shrink-0"
+            />
+          ) : (
+            <div className="w-[84px] h-[84px] rounded-[18px] border border-[var(--border)] shrink-0 flex items-center justify-center text-[28px] font-[family-name:var(--font-space-grotesk)] font-bold text-[var(--text-dim)] bg-[var(--panel-2)]">
+              {(details.name || "U").charAt(0).toUpperCase()}
+            </div>
+          )}
+          {memberDate && (
+            <span className="font-mono text-[11.5px] text-[var(--text-faint)]">
+              joined {memberDate}
+            </span>
+          )}
+        </div>
+        {isOwnProfile && (
+          <>
+            <Link
+              href="/profile/edit"
+              className="font-mono mt-auto text-[13px] font-bold text-[var(--bg)] bg-[var(--text)] border-none px-[8px] py-1.5 rounded-[9px] flex items-center gap-2 no-underline cursor-pointer transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
+            >
+              ✎ Edit Profile
+            </Link>
+          </>
         )}
       </div>
 
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-3.5 flex-wrap">
           <h1 className="font-[family-name:var(--font-space-grotesk)] font-bold text-[28px] tracking-[-0.01em] m-0 text-[var(--text)]">
-            {details.name || 'User'}
+            {details.name || "User"}
           </h1>
           <span className="font-mono text-[13px] text-[var(--text-faint)]">
             @{userId}
@@ -103,26 +125,30 @@ export default function ProfileHeader({
               href={s.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-[30px] h-[30px] rounded-[9px] border border-[var(--border)] flex items-center justify-center text-[12px] font-mono text-[var(--text-faint)] no-underline transition-all duration-200 hover:border-[#3a3f47] hover:text-[var(--text)] hover:-translate-y-0.5"
+              className="w-auto h-[30px] px-2 rounded-[9px] border border-[var(--border)] flex items-center justify-center text-[12px] font-mono text-[var(--text-faint)] no-underline transition-all duration-200 hover:border-[var(--hover-border)] hover:text-[var(--text)] hover:-translate-y-0.5"
             >
-              {s.key}
+              {s.url}
             </a>
           ))}
         </div>
       </div>
 
-      <div className="flex flex-col items-end gap-3 shrink-0 max-md:flex-row max-md:w-full max-md:justify-between max-md:items-center">
-        {isOwnProfile && (
-          <>
-          {refreshButton}
-          <Link
-            href="/profile/edit"
-            className="font-mono text-[13px] font-bold text-[var(--bg)] bg-[var(--text)] border-none px-[18px] py-2.5 rounded-[9px] flex items-center gap-2 no-underline cursor-pointer transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
-          >
-            ✎ Edit Profile
-          </Link>
-          </>
-        )}
+      <div className="self-stretch">
+        <div className="flex flex-col items-end gap-3 shrink-0 max-md:flex-row max-md:w-full justify-between h-full">
+          {isOwnProfile && (
+            <>
+              {refreshButton}
+              {/* <Link
+              href="/profile/edit"
+              className="font-mono text-[13px] font-bold text-[var(--bg)] bg-[var(--text)] border-none px-[18px] py-2.5 rounded-[9px] flex items-center gap-2 no-underline cursor-pointer transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
+            >
+              ✎ Edit Profile
+            </Link> */}
+            </>
+          )}
+
+        {/* <div className=""> */}
+        <div className="mt-auto">
 
         <FriendsWidget
           data={friendsData}
@@ -132,9 +158,9 @@ export default function ProfileHeader({
           onRemove={onRemoveFriend}
           onCancelRequest={onCancelFriendRequest}
           onRefresh={onRefreshFriends}
-        />
-
-        
+          />
+          </div>
+          </div>
       </div>
     </div>
   );

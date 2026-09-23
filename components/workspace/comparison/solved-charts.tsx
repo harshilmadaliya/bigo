@@ -53,7 +53,7 @@ export const SolvedTotalCharts = React.memo(function SolvedTotalCharts({
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-3">
       <div>
-        <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mb-1">
+        <p className="text-xs font-semibold text-[var(--text-faint)] mb-1">
           Combined Total
         </p>
         <ResponsiveContainer width="100%" height={260}>
@@ -66,7 +66,7 @@ export const SolvedTotalCharts = React.memo(function SolvedTotalCharts({
               <XAxis
                 dataKey="name"
                 tick={AXIS_STYLE}
-                axisLine={{ stroke: "#27272a" }}
+                axisLine={{ stroke: "var(--chart-grid)" }}
                 tickLine={false}
               />
               <YAxis hide tick={AXIS_STYLE} axisLine={false} tickLine={false} />
@@ -106,8 +106,8 @@ export const SolvedTotalCharts = React.memo(function SolvedTotalCharts({
         </ResponsiveContainer>
       </div>
 
-      <div className="md:border-l md:border-zinc-100 md:dark:border-zinc-800 md:pl-6">
-        <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mb-1">
+      <div className="md:border-l md:border-[var(--border-soft)]  md:pl-6">
+        <p className="text-xs font-semibold text-[var(--text-faint)] mb-1">
           LeetCode vs Codeforces
         </p>
         <ResponsiveContainer width="100%" height={260}>
@@ -121,7 +121,7 @@ export const SolvedTotalCharts = React.memo(function SolvedTotalCharts({
               <XAxis
                 dataKey="name"
                 tick={AXIS_STYLE}
-                axisLine={{ stroke: "#27272a" }}
+                axisLine={{ stroke: "var(--chart-grid)" }}
                 tickLine={false}
               />
               <YAxis hide tick={AXIS_STYLE} axisLine={false} tickLine={false} />
@@ -185,7 +185,7 @@ export const GroupedDifficultyChart = React.memo(function GroupedDifficultyChart
 
   if (emptyMessage && data.length === 0) {
     return (
-      <div className="h-[260px] flex items-center justify-center text-sm text-zinc-400">
+      <div className="h-[260px] flex items-center justify-center text-sm text-[var(--text-dim)]">
         {emptyMessage}
       </div>
     );
@@ -203,7 +203,7 @@ export const GroupedDifficultyChart = React.memo(function GroupedDifficultyChart
           <XAxis
             dataKey={dataKeyX}
             tick={axisTick}
-            axisLine={{ stroke: "#27272a" }}
+            axisLine={{ stroke: "var(--chart-grid)" }}
             tickLine={false}
           />
           <YAxis hide tick={AXIS_STYLE} axisLine={false} tickLine={false} />

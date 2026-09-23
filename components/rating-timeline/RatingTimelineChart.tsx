@@ -145,7 +145,7 @@ export function RatingTimelineChart({
   const isProfile = variant === "singlePlatformProfile" || variant === "combinePlatformProfile";
 
   const workspaceTick = useMemo(
-    () => ({ fontSize: 11, fill: "#71717a" }),
+    () => ({ fontSize: 11, fill: "var(--chart-axis)" }),
     [],
   );
   const profileTick = useMemo(
@@ -257,7 +257,7 @@ export function RatingTimelineChart({
         <LineChart data={filteredData} margin={margin}>
           <CartesianGrid
             strokeDasharray="3 3"
-            stroke={isProfile ? "var(--border-soft)" : "#27272a"}
+            stroke={isProfile ? "var(--border-soft)" : "var(--chart-grid)"}
             vertical={isProfile ? undefined : false}
           />
           <XAxis
@@ -268,7 +268,7 @@ export function RatingTimelineChart({
             tickFormatter={formatDate}
             tick={isProfile ? profileTick : workspaceTick}
             axisLine={{
-              stroke: isProfile ? "var(--border)" : "#27272a",
+              stroke: isProfile ? "var(--border)" : "var(--chart-grid)",
             }}
             tickLine={false}
             minTickGap={48}
@@ -299,7 +299,7 @@ export function RatingTimelineChart({
           <Tooltip
             content={tooltipContent}
             cursor={{
-              stroke: isProfile ? "var(--text-faint)" : "#52525b",
+              stroke: isProfile ? "var(--text-faint)" : "var(--chart-tick)",
               strokeDasharray: isProfile ? "3 3" : "4 4",
             }}
           />
@@ -324,7 +324,7 @@ export function RatingTimelineChart({
                   fill: s.color,
                   strokeWidth: 0,
                 }}
-                activeDot={{ r: 6, stroke: "#fff", strokeWidth: 2 }}
+                activeDot={{ r: 6, stroke: "var(--chart-active-dot)", strokeWidth: 2 }}
                 connectNulls={s.connectNulls ?? false}
                 isAnimationActive={!isDragging}
                 animationDuration={isDragging ? 0 : 300}

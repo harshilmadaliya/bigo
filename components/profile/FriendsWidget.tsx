@@ -251,7 +251,7 @@ export default function FriendsWidget({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--panel)] py-1 pl-1.5 pr-3 text-[13px] text-[var(--text-dim)] transition-colors duration-150 hover:border-[#3a3f47] hover:text-[var(--text)]"
+        className="flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--panel)] py-1 pl-1.5 pr-3 text-[13px] text-[var(--text-dim)] transition-colors duration-150 hover:border-[var(--hover-border)] hover:text-[var(--text)]"
       >
         {stackPreview.length > 0 ? (
           <div className="flex">
@@ -301,7 +301,7 @@ export default function FriendsWidget({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -6, scale: 0.98 }}
               transition={{ duration: 0.15, ease: "easeOut" }}
-              className="absolute right-0 z-20 mt-2 w-72 overflow-hidden rounded-[14px] border border-[var(--border)] bg-[var(--panel)] shadow-[0_12px_32px_rgba(0,0,0,0.35)]"
+              className="absolute right-0 z-20 mt-2 w-72 overflow-hidden rounded-[14px] border border-[var(--border)] bg-[var(--panel)] shadow-[0_12px_32px_rgba(0,0,0,0.35)] dark:shadow-zinc-900 dark:border-zinc-900"
             >
               {/* Header bar with refresh */}
               <div className="flex items-center justify-between border-b border-[var(--border)] px-3 py-2">

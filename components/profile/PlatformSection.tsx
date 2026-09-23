@@ -14,7 +14,7 @@ import {
 import SubmissionHeatmap from "./SubmissionHeatmap";
 import { useCountUp } from "@/lib/profile/useCountUp";
 import SinglePlatformRatingTimelineChart from "./SinglePlatformRatingTimelineChart";
-import CountUp from 'react-countup';
+import CountUp from "react-countup";
 
 interface DonutSlice {
   name: string;
@@ -362,18 +362,18 @@ function DonutCenterLabel({
 }
 
 function getCFRatingColor(rating: number): string {
-  if (rating === 0) return "#6b7280";
-  if (rating == 800) return "#22c55e";
-  if (rating == 1000) return "#16a34a";
-  if (rating == 1100) return "#14b8a6";
-  if (rating == 1200) return "#06b6d4";
-  if (rating == 1300) return "#0ea5e9";
-  if (rating == 1400) return "#6366f1";
-  if (rating == 1500) return "#8b5cf6";
-  if (rating == 1600) return "#a855f7";
-  if (rating == 1700) return "#f97316";
-  if (rating == 1900) return "#ef4444";
-  return "#dc2626";
+  if (rating === 0) return "var(--rating-0)";
+  if (rating == 800) return "var(--rating-800)";
+  if (rating == 1000) return "var(--rating-1000)";
+  if (rating == 1100) return "var(--rating-1100)";
+  if (rating == 1200) return "var(--rating-1200)";
+  if (rating == 1300) return "var(--rating-1300)";
+  if (rating == 1400) return "var(--rating-1400)";
+  if (rating == 1500) return "var(--rating-1500)";
+  if (rating == 1600) return "var(--rating-1600)";
+  if (rating == 1700) return "var(--rating-1700)";
+  if (rating == 1900) return "var(--rating-1900)";
+  return "var(--rating-2000)";
 }
 
 export default function PlatformSection(props: PlatformSectionProps) {
@@ -388,9 +388,9 @@ export default function PlatformSection(props: PlatformSectionProps) {
     const medium = qs.medium ?? 0;
     const hard = qs.hard ?? 0;
     return [
-      { name: "Easy", value: easy, color: "#3fb950" },
-      { name: "Medium", value: medium, color: "#ffa116" },
-      { name: "Hard", value: hard, color: "#f85149" },
+      { name: "Easy", value: easy, color: "var(--lc-easy)" },
+      { name: "Medium", value: medium, color: "var(--lc-medium)" },
+      { name: "Hard", value: hard, color: "var(--lc-hard)" },
     ];
   }, [data, isLC]);
 
@@ -445,15 +445,15 @@ export default function PlatformSection(props: PlatformSectionProps) {
     [topicEntries],
   );
 
-  const topicNameShow = (topic : string) => {
+  const topicNameShow = (topic: string) => {
     const len = 12;
-    if(topic.length >= len+3){
-      const newStr = topic.substring(0,len) + "...";
+    if (topic.length >= len + 3) {
+      const newStr = topic.substring(0, len) + "...";
       return newStr;
-    }else{
-      return topic
+    } else {
+      return topic;
     }
-  }
+  };
 
   const streakStats = data?.streakStats ?? { maxStreak: 0, totalActiveDays: 0 };
 
@@ -467,45 +467,64 @@ export default function PlatformSection(props: PlatformSectionProps) {
           border: "1px solid var(--border)",
           borderRadius: "14px",
           padding: "20px 22px",
-          marginTop: "16px",  
+          marginTop: "16px",
         }}
       >
-        {/* <h3
-          style={{
-            fontFamily: "var(--font-space-grotesk)",
-            fontSize: "15px",
-            fontWeight: 600,
-            margin: "0 0 14px",
-            color: "var(--text)",
-          }}
-        >
-          Submission activity
-        </h3> */}
         <SubmissionHeatmap
           {...(isLC
             ? { leetcode: data?.dailySubmissionActivity }
             : { codeforces: data?.dailySubmissionActivity })}
         />
       </div>
-      
+
       {/* Rating + Difficulty / Progress */}
       <div
+        className="pt-3"
         style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}
       >
-        <SinglePlatformRatingTimelineChart platform={platform} data={data} height={200} />
+        <SinglePlatformRatingTimelineChart
+          platform={platform}
+          data={data}
+          height={200}
+        />
 
         {/* LC difficulty donut or CF progress bars */}
         <div
           className="card"
           style={{
-            backgroundColor: "var(--panel)",
+            //backgroundColor: "var(--panel)",
             border: "1px solid var(--border)",
             borderRadius: "14px",
             padding: "20px 22px",
+            boxShadow: "none",
+            transition:
+              "border-color 220ms ease, transform 220ms ease, box-shadow 220ms ease",
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.borderColor =
+              "var(--border-soft, var(--border))";
+            e.currentTarget.style.transform = "translateY(-1px)";
+            e.currentTarget.style.boxShadow = "var(--shadow-lg)";
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.borderColor = "var(--border)";
+            e.currentTarget.style.transform = "translateY(0)";
+            e.currentTarget.style.boxShadow = "none";
           }}
         >
           {isLC ? (
             <>
+              <h3
+                style={{
+                  fontFamily: "var(--font-space-grotesk)",
+                  fontSize: "15px",
+                  fontWeight: 600,
+                  margin: "0 0 14px",
+                  color: "var(--text)",
+                }}
+              >
+                Difficulty split
+              </h3>
               <div style={{ height: "200px", position: "relative" }}>
                 <DonutChart
                   data={lcDifficulty}
@@ -601,10 +620,24 @@ export default function PlatformSection(props: PlatformSectionProps) {
         <div
           className="card"
           style={{
-            backgroundColor: "var(--panel)",
+            //backgroundColor: "var(--panel)",
             border: "1px solid var(--border)",
             borderRadius: "14px",
             padding: "20px 22px",
+            boxShadow: "none",
+            transition:
+              "border-color 220ms ease, transform 220ms ease, box-shadow 220ms ease",
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.borderColor =
+              "var(--border-soft, var(--border))";
+            e.currentTarget.style.transform = "translateY(-1px)";
+            e.currentTarget.style.boxShadow = "var(--shadow-lg)";
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.borderColor = "var(--border)";
+            e.currentTarget.style.transform = "translateY(0)";
+            e.currentTarget.style.boxShadow = "none";
           }}
         >
           <div
@@ -711,7 +744,7 @@ export default function PlatformSection(props: PlatformSectionProps) {
                       );
                     }}
                     width={100}
-                    interval={0} 
+                    interval={0}
                   />
                   <Bar
                     dataKey="value"
@@ -784,7 +817,8 @@ export default function PlatformSection(props: PlatformSectionProps) {
               {hoveredTopic !== null ? displayedTopics[hoveredTopic]?.name : ""}
             </div>
             <div style={{ color: "var(--text-dim)", fontSize: 10.5 }}>
-              {hoveredTopic !== null ? displayedTopics[hoveredTopic]?.value : 0} solved
+              {hoveredTopic !== null ? displayedTopics[hoveredTopic]?.value : 0}{" "}
+              solved
             </div>
             <div
               style={{
@@ -808,14 +842,37 @@ export default function PlatformSection(props: PlatformSectionProps) {
         {/* Streak card */}
         <div
           className="card streak-card"
+          // style={{
+          //   // backgroundColor: "var(--panel)",
+          //   border: "1px solid var(--border)",
+          //   borderRadius: "14px",
+          //   padding: "20px 22px",
+          //   display: "flex",
+          //   gap: "22px",
+          //   alignItems: "center",
+          // }}
           style={{
-            backgroundColor: "var(--panel)",
+            //backgroundColor: "var(--panel)",
             border: "1px solid var(--border)",
             borderRadius: "14px",
             padding: "20px 22px",
+            boxShadow: "none",
             display: "flex",
             gap: "22px",
             alignItems: "center",
+            transition:
+              "border-color 220ms ease, transform 220ms ease, box-shadow 220ms ease",
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.borderColor =
+              "var(--border-soft, var(--border))";
+            e.currentTarget.style.transform = "translateY(-1px)";
+            e.currentTarget.style.boxShadow = "var(--shadow-lg)";
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.borderColor = "var(--border)";
+            e.currentTarget.style.transform = "translateY(0)";
+            e.currentTarget.style.boxShadow = "none";
           }}
         >
           <StreakBlock
@@ -837,15 +894,23 @@ export default function PlatformSection(props: PlatformSectionProps) {
           />
         </div>
       </div>
-
-      
     </div>
   );
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function TopicBar(props: any) {
-  const { x, y, width, height, index, accentColor, hoveredTopic, onHover, onLeave } = props;
+  const {
+    x,
+    y,
+    width,
+    height,
+    index,
+    accentColor,
+    hoveredTopic,
+    onHover,
+    onLeave,
+  } = props;
   const isHovered = hoveredTopic === index;
   const isDimmed = hoveredTopic !== null && !isHovered;
 
@@ -887,7 +952,7 @@ function StreakBlock({
           color,
         }}
       >
-        <CountUp end={value} duration={1}/>
+        <CountUp end={value} duration={1} />
       </div>
       <div
         style={{

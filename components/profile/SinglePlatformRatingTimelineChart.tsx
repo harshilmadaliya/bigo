@@ -110,7 +110,26 @@ export default function SinglePlatformRatingTimelineChart({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-5"
+      className="rounded-2xl border border-[var(--border)] p-5"
+      style={{
+        //backgroundColor: "var(--panel)",
+        border: "1px solid var(--border)",
+        borderRadius: "14px",
+        padding: "20px 22px",
+        boxShadow: "none",
+        transition:
+          "border-color 220ms ease, transform 220ms ease, box-shadow 220ms ease",
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.borderColor = "var(--border-soft, var(--border))";
+        e.currentTarget.style.transform = "translateY(-1px)";
+        e.currentTarget.style.boxShadow = "var(--shadow-lg)";
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.borderColor = "var(--border)";
+        e.currentTarget.style.transform = "translateY(0)";
+        e.currentTarget.style.boxShadow = "none";
+      }}
     >
       <h3 className="mb-1 text-[15px] font-semibold text-[var(--text)]">
         Contest rating{" "}

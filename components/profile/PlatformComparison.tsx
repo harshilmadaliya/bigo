@@ -21,14 +21,14 @@ const TABS: { id: Tab; label: string }[] = [
 
 const TAB_ACTIVE: Record<Tab, string> = {
   combine: "bg-[var(--text)] border-[var(--text)] text-[var(--bg)]",
-  leetcode: "bg-[var(--lc)] border-[var(--lc)] text-[#1a1204]",
-  codeforces: "bg-[var(--cf)] border-[var(--cf)] text-[#071824]",
+  leetcode: "bg-[var(--lc)] border-[var(--lc)] text-[var(--lc-foreground)]",
+  codeforces: "bg-[var(--cf)] border-[var(--cf)] text-[var(--cf-foreground)]",
 };
 
 const DOT_ACTIVE: Record<Tab, string> = {
   combine: "bg-[var(--bg)]",
-  leetcode: "bg-[#1a1204]",
-  codeforces: "bg-[#071824]",
+  leetcode: "bg-[var(--lc-foreground)]",
+  codeforces: "bg-[var(--cf-foreground)]",
 };
 
 export default function PlatformComparison({ data,leetcodeProfile , codeforcesProfile }: PlatformComparisonProps) {
@@ -54,7 +54,7 @@ export default function PlatformComparison({ data,leetcodeProfile , codeforcesPr
               className={`font-mono text-[13px] font-semibold px-[18px] py-2.5 rounded-[9px] border flex items-center gap-[7px] cursor-pointer transition-all duration-[180ms] ${
                 isActive
                   ? TAB_ACTIVE[tab.id]
-                  : "border-[var(--border)] bg-[var(--panel)] text-[var(--text-dim)] hover:border-[#33373d] hover:text-[var(--text)]"
+                  : "border-[var(--border)] bg-[var(--panel)] text-[var(--text-dim)] hover:border-[var(--hover-border)] hover:text-[var(--text)]"
               }`}
             >
               <span

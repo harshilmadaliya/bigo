@@ -164,7 +164,7 @@ export default function WorkspaceDashboard() {
             {!isFull && (
               <button
                 onClick={() => setShowAddPanel(!showAddPanel)}
-                className="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-medium shadow-lg shadow-blue-500/20 hover:shadow-blue-500/40 hover:scale-[1.02] transition-all duration-200 cursor-pointer"
+                className="px-4 py-2 rounded-xl dark:bg-[var(--text)] dark:text-[var(--bg)] text-sm font-medium shadow-lg shadow-blue-500/20 hover:shadow-blue-500/40 hover:scale-[1.02] transition-all duration-200 cursor-pointer"
               >
                 + Add Friend
               </button>

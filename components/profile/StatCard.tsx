@@ -17,7 +17,7 @@ export default function StatCard({ label, value, sub, accentColor, className = "
 
   return (
     <div
-      className={`rounded-[14px] border border-[var(--border)] bg-[var(--panel)] px-5 py-[18px] transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-[3px] hover:border-[#33373d] hover:shadow-[0_12px_30px_rgba(0,0,0,0.35)] ${className}`}
+      className={`rounded-[14px] border border-[var(--border)] bg-[var(--panel)] px-5 py-[18px] transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-[3px] hover:border-[var(--hover-border)] hover:shadow-[0_12px_30px_var(--hover-shadow)] ${className}`}
     >
       <div className="font-mono text-sm text-[var(--text-faint)] uppercase tracking-[0.04em]">
         {label}

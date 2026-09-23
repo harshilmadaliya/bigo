@@ -23,7 +23,11 @@ function getISOWeekRange(date: Date) {
   const d = new Date(date);
   const day = d.getDay();
   const diffToMonday = day === 0 ? -6 : 1 - day;
-  const monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() + diffToMonday);
+  const monday = new Date(
+    d.getFullYear(),
+    d.getMonth(),
+    d.getDate() + diffToMonday,
+  );
   monday.setHours(0, 0, 0, 0);
   const sunday = new Date(monday);
   sunday.setDate(monday.getDate() + 6);
@@ -122,10 +126,12 @@ function computeTrend(data: UserData, lastRefresh?: Date | null) {
   }
 
   const activeDays = new Set(
-    entries.filter((e) => e.count > 0).map((e) => {
-      const d = new Date(e.ts * 1000);
-      return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-    })
+    entries
+      .filter((e) => e.count > 0)
+      .map((e) => {
+        const d = new Date(e.ts * 1000);
+        return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+      }),
   );
 
   const anchor = lastRefresh ? new Date(lastRefresh) : new Date();
@@ -155,10 +161,12 @@ function computeTrend(data: UserData, lastRefresh?: Date | null) {
 
   let bestStreak = 0;
   {
-    const sorted = Array.from(activeDays).map((key) => {
-      const [y, m, d] = key.split("-").map(Number);
-      return new Date(y, m, d).getTime() / 1000;
-    }).sort((a, b) => a - b);
+    const sorted = Array.from(activeDays)
+      .map((key) => {
+        const [y, m, d] = key.split("-").map(Number);
+        return new Date(y, m, d).getTime() / 1000;
+      })
+      .sort((a, b) => a - b);
     let run = 0;
     for (let i = 0; i < sorted.length; i++) {
       if (i === 0 || sorted[i] - sorted[i - 1] !== 86400) {
@@ -244,7 +252,7 @@ function AnimatedBarShape(props: any) {
       animate={{
         opacity: fillOpacity ?? 1,
         // y: y - grow,
-        height: height ,
+        height: height,
         // scale : isHovered ? 1.15 : 1
       }}
       transition={{ duration: 0.22, ease: "easeOut" }}
@@ -320,7 +328,10 @@ function CustomTooltip({ active, payload }: any) {
   );
 }
 
-export default function MomentumSection({ data, lastRefresh }: MomentumSectionProps) {
+export default function MomentumSection({
+  data,
+  lastRefresh,
+}: MomentumSectionProps) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const lc = data?.leetcode ?? {};
   const cf = data?.codeforces ?? {};
@@ -336,7 +347,10 @@ export default function MomentumSection({ data, lastRefresh }: MomentumSectionPr
   const lcQStats = lc?.leetCodeQuestionStats ?? {};
   const totalSolved = lcQStats.total ?? 0;
 
-  const trend = useMemo(() => computeTrend(data, lastRefresh), [data, lastRefresh]);
+  const trend = useMemo(
+    () => computeTrend(data, lastRefresh),
+    [data, lastRefresh],
+  );
 
   const lcStreak = lc?.streakStats?.maxStreak ?? 0;
   const cfStreak = cf?.streakStats?.maxStreak ?? 0;
@@ -381,7 +395,14 @@ export default function MomentumSection({ data, lastRefresh }: MomentumSectionPr
 
       <div className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
         {/* LC last contest */}
-        <div className="relative overflow-hidden rounded-[14px] border border-[var(--border)] bg-[var(--panel)] p-5 transition-[border-color,transform] duration-200 hover:border-[#2a2e34]">
+        <div
+          className=" relative overflow-hidden rounded-[14px]
+          bg-[var(--panel)] p-5
+          transition-all duration-300 ease-out
+          hover:-translate-y-0.5
+          hover:shadow-[var(--shadow-lg)]
+          "
+        >
           <div className="flex items-start justify-between gap-3 mb-3.5">
             <div>
               <div className="font-[family-name:var(--font-space-grotesk)] text-sm font-semibold text-[var(--lc)]">
@@ -394,11 +415,11 @@ export default function MomentumSection({ data, lastRefresh }: MomentumSectionPr
             {lastLC && (
               <>
                 {progressInRatingLC > 0 ? (
-                  <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-[#132a18] text-[#3fb950] flex items-center gap-1 shrink-0">
+                  <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-[var(--badge-success-bg)] text-[var(--badge-success-text)] flex items-center gap-1 shrink-0">
                     ▲ +{Math.abs(progressInRatingLC)}
                   </span>
                 ) : (
-                  <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-[#2e1416] text-[#f85149] flex items-center gap-1 shrink-0">
+                  <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-[var(--badge-danger-bg)] text-[var(--badge-danger-text)] flex items-center gap-1 shrink-0">
                     ▼ -{Math.abs(progressInRatingLC)}
                   </span>
                 )}
@@ -436,7 +457,13 @@ export default function MomentumSection({ data, lastRefresh }: MomentumSectionPr
         </div>
 
         {/* CF last contest */}
-        <div className="relative overflow-hidden rounded-[14px] border border-[var(--border)] bg-[var(--panel)] p-5 transition-[border-color,transform] duration-200 hover:border-[#2a2e34]">
+        <div
+          className="relative overflow-hidden rounded-[14px]
+          bg-[var(--panel)] p-5
+          transition-all duration-300 ease-out
+          hover:-translate-y-0.5
+          hover:shadow-[var(--shadow-lg)]"
+        >
           <div className="flex items-start justify-between gap-3 mb-3.5">
             <div>
               <div className="font-[family-name:var(--font-space-grotesk)] text-sm font-semibold text-[var(--cf)]">
@@ -449,11 +476,11 @@ export default function MomentumSection({ data, lastRefresh }: MomentumSectionPr
             {lastCF && (
               <>
                 {progressInRatingCF > 0 ? (
-                  <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-[#132a18] text-[#3fb950] flex items-center gap-1 shrink-0">
+                  <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-[var(--badge-success-bg)] text-[var(--badge-success-text)] flex items-center gap-1 shrink-0">
                     ▲ +{Math.abs(progressInRatingCF)}
                   </span>
                 ) : (
-                  <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-[#2e1416] text-[#f85149] flex items-center gap-1 shrink-0">
+                  <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-[var(--badge-danger-bg)] text-[var(--badge-danger-text)] flex items-center gap-1 shrink-0">
                     ▼ -{Math.abs(progressInRatingCF)}
                   </span>
                 )}
@@ -490,11 +517,17 @@ export default function MomentumSection({ data, lastRefresh }: MomentumSectionPr
       </div>
 
       {/* Solving activity */}
-      <div className="rounded-[14px] border border-[var(--border)] bg-[var(--panel)] p-5 mt-4 transition-[border-color,transform] duration-200 hover:border-[#2a2e34]">
+      <div
+        className="rounded-[14px] bg-[var(--panel)] p-5 mt-4 
+    transition-all duration-300 ease-out
+          hover:-translate-y-0.5
+          hover:shadow-[var(--shadow-lg)]"
+      >
         <h3 className="font-[family-name:var(--font-space-grotesk)] text-[15px] font-semibold m-0 mb-3.5 text-[var(--text)]">
           Solving activity{" "}
           <span className="font-mono text-xs font-normal text-[var(--text-faint)]">
-            — this week ({trend.thisWeekLabel}) · {trend.thisMonthLabel} snapshot
+            — this week ({trend.thisWeekLabel}) · {trend.thisMonthLabel}{" "}
+            snapshot
           </span>
         </h3>
         <div className="grid grid-cols-4 gap-3 mb-4">
@@ -504,14 +537,24 @@ export default function MomentumSection({ data, lastRefresh }: MomentumSectionPr
             delta={getDelta(trend.thisWeek, trend.lastWeek)}
             dateRange={trend.thisWeekLabel}
           />
-          <TrendTile label="Last week" value={trend.lastWeek} dim dateRange={trend.lastWeekLabel} />
+          <TrendTile
+            label="Last week"
+            value={trend.lastWeek}
+            dim
+            dateRange={trend.lastWeekLabel}
+          />
           <TrendTile
             label="This month"
             value={trend.thisMonth}
             delta={getDelta(trend.thisMonth, trend.lastMonth)}
             dateRange={trend.thisMonthLabel}
           />
-          <TrendTile label="Last month" value={trend.lastMonth} dim dateRange={trend.lastMonthLabel} />
+          <TrendTile
+            label="Last month"
+            value={trend.lastMonth}
+            dim
+            dateRange={trend.lastMonthLabel}
+          />
         </div>
         <div className="h-[110px] relative flex outline-none gap-6">
           <div className="flex-1 flex min-w-0">
@@ -647,9 +690,9 @@ export default function MomentumSection({ data, lastRefresh }: MomentumSectionPr
       {/* Streak nudge + Milestones */}
       {/* <div className="grid grid-cols-2 gap-4 mt-4 max-md:grid-cols-1">
         Streak nudge
-        <div className="rounded-[14px] border border-[var(--border)] bg-[var(--panel)] p-5 transition-[border-color,transform] duration-200 hover:border-[#2a2e34]">
+        <div className="rounded-[14px] border border-[var(--border)] bg-[var(--panel)] p-5 transition-[border-color,transform] duration-200 hover:border-[var(--hover-border)]">
           <div className="flex items-center gap-4">
-            <div className="w-[52px] h-[52px] shrink-0 rounded-[14px] bg-gradient-to-br from-[#4a3418] to-[#2a1e0d] flex items-center justify-center text-2xl border border-[var(--lc-dim)]">
+            <div className="w-[52px] h-[52px] shrink-0 rounded-[14px] bg-gradient-to-br from-[var(--lc-chip-from)] to-[var(--lc-chip-to)] flex items-center justify-center text-2xl border border-[var(--lc-dim)]">
               🔥
             </div>
             <div className="flex-1">
@@ -668,22 +711,22 @@ export default function MomentumSection({ data, lastRefresh }: MomentumSectionPr
         </div>
 
         Milestones
-        <div className="rounded-[14px] border border-[var(--border)] bg-[var(--panel)] p-5 transition-[border-color,transform] duration-200 hover:border-[#2a2e34]">
+        <div className="rounded-[14px] border border-[var(--border)] bg-[var(--panel)] p-5 transition-[border-color,transform] duration-200 hover:border-[var(--hover-border)]">
           <h3 className="font-[family-name:var(--font-space-grotesk)] text-[15px] font-semibold m-0 mb-3.5 text-[var(--text)]">
             Milestones{" "}
             <span className="font-mono text-xs font-normal text-[var(--text-faint)]">
               — you&apos;re close
             </span>
           </h3>
-          <ProgressRow label="500 total problems solved" current={totalSolved} total={500} color="linear-gradient(90deg,var(--lc),#ffcf80)" />
+          <ProgressRow label="500 total problems solved" current={totalSolved} total={500} color="linear-gradient(90deg,var(--lc),var(--lc-progress-tint))" />
           <ProgressRow label="Codeforces Pupil (1200 rating)" current={cfRating} total={1200} />
-          <ProgressRow label="30-day active-day streak" current={Math.min(totalActiveDays, 30)} total={30} color="linear-gradient(90deg,#8b7bd8,#b7a9f0)" last />
+          <ProgressRow label="30-day active-day streak" current={Math.min(totalActiveDays, 30)} total={30} color="linear-gradient(90deg,var(--streak-gradient-a),var(--streak-gradient-b))" last />
         </div>
       </div> */}
 
       {/* Focus recommendation */}
       {/* {focusTopics.length > 0 && (
-        <div className="rounded-[14px] border border-[var(--border)] bg-[var(--panel)] p-5 mt-4 transition-[border-color,transform] duration-200 hover:border-[#2a2e34]">
+        <div className="rounded-[14px] border border-[var(--border)] bg-[var(--panel)] p-5 mt-4 transition-[border-color,transform] duration-200 hover:border-[var(--hover-border)]">
           <h3 className="font-[family-name:var(--font-space-grotesk)] text-[15px] font-semibold m-0 mb-3.5 text-[var(--text)]">
             Focus recommendation{" "}
             <span className="font-mono text-xs font-normal text-[var(--text-faint)]">
@@ -739,9 +782,9 @@ function TrendTile({
         <span
           className={`inline-flex items-center gap-1 font-mono text-xs font-bold px-2 py-0.5 rounded-full mt-1.5 ${
             delta.direction === "up"
-              ? "bg-[#132a18] text-[#3fb950]"
+              ? "bg-[var(--badge-success-bg)] text-[var(--badge-success-text)]"
               : delta.direction === "down"
-                ? "bg-[#2e1416] text-[#f85149]"
+                ? "bg-[var(--badge-danger-bg)] text-[var(--badge-danger-text)]"
                 : "bg-[var(--panel-2)] text-[var(--text-faint)]"
           }`}
         >
@@ -784,7 +827,9 @@ function ProgressRow({
           className="h-full rounded-full transition-[width] duration-500 ease-out"
           style={{
             width: `${pct}%`,
-            background: color || "linear-gradient(90deg,var(--cf),#7fd1ff)",
+            background:
+              color ||
+              "linear-gradient(90deg,var(--cf),var(--cf-progress-tint))",
           }}
         />
       </div>

@@ -232,7 +232,7 @@ export default function SubmissionHeatmap({
   const colorFor = (cell: DayCell) => {
     if (cell.level === 0) return "var(--panel-2)";
     if (isCombined) {
-      if (cell.lcCount > 0 && cell.cfCount > 0) return "#ef4444";
+      if (cell.lcCount > 0 && cell.cfCount > 0) return "var(--heatmap-mixed)";
       if (cell.lcCount > 0) return "var(--lc)";
       return "var(--cf)";
     }
@@ -283,7 +283,7 @@ export default function SubmissionHeatmap({
 
       {hovered && (
         <div
-          className="fixed z-50 pointer-events-none px-2.5 py-1.5 rounded-md bg-amber-50 dark:bg-[#1a1a1a] border border-[var(--border)] shadow-lg text-[11px] font-mono whitespace-nowrap"
+          className="fixed z-50 pointer-events-none px-2.5 py-1.5 rounded-md bg-amber-50 dark:bg-[var(--tooltip-bg)] border border-[var(--border)] shadow-lg text-[11px] font-mono whitespace-nowrap"
           style={{
             left: hovered.x,
             top: hovered.y - 8,
@@ -324,7 +324,7 @@ export default function SubmissionHeatmap({
             style={{
               borderLeft: "5px solid transparent",
               borderRight: "5px solid transparent",
-              borderTop: "5px solid #1a1a1a",
+              borderTop: "5px solid var(--tooltip-bg)",
             }}
           />
         </div>
@@ -420,7 +420,7 @@ export default function SubmissionHeatmap({
               className="w-[10px] h-[10px] rounded"
               style={{ backgroundColor: "var(--cf)", opacity: 1 }}
             />
-            <div className="w-[10px] h-[10px] rounded bg-[#ef4444]" />
+            <div className="w-[10px] h-[10px] rounded bg-[var(--heatmap-mixed)]" />
           </>
         ) : (
           <>

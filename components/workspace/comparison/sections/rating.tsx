@@ -72,12 +72,12 @@ export const RatingSection = React.memo(function RatingSection({
                     </span>
                     <span>
                       Rank{" "}
-                      <b className="text-zinc-800 dark:text-zinc-100">
+                      <b className="text-(--text)">
                         #{c.last.ranking.toLocaleString()}
                       </b>
                     </span>
                     <span>
-                      <b className="text-zinc-800 dark:text-zinc-100">
+                      <b className="text-(--text)">
                         {c.last.problemsSolved}/{c.last.totalProblems}
                       </b>{" "}
                       solved
@@ -108,16 +108,16 @@ export const RatingSection = React.memo(function RatingSection({
                     </span>
                     <span>
                       Rank{" "}
-                      <b className="text-zinc-800 dark:text-zinc-100">
+                      <b className="text-(--text)">
                         #{c.last.rank.toLocaleString()}
                       </b>
                     </span>
                     <span>
-                      <b className="text-zinc-800 dark:text-zinc-100">
+                      <b className="text-(--text)">
                         {c.last.oldRating}
                       </b>{" "}
                       →{" "}
-                      <b className="text-zinc-800 dark:text-zinc-100">
+                      <b className="text-(--text)">
                         {c.last.newRating}
                       </b>
                     </span>

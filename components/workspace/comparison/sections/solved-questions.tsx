@@ -29,7 +29,7 @@ export const SolvedQuestionsSection = React.memo(function SolvedQuestionsSection
   return (
     <Card
       title="Solved Questions"
-      className="lg:col-span-2 w-full"
+      className="lg:col-span-2 w-full  text-[var(--text)]"
       action={
         <TabGroup
           value={solvedTab}

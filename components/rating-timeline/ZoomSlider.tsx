@@ -38,7 +38,7 @@ export function ZoomSlider({
   } | null>(null);
   const [dragMode, setDragMode] = useState<DragMode>(null);
 
-  const isProfile = variant === "singlePlatformProfile" || variant === "combinePlatformProfile";
+  const isProfile = variant === "singlePlatformProfile" || variant === "combinePlatformProfile" || variant === "workspace";
 
   const indexFromClientX = useCallback(
     (clientX: number) => {
@@ -156,8 +156,8 @@ export function ZoomSlider({
   return (
     <div
       ref={trackRef}
-      className={`relative select-none touch-none rounded-full ${
-        isProfile ? "" : "bg-zinc-100 dark:bg-zinc-800"
+      className={`relative select-none touch-none rounded-md ${
+        isProfile ? "" : "bg-[var(--bg)] "
       }`}
       style={{
         height: SLIDER_HEIGHT,
@@ -169,16 +169,16 @@ export function ZoomSlider({
         className={`absolute top-0 bottom-0 cursor-grab active:cursor-grabbing ${
           isProfile
             ? ""
-            : "bg-indigo-500/15 dark:bg-indigo-400/15 border-y border-indigo-500/40 dark:border-indigo-400/40"
-        }`}
+            : "bg-[var(--timeline-accent)]/15 border-y border-[var(--timeline-accent)]/20"
+          }`}
         style={{
           left: `${startPct}%`,
           right: `${100 - endPct}%`,
           ...(isProfile
             ? {
-                background: "rgb(99 102 241 / 0.14)",
-                borderTop: "1px solid rgb(99 102 241 / 0.4)",
-                borderBottom: "1px solid rgb(99 102 241 / 0.4)",
+                background: "color-mix(in srgb, var(--timeline-accent) 10%, transparent)",
+                borderTop: "color-mix(in srgb, var(--timeline-accent) 30%, transparent)",
+                borderBottom: "color-mix(in srgb, var(--timeline-accent) 30%, transparent)",
               }
             : {}),
         }}
@@ -188,7 +188,7 @@ export function ZoomSlider({
       {/* start handle */}
       <div
         className={`absolute top-0 bottom-0 cursor-ew-resize transition-transform ${
-          isProfile ? "" : "rounded-sm bg-indigo-500 dark:bg-indigo-400"
+          isProfile ? "" : "rounded-sm bg-[var(--timeline-accent)]"
         }`}
         style={{
           left: `${startPct}%`,
@@ -208,7 +208,7 @@ export function ZoomSlider({
       {/* end handle */}
       <div
         className={`absolute top-0 bottom-0 cursor-ew-resize transition-transform ${
-          isProfile ? "" : "rounded-sm bg-indigo-500 dark:bg-indigo-400"
+          isProfile ? "" : "rounded-sm bg-[var(--timeline-accent)]"
         }`}
         style={{
           left: `${endPct}%`,

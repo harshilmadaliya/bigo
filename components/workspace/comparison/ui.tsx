@@ -57,10 +57,10 @@ export const ChartTooltip = React.memo(function ChartTooltip({
   const headerColor = categoryColor ?? userColor;
 
   return (
-    <div className="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white/95 dark:bg-zinc-900/95 backdrop-blur px-3 py-2 shadow-xl text-xs">
+    <div className="rounded-xl border border-[var(--border)] bg-[var(--panel)]/95 backdrop-blur px-3 py-2 shadow-xl text-xs">
       {header != null && (
         <div
-          className="font-semibold text-zinc-700 dark:text-zinc-200 mb-1"
+          className="font-semibold text-[var(--text)] mb-1"
           style={headerColor ? { color: headerColor } : undefined}
         >
           {header}
@@ -69,14 +69,14 @@ export const ChartTooltip = React.memo(function ChartTooltip({
       {payload.map((p: any, i: number) => (
         <div
           key={i}
-          className="flex items-center gap-2 text-zinc-600 dark:text-zinc-300"
+          className="flex items-center gap-2 text-[var(--text-dim)]"
         >
           <span
             className="w-2 h-2 rounded-full shrink-0"
             style={{ background: p.color || p.fill }}
           />
           <span>{p.name}:</span>
-          <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+          <span className="font-semibold text-[var(--text)]">
             {formatter ? formatter(p.value) : p.value}
           </span>
         </div>
@@ -95,15 +95,15 @@ export const TabGroup = React.memo(function TabGroup<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <div className="inline-flex items-center gap-1 rounded-xl bg-zinc-100 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 p-1">
+    <div className="inline-flex items-center gap-1 rounded-xl bg-[var(--panel-2)] border border-[var(--border)] p-1">
       {tabs.map((t) => (
         <button
           key={t.key}
           onClick={() => onChange(t.key)}
           className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer active:scale-95 ${
             value === t.key
-              ? "bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-50 shadow-sm scale-100"
-              : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:scale-[1.03]"
+              ? "bg-[var(--panel)] text-[var(--text)] shadow-sm scale-100"
+              : "text-[var(--text-faint)] hover:text-[var(--text)] hover:scale-[1.03]"
           }`}
         >
           {t.label}
@@ -132,16 +132,16 @@ export const Card = React.memo(function Card({
 }) {
   return (
     <div
-      className={`mb-auto group rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5 shadow-sm hover:shadow-xl hover:shadow-zinc-900/5 dark:hover:shadow-black/40 hover:border-zinc-300 dark:hover:border-zinc-700 hover:-translate-y-0.5 transition-all duration-300 ${className}`}
+      className={`mb-auto group rounded-2xl bg-[var(--panel)]  border-[var(--border)] p-5 shadow-sm hover:shadow-xl hover:shadow-black/[0.06] hover:border-[var(--text-faint)] hover:-translate-y-0.5 transition-all duration-300 ${className}`}
     >
       <div className="flex items-start justify-between gap-3 flex-wrap mb-1">
-        <h2 className="text-[13px] font-bold uppercase tracking-wide text-zinc-800 dark:text-zinc-100">
+        <h2 className="text-[13px] font-bold uppercase tracking-wide text-[var(--text)]">
           {title}
         </h2>
         {action}
       </div>
       {subtitle && (
-        <p className="text-xs text-zinc-400 dark:text-zinc-500 mb-4">
+        <p className="text-xs text-[var(--text-faint)] mb-4">
           {subtitle}
         </p>
       )}
@@ -156,15 +156,15 @@ export const Legend = React.memo(function Legend({ columns }: { columns: Column[
       {columns.map((c) => (
         <span
           key={c.userId}
-          className="flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full border border-transparent transition-all duration-200 cursor-pointer hover:border-zinc-200 dark:hover:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 hover:scale-105"
+          className="flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full border border-transparent transition-all duration-200 cursor-pointer hover:border-[var(--border)] hover:bg-[var(--panel-2)] hover:scale-105"
         >
           <span
             className="w-2.5 h-2.5 rounded-sm inline-block"
             style={{ background: c.color }}
           />
-          <span className="text-zinc-500 dark:text-zinc-400">{c.name}</span>
+          <span className="text-[var(--text-faint)]">{c.name}</span>
           {c.isOwner && (
-            <span className="text-zinc-400 dark:text-zinc-600">(You)</span>
+            <span className="text-[var(--text-faint)]/70">(You)</span>
           )}
         </span>
       ))}
@@ -178,10 +178,10 @@ export const RatingDelta = React.memo(function RatingDelta({
   delta: number | null;
 }) {
   if (delta === null)
-    return <span className="text-zinc-400 dark:text-zinc-600">—</span>;
+    return <span className="text-[var(--text-faint)]">—</span>;
   if (delta === 0) {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 font-semibold text-[11px]">
+      <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[var(--panel-2)] text-[var(--text-faint)] font-semibold text-[11px]">
         ±0
       </span>
     );

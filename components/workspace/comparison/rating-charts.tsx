@@ -41,20 +41,20 @@ export const LastContestRow = React.memo(function LastContestRow({
     <div
       onMouseEnter={() => setHovered(userId)}
       onMouseLeave={() => setHovered(null)}
-      className="items-center gap-3 rounded-lg border border-zinc-200 dark:border-zinc-800 px-3 py-2 text-xs transition-all duration-200 cursor-pointer bg-zinc-50 dark:bg-zinc-800/50 hover:bg-white dark:hover:bg-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 hover:shadow-sm"
+      className="items-center gap-3 rounded-lg border border-[var(--border)] px-3 py-2 text-xs transition-all duration-200 cursor-pointer bg-[var(--panel-2)] hover:bg-[var(--panel)] hover:border-[var(--text-faint)] hover:shadow-sm"
       style={{
         opacity: dimmed ? 0.35 : 1,
         transition: "opacity 280ms cubic-bezier(0.22, 1, 0.36, 1)",
       }}
     >
-      <span className="flex items-center gap-1.5 font-semibold text-zinc-800 dark:text-zinc-100 shrink-0">
+      <span className="flex items-center gap-1.5 font-semibold text-(--text) shrink-0">
         <span
           className="w-2 h-2 rounded-full inline-block"
           style={{ background: color }}
         />
         {name}
       </span>
-      <span className="flex pt-1 flex-wrap gap-x-3 gap-y-1 text-zinc-500 dark:text-zinc-400">
+      <span className="flex pt-1 flex-wrap gap-x-3 gap-y-1 text-(--text-dim)">
         {children}
       </span>
     </div>
@@ -203,13 +203,13 @@ const RatingBarChart = React.memo(function RatingBarChart({
         >
           <CartesianGrid
             strokeDasharray="5 5 5 5"
-            stroke="#27272a"
+            stroke="var(--chart-grid)"
             vertical={false}
           />
           <XAxis
             dataKey="name"
             tick={AXIS_STYLE}
-            axisLine={{ stroke: "#27272a" }}
+            axisLine={{ stroke: "var(--chart-grid)" }}
             tickLine={false}
           />
           <YAxis tick={AXIS_STYLE} axisLine={false} tickLine={false} />

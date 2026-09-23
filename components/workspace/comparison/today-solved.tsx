@@ -19,7 +19,7 @@ const MemberTotalMiniBars = React.memo(function MemberTotalMiniBars({ data }: { 
     <div className="flex flex-col justify-center gap-1.5">
       {data.map((d) => (
         <div key={d.userId} className="flex items-center gap-2">
-          <span className="w-12 truncate text-[10px] text-zinc-500 dark:text-zinc-400">{d.name}</span>
+          <span className="w-12 truncate text-[10px] text-[var(--text-dim)]">{d.name}</span>
           <div className="flex-1 h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
             <div
               className="h-full rounded-full transition-all duration-300"
@@ -44,7 +44,7 @@ const MemberTotalBlock = React.memo(function MemberTotalBlock({
 }) {
   return (
     <div className="flex flex-col items-start gap-1 min-w-0">
-      <span className="inline-flex items-center gap-1 text-[10px] text-zinc-500 dark:text-zinc-400 font-medium">
+      <span className="inline-flex items-center gap-1 text-[10px]  text-[var(--text-dim)] font-medium">
         <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: detail.color }} />
         <span className="truncate">{detail.name}</span>
       </span>

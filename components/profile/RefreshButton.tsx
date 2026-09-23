@@ -98,7 +98,7 @@ export default function RefreshButton({
   };
 
   return (
-    <div className="flex items-center  gap-3">
+    <div className="flex flex-col-reverse items-center  ">
       <div>
 
       {error && <span className="text-[12px] text-red-500">{error}</span>}

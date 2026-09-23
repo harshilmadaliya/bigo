@@ -50,7 +50,7 @@ function TimelineTooltip({
           >
             <span
               className="w-2 h-2 rounded-full shrink-0"
-              style={{ background: p.stroke ?? "#a1a1aa" }}
+              style={{ background: p.stroke ?? "var(--chart-dot-fallback)" }}
             />
             <span>{String(p.name)}:</span>
             <span className="font-semibold text-zinc-900 dark:text-zinc-100">

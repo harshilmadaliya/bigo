@@ -147,18 +147,18 @@ function DonutChart({
 }
 
 function getCFRatingColor(rating: number): string {
-  if (rating === 0) return "#6b7280";
-  if (rating == 800) return "#22c55e";
-  if (rating == 1000) return "#16a34a";
-  if (rating == 1100) return "#14b8a6";
-  if (rating == 1200) return "#06b6d4";
-  if (rating == 1300) return "#0ea5e9";
-  if (rating == 1400) return "#6366f1";
-  if (rating == 1500) return "#8b5cf6";
-  if (rating == 1600) return "#a855f7";
-  if (rating == 1700) return "#f97316";
-  if (rating == 1900) return "#ef4444";
-  return "#dc2626";
+  if (rating === 0) return "var(--rating-0)";
+  if (rating == 800) return "var(--rating-800)";
+  if (rating == 1000) return "var(--rating-1000)";
+  if (rating == 1100) return "var(--rating-1100)";
+  if (rating == 1200) return "var(--rating-1200)";
+  if (rating == 1300) return "var(--rating-1300)";
+  if (rating == 1400) return "var(--rating-1400)";
+  if (rating == 1500) return "var(--rating-1500)";
+  if (rating == 1600) return "var(--rating-1600)";
+  if (rating == 1700) return "var(--rating-1700)";
+  if (rating == 1900) return "var(--rating-1900)";
+  return "var(--rating-2000)";
 }
 
 const TOOLTIP_STYLE: React.CSSProperties = {
@@ -167,7 +167,7 @@ const TOOLTIP_STYLE: React.CSSProperties = {
   borderRadius: "8px",
   fontSize: "11px",
   fontFamily: "var(--font-jetbrains-mono)",
-  color:'white'
+  color: "white",
 };
 
 // Custom legend that stays in sync with pie hover state in both directions:
@@ -374,9 +374,9 @@ export default function ComparisonCombineTab({
       hard = 0,
     } = leetcode?.leetCodeQuestionStats ?? {};
     return [
-      { name: "Easy", value: easy, color: "#3fb950" },
-      { name: "Medium", value: medium, color: "#ffa116" },
-      { name: "Hard", value: hard, color: "#f85149" },
+      { name: "Easy", value: easy, color: "var(--lc-easy)" },
+      { name: "Medium", value: medium, color: "var(--lc-medium)" },
+      { name: "Hard", value: hard, color: "var(--lc-hard)" },
     ];
   }, [leetcode?.leetCodeQuestionStats]);
 
@@ -411,7 +411,9 @@ export default function ComparisonCombineTab({
   );
 
   const [hoveredCF, setHoveredCF] = useState<number | null>(null);
-  const [hoveredContestAtt, setHoveredContestAtt] = useState<string | null>(null);
+  const [hoveredContestAtt, setHoveredContestAtt] = useState<string | null>(
+    null,
+  );
 
   const renderContestTooltip = ({ active, payload }: any) => {
     if (!active || !payload?.length) return null;
@@ -444,7 +446,12 @@ export default function ComparisonCombineTab({
               display: "inline-block",
             }}
           />
-          <span style={{ fontWeight: 600 }} className="text-black dark:text-amber-50">{entry.name}</span>
+          <span
+            style={{ fontWeight: 600 }}
+            className="text-black dark:text-amber-50"
+          >
+            {entry.name}
+          </span>
         </div>
         <div style={{ fontSize: "11px", color: "var(--text-faint)" }}>
           <span
@@ -481,7 +488,7 @@ export default function ComparisonCombineTab({
 
   return (
     <div>
-        <div
+      <div
         className="card stack-gap"
         style={{
           backgroundColor: "var(--panel)",
@@ -491,12 +498,11 @@ export default function ComparisonCombineTab({
           marginTop: "16px",
         }}
       >
-       <SubmissionHeatmap
+        <SubmissionHeatmap
           leetcode={data.leetcode?.dailySubmissionActivity}
           codeforces={data.codeforces?.dailySubmissionActivity}
-        /> 
+        />
       </div>
-        
 
       {/* Row 1: Radar + Footprint */}
       {/* <div
@@ -618,6 +624,7 @@ export default function ComparisonCombineTab({
         <Card
           title="Contest rating"
           subtitle="both platforms, real dates, independent scales"
+          className="hover:shadow-2xl hover:shadow-white"
         >
           <CombineRatingTimelineChart data={data} />
         </Card>
@@ -656,14 +663,16 @@ export default function ComparisonCombineTab({
             onLeave={() => setHoveredLC(null)}
           />
         </Card>
-        <Card  title="Contest attendance" className="my-auto" subtitle="">
-          <div style={{ height: "200px", position: "relative" }} className="my-auto ">
+        <Card title="Contest attendance" className="my-auto" subtitle="">
+          <div
+            style={{ height: "200px", position: "relative" }}
+            className="my-auto "
+          >
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={contestAttendanceData} barSize={40} >
+              <BarChart data={contestAttendanceData} barSize={40}>
                 <CartesianGrid
                   strokeDasharray="3 3"
                   stroke="var(--border-soft)"
-                  
                 />
                 <XAxis
                   type="category"
@@ -694,19 +703,15 @@ export default function ComparisonCombineTab({
                   radius={[6, 6, 0, 0]}
                   animationDuration={500}
                   animationEasing="ease-out"
-                  
                   shape={(props: any) => {
                     const { x, y, width, height, index } = props;
                     const entry = contestAttendanceData[index];
                     const active =
                       hoveredContestAtt === null ||
                       hoveredContestAtt === entry.name;
-                    const dimmed =
-                      hoveredContestAtt !== null && !active;
+                    const dimmed = hoveredContestAtt !== null && !active;
                     const color =
-                      entry.name === "LeetCode"
-                        ? "var(--lc)"
-                        : "var(--cf)";
+                      entry.name === "LeetCode" ? "var(--lc)" : "var(--cf)";
                     return (
                       <motion.rect
                         x={x}
@@ -722,12 +727,8 @@ export default function ComparisonCombineTab({
                           ease: [0.22, 1, 0.36, 1],
                         }}
                         style={{ cursor: "pointer" }}
-                        onMouseEnter={() =>
-                          setHoveredContestAtt(entry.name)
-                        }
-                        onMouseLeave={() =>
-                          setHoveredContestAtt(null)
-                        }
+                        onMouseEnter={() => setHoveredContestAtt(entry.name)}
+                        onMouseLeave={() => setHoveredContestAtt(null)}
                       />
                     );
                   }}
@@ -807,13 +808,14 @@ function Card({
         border: "1px solid var(--border)",
         borderRadius: "14px",
         padding: "20px 22px",
+        boxShadow: "none",
         transition:
           "border-color 220ms ease, transform 220ms ease, box-shadow 220ms ease",
       }}
       onMouseEnter={(e) => {
         e.currentTarget.style.borderColor = "var(--border-soft, var(--border))";
         e.currentTarget.style.transform = "translateY(-1px)";
-        e.currentTarget.style.boxShadow = "0 6px 20px -12px rgba(0,0,0,0.35)";
+        e.currentTarget.style.boxShadow = "var(--shadow-lg)";
       }}
       onMouseLeave={(e) => {
         e.currentTarget.style.borderColor = "var(--border)";
