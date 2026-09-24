@@ -44,7 +44,7 @@ export default function RequestsSection({
   return (
     <div className="rounded-2xl bg-white/80 dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 p-5">
       <div className="flex items-center gap-2 mb-4">
-        <UserPlus size={18} className="text-yellow-500" />
+        <UserPlus size={18} className="text-[var(--warning)]" />
         <h2 className="font-semibold text-zinc-900 dark:text-zinc-100">
           Friend Requests
         </h2>
@@ -75,7 +75,7 @@ export default function RequestsSection({
               <button
                 onClick={() => handleAccept(r.fromEmail)}
                 disabled={acceptProcessing === r.fromEmail}
-                className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg bg-emerald-500 text-white font-medium hover:bg-emerald-600 transition-all duration-200 disabled:opacity-50 cursor-pointer"
+                className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg bg-[var(--success-bg)] text-[var(--success)] font-medium transition-colors duration-200 hover:bg-[var(--success)] hover:text-[var(--success-hover-text)] disabled:opacity-50 cursor-pointer"
               >
                 {acceptProcessing === r.fromEmail ? (
                   <Loader2 size={12} className="animate-spin" />
@@ -87,7 +87,7 @@ export default function RequestsSection({
               <button
                 onClick={() => handleReject(r.fromEmail)}
                 disabled={rejectProcessing === r.fromEmail}
-                className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg bg-red-500/10 border border-red-500/30 text-red-500 hover:bg-red-500/20 transition-all duration-200 disabled:opacity-50 cursor-pointer"
+                className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg bg-[var(--danger-bg)] text-[var(--danger)] transition-colors duration-200 hover:bg-[var(--danger)] hover:text-white disabled:opacity-50 cursor-pointer"
               >
                 {rejectProcessing === r.fromEmail ? (
                   <Loader2 size={12} className="animate-spin" />

@@ -34,7 +34,10 @@ export type TimelineYAxisConfig = {
   tickColor?: string;
 };
 
-export type RatingTimelineVariant = "workspace" | "singlePlatformProfile" | "combinePlatformProfile";
+export type RatingTimelineVariant =
+  | "workspace"
+  | "singlePlatformProfile"
+  | "combinePlatformProfile";
 
 export function formatDate(t: number) {
   return new Date(t).toLocaleDateString("en-US", {
@@ -66,7 +69,6 @@ export function RatingTimelineChart({
   hoveredKey,
   onHoveredKeyChange,
   dimOnHover = false,
-
 }: {
   data: TimelineDataRow[];
   series: TimelineSeries[];
@@ -139,10 +141,10 @@ export function RatingTimelineChart({
     null,
   );
   const activeHoveredKey = hoveredKey ?? internalHoveredKey;
-  const setHoveredKey =
-    onHoveredKeyChange ?? setInternalHoveredKey;
+  const setHoveredKey = onHoveredKeyChange ?? setInternalHoveredKey;
 
-  const isProfile = variant === "singlePlatformProfile" || variant === "combinePlatformProfile";
+  const isProfile =
+    variant === "singlePlatformProfile" || variant === "combinePlatformProfile";
 
   const workspaceTick = useMemo(
     () => ({ fontSize: 11, fill: "var(--chart-axis)" }),
@@ -190,66 +192,91 @@ export function RatingTimelineChart({
           </span>
         )}
         <div className="flex ml-auto gap-2">
-        {isZoomed && (
-          <button
-            onClick={reset}
-            className={`ml-auto flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg transition-all cursor-pointer shadow-sm ${
-              isProfile
-                ? "font-mono text-[var(--text)] bg-[var(--panel-2)] border border-[var(--border)] hover:bg-[var(--border-soft)]"
-                : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-200 dark:hover:bg-zinc-700"
-            }`}
-          >
-            <svg
-              viewBox="0 0 16 16"
-              fill="none"
-              className="w-3.5 h-3.5"
-              stroke="currentColor"
-              strokeWidth={1.8}
-              strokeLinecap="round"
-              strokeLinejoin="round"
+          {isZoomed && (
+            <button
+              onClick={reset}
+              className={`ml-auto flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg cursor-pointer
+    transition-all duration-150 ease-out
+    shadow-[var(--shadow-sm)]
+    active:shadow-[inset_0_1px_3px_rgba(20,19,17,0.15)]
+    ${
+      isProfile
+        ? "font-mono text-[var(--text)] bg-[var(--panel-2)] border border-[var(--border)] hover:bg-[var(--border-soft)] hover:border-[var(--timeline-accent)] hover:shadow-[var(--shadow-md)]"
+        : "text-[var(--text-dim)] bg-[var(--panel-2)] border border-[var(--border)] hover:bg-[var(--surface-2)] hover:border-[var(--timeline-accent)] hover:shadow-[var(--shadow-md)]"
+    }`}
             >
-              <path d="M1 4v6h6" />
-              <path d="M3.5 3.5A6 6 0 1 1 1 8" />
-            </svg>
-            Reset zoom
-          </button>
-        )}
-        {availableYears.length > 1 && (
-          <div className={`relative ml-auto`}>
-            <select
-              value={effectiveYear ?? "all"}
-              onChange={(e) =>
-                setSelectedYear(
-                  e.target.value === "all" ? null : Number(e.target.value),
-                )
-              }
-              aria-label="Filter contests by year"
-              className={`appearance-none text-xs cursor-pointer outline-none transition-colors pl-2.5 pr-6 py-1 rounded-md ${
-                isProfile
-                  ? "font-mono bg-[var(--panel-2)] border border-[var(--border)] text-[var(--text)] hover:border-[var(--text-faint)]"
-                  : "font-semibold bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700"
-              }`}
-            >
-              <option value="all">All</option>
-              {availableYears.map((y) => (
-                <option key={y} value={y}>
-                  {y}
-                </option>
-              ))}
-            </select>
-            <svg
-              className={`pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 w-3 h-3 ${
-                isProfile ? "text-[var(--text-faint)]" : "text-zinc-400"
-              }`}
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <path d="M6 9l6 6 6-6" />
-            </svg>
-          </div>
-        )}
+              <svg
+                viewBox="0 0 16 16"
+                fill="none"
+                className="w-3.5 h-3.5"
+                stroke="currentColor"
+                strokeWidth={1.8}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M1 4v6h6" />
+                <path d="M3.5 3.5A6 6 0 1 1 1 8" />
+              </svg>
+              Reset zoom
+            </button>
+          )}
+          {availableYears.length > 1 && (
+            <div className="relative ml-auto">
+              <select
+                value={effectiveYear ?? "all"}
+                onChange={(e) =>
+                  setSelectedYear(
+                    e.target.value === "all" ? null : Number(e.target.value),
+                  )
+                }
+                aria-label="Filter contests by year"
+                className={`appearance-none text-xs cursor-pointer outline-none
+      transition-all duration-150 ease-out
+      pl-2.5 pr-6 py-1 rounded-md
+      shadow-[var(--shadow-sm)]
+      active:shadow-[inset_0_1px_3px_rgba(20,19,17,0.15)]
+      ${
+        isProfile
+          ? `font-mono
+             bg-[var(--panel-2)]
+             border border-[var(--border)]
+             text-[var(--text)]
+             hover:border-[var(--timeline-accent)]
+             hover:shadow-[var(--shadow-md)]
+             focus:border-[var(--timeline-accent)]`
+          : `font-semibold
+             bg-[var(--panel-2)]
+             border border-[var(--border)]
+             text-[var(--text-dim)]
+             hover:border-[var(--timeline-accent)]
+             hover:shadow-[var(--shadow-md)]
+             focus:border-[var(--timeline-accent)]`
+      }`}
+              >
+                <option value="all">All</option>
+
+                {availableYears.map((y) => (
+                  <option key={y} value={y}>
+                    {y}
+                  </option>
+                ))}
+              </select>
+
+              <svg
+                className={`pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 w-3 h-3 ${
+                  isProfile
+                    ? "text-[var(--text-faint)]"
+                    : "text-[var(--text-muted)]"
+                }`}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </div>
+          )}
         </div>
       </div>
 
@@ -324,7 +351,11 @@ export function RatingTimelineChart({
                   fill: s.color,
                   strokeWidth: 0,
                 }}
-                activeDot={{ r: 6, stroke: "var(--chart-active-dot)", strokeWidth: 2 }}
+                activeDot={{
+                  r: 6,
+                  stroke: "var(--chart-active-dot)",
+                  strokeWidth: 2,
+                }}
                 connectNulls={s.connectNulls ?? false}
                 isAnimationActive={!isDragging}
                 animationDuration={isDragging ? 0 : 300}
@@ -338,12 +369,14 @@ export function RatingTimelineChart({
         </LineChart>
       </ResponsiveContainer>
 
-      <div className={`mt-2 ${variant === "singlePlatformProfile" && 'pl-12 pr-4'} ${variant === "combinePlatformProfile" && 'px-12 pr-14'} ${variant === "workspace" && 'pl-12 pr-4'}`}>
+      <div
+        className={`mt-2 ${variant === "singlePlatformProfile" && "pl-12 pr-4"} ${variant === "combinePlatformProfile" && "px-12 pr-14"} ${variant === "workspace" && "pl-12 pr-4"}`}
+      >
         <ZoomSlider
           lastIndex={lastIndex}
           range={view}
           onChange={handleRangeChange}
-          onDragStateChange={setIsDragging} 
+          onDragStateChange={setIsDragging}
           variant={variant}
         />
       </div>

@@ -69,7 +69,7 @@ export default function FriendsSection({
               <div className="flex gap-2 shrink-0">
                 <Link
                   href={`/friends/${f.userId}`}
-                  className="text-xs px-3 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all duration-200"
+                  className="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] text-[var(--text)] transition-colors duration-200 hover:bg-[var(--panel-2)] hover:border-[var(--text-faint)]"
                 >
                   View
                 </Link>
@@ -77,7 +77,7 @@ export default function FriendsSection({
                   <button
                     onClick={() => handleRemove(f.email)}
                     disabled={removing === f.email}
-                    className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg bg-red-500/10 border border-red-500/30 text-red-500 hover:bg-red-500/20 transition-all duration-200 disabled:opacity-50 cursor-pointer"
+                    className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg bg-[var(--danger-bg)] text-[var(--danger)] transition-colors duration-200 hover:bg-[var(--danger)] hover:text-white disabled:opacity-50 cursor-pointer"
                   >
                     {removing === f.email ? (
                       <Loader2 size={12} className="animate-spin" />

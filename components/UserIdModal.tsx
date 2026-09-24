@@ -83,7 +83,7 @@ export default function UserIdModal({ onClose, email, name, image }: any) {
               </p>
             )}
             {isAvailable === true && !loading && (
-              <p className="text-sm text-emerald-500 flex items-center gap-1">
+              <p className="text-sm text-[var(--success)] flex items-center gap-1">
                 <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                 </svg>
@@ -91,7 +91,7 @@ export default function UserIdModal({ onClose, email, name, image }: any) {
               </p>
             )}
             {isAvailable === false && !loading && (
-              <p className="text-sm text-red-500 flex items-center gap-1">
+              <p className="text-sm text-[var(--danger)] flex items-center gap-1">
                 <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
@@ -103,14 +103,14 @@ export default function UserIdModal({ onClose, email, name, image }: any) {
           <div className="flex gap-3">
             <button
               onClick={onClose}
-              className="flex-1 px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 text-sm font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all duration-200 cursor-pointer"
+              className="flex-1 px-4 py-2.5 rounded-xl border border-[var(--border)] text-[var(--text)] text-sm font-medium transition-colors duration-200 hover:bg-[var(--panel-2)] hover:border-[var(--text-faint)] cursor-pointer"
             >
               Skip
             </button>
             <button
               onClick={handleSubmit}
               disabled={!isAvailable || submitting}
-              className="flex-1 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-medium shadow-lg shadow-blue-500/20 hover:shadow-blue-500/40 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              className="flex-1 px-4 py-2.5 rounded-xl bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] text-sm font-medium shadow-[var(--shadow-sm)] transition-colors duration-200 cursor-pointer hover:bg-[var(--btn-primary-hover)] hover:shadow-[var(--shadow-md)] active:bg-[var(--btn-primary-active)] active:shadow-[var(--shadow-sm)] disabled:bg-[var(--panel-2)] disabled:text-[var(--text-faint)] disabled:shadow-none disabled:cursor-not-allowed disabled:hover:bg-[var(--panel-2)] disabled:hover:shadow-none"
             >
               {submitting ? (
                 <span className="flex items-center justify-center gap-2">

@@ -22,13 +22,13 @@ const Page = async () => {
             <div className="flex items-center justify-center gap-4 pt-4">
               <Link
                 href="/login"
-                className="px-6 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold shadow-lg shadow-blue-500/20 hover:shadow-blue-500/40 hover:scale-[1.02] transition-all duration-200"
+                className="px-6 py-3 rounded-xl bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] font-semibold shadow-[var(--shadow-sm)] transition-colors duration-200 hover:bg-[var(--btn-primary-hover)] hover:shadow-[var(--shadow-md)] active:bg-[var(--btn-primary-active)] active:shadow-[var(--shadow-sm)]"
               >
                 Get Started
               </Link>
               <Link
                 href="/contest"
-                className="px-6 py-3 rounded-xl border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all duration-200"
+                className="px-6 py-3 rounded-xl border border-[var(--border)] text-[var(--text)] font-semibold transition-colors duration-200 hover:bg-[var(--panel-2)] hover:border-[var(--text-faint)]"
               >
                 View Contests
               </Link>

@@ -73,7 +73,7 @@ const Navbar = () => {
           ) : (
             <button
               onClick={() => signIn("google")}
-              className="text-sm px-4 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-medium hover:opacity-90 transition-all duration-200 cursor-pointer"
+              className="text-sm px-4 py-1.5 rounded-xl bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] font-medium shadow-[var(--shadow-sm)] transition-colors duration-200 cursor-pointer hover:bg-[var(--btn-primary-hover)] hover:shadow-[var(--shadow-md)] active:bg-[var(--btn-primary-active)] active:shadow-[var(--shadow-sm)]"
             >
               Login
             </button>

@@ -84,7 +84,9 @@ export default function RefreshButton({
         return { success: false as const, remaining: res?.remaining ?? 0 };
       }
 
-      const fresh = await axios.post("/api/plateform/fetchPlatformData", { userId });
+      const fresh = await axios.post("/api/plateform/fetchPlatformData", {
+        userId,
+      });
       onRefreshComplete(fresh.data.userData);
       onLastRefreshUpdate?.(new Date());
 
@@ -98,25 +100,56 @@ export default function RefreshButton({
   };
 
   return (
-    <div className="flex flex-col-reverse items-center  ">
+    <div
+      className="flex flex-col-reverse items-center  
+    
+    "
+    >
       <div>
-
-      {error && <span className="text-[12px] text-red-500">{error}</span>}
-      {lastRefresh && (
-        <span className="font-mono text-[11px] text-[var(--text-faint)]">
-          {formatRelativeTime(new Date(lastRefresh))} · {formatAbsoluteTime(new Date(lastRefresh))}
-        </span>
-      )}
+        {error && (
+          <span className="text-[12px] text-[var(--danger)]">{error}</span>
+        )}
+        {lastRefresh && (
+          <span className="font-mono text-[11px] text-[var(--text-faint)]">
+            {formatRelativeTime(new Date(lastRefresh))} ·{" "}
+            {formatAbsoluteTime(new Date(lastRefresh))}
+          </span>
+        )}
       </div>
       <CooldownButton
-        cooldownTime={COOLDOWN}
-        lastRefresh={lastRefresh}
-        onClick={handleRefresh}
-        className="font-mono text-[13px] font-bold text-[var(--text-dim)] bg-transparent border border-[var(--border)] px-[18px] py-2.5 rounded-[9px] flex items-center gap-2 cursor-pointer transition-all duration-150 hover:-translate-y-0.5 hover:border-[var(--text-dim)] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
-      >
-        ⟳ Refresh Data
-      </CooldownButton>
-      
+  cooldownTime={COOLDOWN}
+  lastRefresh={lastRefresh}
+  onClick={handleRefresh}
+  className="
+    font-mono text-[13px]
+    border font-bold
+    bg-[var(--btn-primary-bg)]
+    text-[var(--btn-primary-text)]
+    px-[18px] py-2.5
+    rounded-[9px]
+    flex items-center gap-2
+    cursor-pointer
+    disabled:cursor-not-allowed
+
+    shadow-[var(--shadow-sm)]
+
+    transition-all duration-200 ease-out
+
+    hover:-translate-y-0.5
+    hover:shadow-[var(--shadow-md)]
+    hover:bg-[var(--timeline-accent)]
+    hover:border-[var(--timeline-accent)]
+    hover:text-white
+
+    active:translate-y-0
+    active:shadow-[var(--shadow-sm)]
+    active:bg-[var(--timeline-accent)]
+    active:border-[var(--timeline-accent)]
+    active:text-white
+  "
+>
+  ⟳ Refresh Data
+</CooldownButton>
     </div>
   );
 }

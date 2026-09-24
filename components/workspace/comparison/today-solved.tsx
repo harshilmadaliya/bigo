@@ -20,7 +20,7 @@ const MemberTotalMiniBars = React.memo(function MemberTotalMiniBars({ data }: { 
       {data.map((d) => (
         <div key={d.userId} className="flex items-center gap-2">
           <span className="w-12 truncate text-[10px] text-[var(--text-dim)]">{d.name}</span>
-          <div className="flex-1 h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+          <div className="flex-1 h-1.5 rounded-full bg-[var(--panel-2)] overflow-hidden">
             <div
               className="h-full rounded-full transition-all duration-300"
               style={{ width: `${(d.total / max) * 100}%`, background: d.color }}
@@ -94,7 +94,7 @@ export const TodaySolvedCard = React.memo(function TodaySolvedCard({ columns }: 
             ))}
           </div>
         </div>
-        <div className="flex-1 my-auto min-w-0 lg:border-l lg:border-zinc-100 lg:dark:border-zinc-800 lg:pl-4">
+        <div className="flex-1 my-auto min-w-0 lg:border-l lg:border-[var(--border)] lg:pl-4">
           <MemberTotalMiniBars data={totals} />
         </div>
       </div>

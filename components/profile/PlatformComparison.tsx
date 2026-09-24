@@ -8,7 +8,7 @@ import PlatformSection from "./PlatformSection";
 interface PlatformComparisonProps {
   data: UserData;
   leetcodeProfile: string;
-  codeforcesProfile : string;
+  codeforcesProfile: string;
 }
 
 type Tab = "combine" | "leetcode" | "codeforces";
@@ -20,7 +20,7 @@ const TABS: { id: Tab; label: string }[] = [
 ];
 
 const TAB_ACTIVE: Record<Tab, string> = {
-  combine: "bg-[var(--text)] border-[var(--text)] text-[var(--bg)]",
+  combine: "bg-[var(--btn-primary-bg)] border-[var(--border)] text-[var(--bg)]",
   leetcode: "bg-[var(--lc)] border-[var(--lc)] text-[var(--lc-foreground)]",
   codeforces: "bg-[var(--cf)] border-[var(--cf)] text-[var(--cf-foreground)]",
 };
@@ -31,7 +31,11 @@ const DOT_ACTIVE: Record<Tab, string> = {
   codeforces: "bg-[var(--cf-foreground)]",
 };
 
-export default function PlatformComparison({ data,leetcodeProfile , codeforcesProfile }: PlatformComparisonProps) {
+export default function PlatformComparison({
+  data,
+  leetcodeProfile,
+  codeforcesProfile,
+}: PlatformComparisonProps) {
   const [activeTab, setActiveTab] = useState<Tab>("combine");
 
   return (
@@ -51,15 +55,15 @@ export default function PlatformComparison({ data,leetcodeProfile , codeforcesPr
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`font-mono text-[13px] font-semibold px-[18px] py-2.5 rounded-[9px] border flex items-center gap-[7px] cursor-pointer transition-all duration-[180ms] ${
+              className={`font-mono text-[13px] font-semibold px-[18px] py-2.5 rounded-[9px] border   flex items-center gap-[7px] cursor-pointer transition-[border-color] duration-[180ms] ${
                 isActive
                   ? TAB_ACTIVE[tab.id]
-                  : "border-[var(--border)] bg-[var(--panel)] text-[var(--text-dim)] hover:border-[var(--hover-border)] hover:text-[var(--text)]"
+                  : `border-[var(--border)] bg-[var(--panel)] text-[var(--text-dim)] ${tab.id === "codeforces" ? "hover:text-[var(--cf)] hover:border-[#3b82f6]": ""} ${tab.id === 'leetcode' ? "hover:text-[var(--lc)] hover:border-[var(--lc)]" : ""} ${tab.id === 'combine' ? "hover:border-[#33373d]" : ""} `
               }`}
             >
               <span
                 className={`w-[6px] h-[6px] rounded-full inline-block ${
-                  isActive ? DOT_ACTIVE[tab.id] : "bg-[var(--text-faint)]"
+                  isActive ? DOT_ACTIVE[tab.id] : ` bg-[var(--text-faint)] ${tab.id === 'leetcode' ? "bg-[var(--lc)]" : ""} ${tab.id === "codeforces" ? "bg-[var(--cf)]": ""}`
                 }`}
               />
               {tab.label}

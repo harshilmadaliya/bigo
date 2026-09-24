@@ -386,7 +386,7 @@ export default function FriendsWidget({
                                     disabled={busy || !hasEmail}
                                     onClick={() => handleRemove(f)}
                                     title={hasEmail ? "Remove friend" : "Missing email for this friend"}
-                                    className="flex h-6 w-6 items-center justify-center rounded-[7px] text-[var(--text-faint)] opacity-0 transition-all duration-150 hover:bg-[var(--panel-2)] hover:text-rose-500 group-hover/row:opacity-100 disabled:opacity-40"
+className="flex h-6 w-6 items-center justify-center rounded-[7px] text-[var(--text-faint)] opacity-0 transition-all duration-150 hover:bg-[var(--danger)] hover:text-white group-hover/row:opacity-100 disabled:opacity-40"
                                   >
                                     ×
                                   </button>
@@ -444,7 +444,7 @@ export default function FriendsWidget({
                                   disabled={busy || !hasEmail}
                                   onClick={() => handleAccept(r)}
                                   title={hasEmail ? "Accept" : "Missing email for this request"}
-                                  className="flex h-6 w-6 items-center justify-center rounded-[7px] border border-[var(--border)] text-emerald-500 transition-colors duration-150 hover:border-emerald-700 hover:bg-emerald-500/10 disabled:opacity-40"
+                                  className="flex h-6 w-6 items-center justify-center rounded-[7px] border border-[var(--border)] text-[var(--success)] transition-colors duration-150 hover:border-[var(--success)] hover:bg-[var(--success)] hover:text-[var(--success-hover-text)] disabled:opacity-40"
                                 >
                                   ✓
                                 </button>
@@ -453,7 +453,7 @@ export default function FriendsWidget({
                                   disabled={busy || !hasEmail}
                                   onClick={() => handleDecline(r)}
                                   title={hasEmail ? "Decline" : "Missing email for this request"}
-                                  className="flex h-6 w-6 items-center justify-center rounded-[7px] border border-[var(--border)] text-rose-500 transition-colors duration-150 hover:border-rose-800 hover:bg-rose-500/10 disabled:opacity-40"
+                                  className="flex h-6 w-6 items-center justify-center rounded-[7px] border border-[var(--border)] text-[var(--danger)] transition-colors duration-150 hover:border-[var(--danger)] hover:bg-[var(--danger)] hover:text-white disabled:opacity-40"
                                 >
                                   ✕
                                 </button>
@@ -506,7 +506,7 @@ export default function FriendsWidget({
                                   disabled={busy || !hasEmail}
                                   onClick={() => handleCancel(r)}
                                   title={hasEmail ? "Cancel request" : "Missing email for this request"}
-                                  className="flex h-6 w-6 items-center justify-center rounded-[7px] text-[var(--text-faint)] opacity-0 transition-all duration-150 hover:bg-[var(--panel-2)] hover:text-rose-500 group-hover/row:opacity-100 disabled:opacity-40"
+                                  className="flex h-6 w-6 items-center justify-center rounded-[7px] text-[var(--text-faint)] opacity-0 transition-all duration-150 hover:bg-[var(--panel-2)] hover:text-[var(--danger)] group-hover/row:opacity-100 disabled:opacity-40"
                                 >
                                   ×
                                 </button>

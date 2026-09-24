@@ -82,11 +82,46 @@ export default function ProfileHeader({
         {isOwnProfile && (
           <>
             <Link
-              href="/profile/edit"
-              className="font-mono mt-auto text-[13px] font-bold text-[var(--bg)] bg-[var(--text)] border-none px-[8px] py-1.5 rounded-[9px] flex items-center gap-2 no-underline cursor-pointer transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
-            >
-              ✎ Edit Profile
-            </Link>
+  href="/profile/edit"
+  className="
+    font-mono
+    mt-auto
+    text-[13px]
+    font-bold
+
+    bg-[var(--btn-primary-bg)]
+    text-[var(--btn-primary-text)]
+    border border-transparent
+
+    px-[8px]
+    py-1.5
+    rounded-[9px]
+
+    flex
+    items-center
+    gap-2
+
+    no-underline
+    cursor-pointer
+    shadow-[var(--shadow-sm)]
+
+    transition-all duration-200 ease-out
+
+    hover:-translate-y-0.5
+    hover:bg-[var(--timeline-accent)]
+    hover:text-white
+    hover:border-[var(--timeline-accent)]
+    hover:shadow-[var(--shadow-md)]
+
+    active:translate-y-0
+    active:bg-[var(--timeline-accent)]
+    active:text-white
+    active:border-[var(--timeline-accent)]
+    active:shadow-[var(--shadow-sm)]
+  "
+>
+  ✎ Edit Profile
+</Link>
           </>
         )}
       </div>
@@ -147,20 +182,19 @@ export default function ProfileHeader({
             </>
           )}
 
-        {/* <div className=""> */}
-        <div className="mt-auto">
-
-        <FriendsWidget
-          data={friendsData}
-          isOwnProfile={isOwnProfile}
-          onAccept={onAcceptFriend}
-          onDecline={onDeclineFriend}
-          onRemove={onRemoveFriend}
-          onCancelRequest={onCancelFriendRequest}
-          onRefresh={onRefreshFriends}
-          />
+          {/* <div className=""> */}
+          <div className="mt-auto">
+            <FriendsWidget
+              data={friendsData}
+              isOwnProfile={isOwnProfile}
+              onAccept={onAcceptFriend}
+              onDecline={onDeclineFriend}
+              onRemove={onRemoveFriend}
+              onCancelRequest={onCancelFriendRequest}
+              onRefresh={onRefreshFriends}
+            />
           </div>
-          </div>
+        </div>
       </div>
     </div>
   );

@@ -33,7 +33,9 @@ export default function WorkspaceDashboard() {
   const userId = (session?.user as { userId?: string })?.userId || "";
 
   const [loading, setLoading] = useState(true);
-  const [ownerData, setOwnerData] = useState<WorkspacePlatformData | null>(null);
+  const [ownerData, setOwnerData] = useState<WorkspacePlatformData | null>(
+    null,
+  );
   const [members, setMembers] = useState<
     (WorkspaceMemberInfo & { data: WorkspacePlatformData | null })[]
   >([]);
@@ -55,10 +57,9 @@ export default function WorkspaceDashboard() {
 
         const allUserIds = [userId, ...memberUserIds];
 
-        const platRes = await axios.post(
-          "/api/workspace/getWorkspaceData",
-          { userIds: allUserIds }
-        );
+        const platRes = await axios.post("/api/workspace/getWorkspaceData", {
+          userIds: allUserIds,
+        });
         const platData = platRes.data.data as Record<
           string,
           WorkspacePlatformData
@@ -70,14 +71,16 @@ export default function WorkspaceDashboard() {
           rawMembers.map((m) => ({
             ...m,
             data: platData[m.userId] || null,
-          }))
+          })),
         );
 
-        const eligible = (await getEligibleFriends(email)).filter((friendEmail : any)  => friendEmail && friendEmail !== email) as EligibleFriend[];
+        const eligible = (await getEligibleFriends(email)).filter(
+          (friendEmail: any) => friendEmail && friendEmail !== email,
+        ) as EligibleFriend[];
         setEligibleFriends(eligible);
 
         const latest = await getLatestLastRefresh(
-          [email, ...rawMembers.map((m) => m.email)].filter(Boolean)
+          [email, ...rawMembers.map((m) => m.email)].filter(Boolean),
         );
         setLatestRefresh(latest);
       } catch (err) {
@@ -86,7 +89,7 @@ export default function WorkspaceDashboard() {
         setLoading(false);
       }
     },
-    [email, userId]
+    [email, userId],
   );
 
   useEffect(() => {
@@ -127,7 +130,7 @@ export default function WorkspaceDashboard() {
   const handleRefreshAll = async () => {
     if (!email) return;
     await triggerBatchRefresh(
-      [email, ...members.map((m) => m.email)].filter(Boolean)
+      [email, ...members.map((m) => m.email)].filter(Boolean),
     );
     await fetchData(true);
   };
@@ -146,25 +149,71 @@ export default function WorkspaceDashboard() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold">Workspace</h1>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+            <p className="text-sm text-[var(--text-dim)] mt-1">
               Your private comparison dashboard — compete with up to 4 friends
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <span className="text-sm text-zinc-500 dark:text-zinc-400">
+            <span className="text-sm text-[var(--text-faint)]">
               {members.length}/4 friends
             </span>
-            <CooldownButton
-              cooldownTime={Number(process.env.NEXT_PUBLIC_COOLDOWN_TIME) || 30000}
-              lastRefresh={latestRefresh}
-              onClick={handleRefreshAll}
-            >
-              ⟳ Refresh
-            </CooldownButton>
+            <div>
+              <CooldownButton
+  cooldownTime={
+    Number(process.env.NEXT_PUBLIC_COOLDOWN_TIME) || 30000
+  }
+  lastRefresh={latestRefresh}
+  onClick={handleRefreshAll}
+  className="
+    px-4 py-2
+    rounded-xl
+    border border-[var(--border)]
+    bg-[var(--btn-primary-bg)]
+    text-[var(--btn-primary-text)]
+    text-sm font-medium
+    cursor-pointer
+    shadow-[var(--shadow-sm)]
+
+    transition-all duration-200 ease-out
+
+    hover:-translate-y-0.5
+    hover:shadow-[var(--shadow-md)]
+    hover:bg-[var(--timeline-accent)]
+    hover:border-[var(--timeline-accent)]
+    hover:text-white
+
+    active:translate-y-0
+    active:shadow-[var(--shadow-sm)]
+    active:bg-[var(--timeline-accent)]
+    active:border-[var(--timeline-accent)]
+    active:text-white
+  "
+>
+  ⟳ Refresh
+</CooldownButton>
+            </div>
+
             {!isFull && (
               <button
                 onClick={() => setShowAddPanel(!showAddPanel)}
-                className="px-4 py-2 rounded-xl dark:bg-[var(--text)] dark:text-[var(--bg)] text-sm font-medium shadow-lg shadow-blue-500/20 hover:shadow-blue-500/40 hover:scale-[1.02] transition-all duration-200 cursor-pointer"
+                className=" px-4 py-2
+            rounded-xl
+      border border-[var(--border)]
+      bg-transparent
+      text-[var(--text)]
+      text-sm font-medium
+      cursor-pointer
+      shadow-[var(--shadow-sm)]
+
+      transition-all duration-200 ease-out
+      hover:-translate-y-0.5
+      hover:shadow-[var(--shadow-md)]
+      hover:bg-[var(--panel-2)]
+      hover:border-[var(--timeline-accent)]
+
+      active:translate-y-0
+      active:shadow-[var(--shadow-sm)]
+      active:bg-[var(--panel-2)]"
               >
                 + Add Friend
               </button>
@@ -173,7 +222,7 @@ export default function WorkspaceDashboard() {
         </div>
 
         {showAddPanel && (
-          <div className="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4 space-y-2">
+          <div className="rounded-2xl bg-[var(--panel-2)] border  border-[var(--border)] p-4 space-y-2">
             <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">
               Select a friend to add
             </p>
@@ -183,7 +232,7 @@ export default function WorkspaceDashboard() {
               </p>
             ) : (
               <div className="grid gap-2">
-                {eligibleFriends.map((f , index) => (
+                {eligibleFriends.map((f, index) => (
                   <div
                     key={index}
                     className="flex items-center justify-between p-3 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors"
@@ -202,9 +251,11 @@ export default function WorkspaceDashboard() {
                     <button
                       onClick={() => handleAddFriend(f.email)}
                       disabled={adding}
-                      className="text-xs px-3 py-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-medium hover:opacity-90 transition-all disabled:opacity-50 cursor-pointer"
+                      className="text-xs px-3 py-1.5 rounded-lg bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] font-medium shadow-[var(--shadow-sm)] transition-colors duration-150 cursor-pointer hover:bg-[var(--btn-primary-hover)] hover:shadow-[var(--shadow-md)] active:bg-[var(--btn-primary-active)] active:shadow-[var(--shadow-sm)] disabled:bg-[var(--panel-2)] disabled:text-[var(--text-faint)] disabled:shadow-none disabled:cursor-not-allowed disabled:hover:bg-[var(--panel-2)] disabled:hover:shadow-none"
                     >
-                      {(adding && f.email == lodingButtonEmail) ? "Adding..." : "Add"}
+                      {adding && f.email == lodingButtonEmail
+                        ? "Adding..."
+                        : "Add"}
                     </button>
                   </div>
                 ))}
@@ -214,40 +265,59 @@ export default function WorkspaceDashboard() {
         )}
 
         <div className="flex flex-wrap gap-3">
-          <div className="flex items-center gap-3 px-4 py-3  rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm pr-12" style={{ borderColor: ownerColor }}>
+          <div
+            className="flex items-center gap-3 px-4 py-3  rounded-2xl bg-[var(--bg)] border border-zinc-200 dark:border-zinc-800 shadow-sm pr-12"
+            style={{ borderColor: ownerColor }}
+          >
             <div className="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold overflow-hidden">
-                <Image src={`${session?.user?.image}`} alt="f" width={400} height={400} className="rounded-full"></Image>
-              </div>
+              <Image
+                src={`${session?.user?.image}`}
+                alt="f"
+                width={400}
+                height={400}
+                className="rounded-full"
+              ></Image>
+            </div>
             <div>
               <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
                 {session?.user?.name || "Yu"}
               </p>
-              <p className="text-[11px] text-zinc-400">@{userId} (You)</p>
+              <p className="text-[11px] text-[var(--text-dim)]">
+                @{userId} (You)
+              </p>
             </div>
           </div>
 
           {members.map((m) => (
             <div
               key={m.email}
-              className="group flex items-center gap-3 px-4 py-3 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm"
+              className="group flex items-center gap-3 px-4 py-3 rounded-2xl bg-[var(--bg)] border border-zinc-200 dark:border-zinc-800 shadow-sm"
               style={{ borderColor: friendColorMap[m.userId] }}
             >
               <div className="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold overflow-hidden">
-                <Image src={`${m.image}`} alt="f" width={400} height={400} className="rounded-full"></Image>
+                <Image
+                  src={`${m.image}`}
+                  alt="f"
+                  width={400}
+                  height={400}
+                  className="rounded-full"
+                ></Image>
               </div>
               <div>
-                <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
+                <p className="text-sm font-medium text-[var(--text-dim)]">
                   {m.name || "Unknown"}
                 </p>
-                <p className="text-[11px] text-zinc-400">@{m.userId}</p>
+                <p className="text-[11px] text-[var(--text-dim)]">
+                  @{m.userId}
+                </p>
               </div>
               <button
                 onClick={() => handleRemoveFriend(m.email)}
-                className="ml-1 p-1.5 rounded-lg opacity-0 group-hover:opacity-100 hover:bg-red-100 dark:hover:bg-red-900/30 transition-all cursor-pointer"
+                className="ml-1 p-1.5 rounded-lg opacity-0 group-hover:opacity-100 text-[var(--danger)] hover:bg-[var(--danger)] hover:text-white transition-all cursor-pointer"
                 title="Remove from workspace"
               >
                 <svg
-                  className="w-4 h-4 text-red-500"
+                  className="w-4 h-4 text-current"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -266,7 +336,7 @@ export default function WorkspaceDashboard() {
 
         {members.length === 0 ? (
           <div className="text-center py-16">
-            <div className="w-14 h-14 rounded-2xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center mx-auto mb-4">
+            <div className="w-14 h-14 rounded-2xl bg-[var(--panel)]  flex items-center justify-center mx-auto mb-4">
               <svg
                 className="w-7 h-7 text-zinc-400"
                 fill="none"
@@ -281,16 +351,16 @@ export default function WorkspaceDashboard() {
                 />
               </svg>
             </div>
-            <h3 className="text-lg font-semibold text-zinc-800 dark:text-zinc-200 mb-1">
+            <h3 className="text-lg font-semibold text-[var(--text-dim)] mb-1">
               No friends in your workspace yet
             </h3>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-4">
+            <p className="text-sm text-[var(--text-faint)] mb-4">
               Add up to 4 friends to compare your DSA progress side by side.
             </p>
             {!isFull && (
               <button
                 onClick={() => setShowAddPanel(true)}
-                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-medium shadow-lg shadow-blue-500/20 hover:shadow-blue-500/40 hover:scale-[1.02] transition-all duration-200 cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] text-sm font-medium shadow-[var(--shadow-sm)] transition-colors duration-200 cursor-pointer hover:bg-[var(--btn-primary-hover)] hover:shadow-[var(--shadow-md)] active:bg-[var(--btn-primary-active)] active:shadow-[var(--shadow-sm)]"
               >
                 + Add Your First Friend
               </button>

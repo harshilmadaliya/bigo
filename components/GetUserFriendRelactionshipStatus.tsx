@@ -132,7 +132,7 @@ const GetUserFriendRelactionshipStatus = ({
     <div className="flex items-center gap-3">
       <button
         disabled
-        className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-2.5 text-sm font-medium text-emerald-400"
+        className="flex items-center gap-2 rounded-xl bg-[var(--success-bg)] px-5 py-2.5 text-sm font-medium text-[var(--success)]"
       >
         <UserCheck size={18} />
         Friends
@@ -141,7 +141,7 @@ const GetUserFriendRelactionshipStatus = ({
       <button
         onClick={handleRemoveFriend}
         disabled={isPending}
-        className="flex items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-5 py-2.5 text-sm font-medium text-red-400 transition-all hover:bg-red-500/20 disabled:opacity-70"
+        className="flex items-center gap-2 rounded-xl bg-[var(--danger-bg)] px-5 py-2.5 text-sm font-medium text-[var(--danger)] transition-colors duration-200 hover:bg-[var(--danger)] hover:text-white disabled:opacity-70"
       >
         {isPending ? (
           <Loader2 size={18} className="animate-spin" />
@@ -160,7 +160,7 @@ const GetUserFriendRelactionshipStatus = ({
     return (
       <button
         disabled
-        className="flex items-center gap-2 rounded-xl border border-yellow-500/30 bg-yellow-500/10 px-5 py-2.5 text-sm font-medium text-yellow-400 backdrop-blur-sm"
+        className="flex items-center gap-2 rounded-xl bg-[var(--warning-bg)] px-5 py-2.5 text-sm font-medium text-[var(--warning)]"
       >
         <Clock3 size={18} />
         Requested
@@ -176,7 +176,7 @@ const GetUserFriendRelactionshipStatus = ({
         <button
           onClick={handleAccept}
           disabled={isPending}
-          className="group flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:scale-[1.03] hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-70"
+          className="group flex items-center gap-2 rounded-xl bg-[var(--success-bg)] px-5 py-2.5 text-sm font-semibold text-[var(--success)] transition-colors duration-200 hover:bg-[var(--success)] hover:text-[var(--success-hover-text)] disabled:cursor-not-allowed disabled:opacity-70"
         >
           {isPending ? (
             <Loader2 size={18} className="animate-spin" />
@@ -190,7 +190,7 @@ const GetUserFriendRelactionshipStatus = ({
         <button
           onClick={handleReject}
           disabled={isPending}
-          className="group flex items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-5 py-2.5 text-sm font-semibold text-red-400 transition-all duration-200 hover:scale-[1.03] hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-70"
+          className="group flex items-center gap-2 rounded-xl bg-[var(--danger-bg)] px-5 py-2.5 text-sm font-semibold text-[var(--danger)] transition-colors duration-200 hover:bg-[var(--danger)] hover:text-white disabled:cursor-not-allowed disabled:opacity-70"
         >
           {isPending ? (
             <Loader2 size={18} className="animate-spin" />
@@ -210,7 +210,7 @@ const GetUserFriendRelactionshipStatus = ({
     <button
       onClick={handleSendRequest}
       disabled={isPending}
-      className="group relative overflow-hidden rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-500/20 transition-all duration-300 hover:scale-[1.03] hover:shadow-blue-500/40 disabled:cursor-not-allowed disabled:opacity-70"
+      className="group relative overflow-hidden rounded-xl bg-[var(--btn-primary-bg)] px-5 py-2.5 text-sm font-semibold text-[var(--btn-primary-text)] shadow-[var(--shadow-sm)] transition-colors duration-200 hover:bg-[var(--btn-primary-hover)] hover:shadow-[var(--shadow-md)] active:bg-[var(--btn-primary-active)] active:shadow-[var(--shadow-sm)] disabled:cursor-not-allowed disabled:opacity-70"
     >
       <span className="relative z-10 flex items-center gap-2">
         {isPending ? (

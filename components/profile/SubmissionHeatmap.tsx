@@ -258,27 +258,48 @@ export default function SubmissionHeatmap({
           </h3>
         </div>
         <div className="relative mb-2">
-          <select
-            value={selectedYear}
-            onChange={(e) => setSelectedYear(Number(e.target.value))}
-            className="appearance-none bg-[var(--panel-2)] border border-[var(--border)] text-[var(--text)] text-xs font-mono rounded-md pl-2.5 pr-6 py-1 cursor-pointer outline-none hover:border-[var(--text-faint)] transition-colors"
-          >
-            {availableYears.map((y) => (
-              <option key={y} value={y}>
-                {y}
-              </option>
-            ))}
-          </select>
-          <svg
-            className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 w-3 h-3 text-[var(--text-faint)]"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-          >
-            <path d="M6 9l6 6 6-6" />
-          </svg>
-        </div>
+  <select
+    value={selectedYear}
+    onChange={(e) => setSelectedYear(Number(e.target.value))}
+    className="
+      appearance-none
+      bg-[var(--panel-2)]
+      border border-[var(--border)]
+      text-[var(--text)]
+      text-xs
+      font-mono
+      rounded-md
+      pl-2.5 pr-6 py-1
+      cursor-pointer
+      outline-none
+
+      shadow-[var(--shadow-sm)]
+      transition-all duration-150 ease-out
+
+      hover:border-[var(--timeline-accent)]
+      hover:shadow-[var(--shadow-md)]
+
+      focus:border-[var(--timeline-accent)]
+      active:shadow-[inset_0_1px_3px_rgba(20,19,17,0.15)]
+    "
+  >
+    {availableYears.map((y) => (
+      <option key={y} value={y}>
+        {y}
+      </option>
+    ))}
+  </select>
+
+  <svg
+    className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 w-3 h-3 text-[var(--text-faint)]"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+  >
+    <path d="M6 9l6 6 6-6" />
+  </svg>
+</div>
       </div>
 
       {hovered && (
