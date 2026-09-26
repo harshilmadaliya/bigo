@@ -21,6 +21,7 @@ import {
 } from "recharts";
 import { UserData } from "@/lib/profile/types";
 import { normalizeTopics } from "@/lib/profile/topicNormalization";
+import { buildCFBuckets } from "@/lib/profile/cfBuckets";
 import CombineRatingTimelineChart from "./CombineRatingtimelinechart";
 import SubmissionHeatmap from "./SubmissionHeatmap";
 
@@ -144,21 +145,6 @@ function DonutChart({
       })}
     </svg>
   );
-}
-
-function getCFRatingColor(rating: number): string {
-  if (rating === 0) return "var(--rating-0)";
-  if (rating == 800) return "var(--rating-800)";
-  if (rating == 1000) return "var(--rating-1000)";
-  if (rating == 1100) return "var(--rating-1100)";
-  if (rating == 1200) return "var(--rating-1200)";
-  if (rating == 1300) return "var(--rating-1300)";
-  if (rating == 1400) return "var(--rating-1400)";
-  if (rating == 1500) return "var(--rating-1500)";
-  if (rating == 1600) return "var(--rating-1600)";
-  if (rating == 1700) return "var(--rating-1700)";
-  if (rating == 1900) return "var(--rating-1900)";
-  return "var(--rating-2000)";
 }
 
 const TOOLTIP_STYLE: React.CSSProperties = {
@@ -389,20 +375,7 @@ export default function ComparisonCombineTab({
 
   const cfBuckets = useMemo(() => {
     const cfStats = codeforces?.codeForcesQuestionStats ?? [];
-    if (!cfStats.length) return [];
-    return cfStats
-      .slice()
-      .sort((a, b) => (a.rating ?? 0) - (b.rating ?? 0))
-      .map((b) => {
-        const rating = b.rating ?? 0;
-        const label = rating === 0 ? "Unrated" : `${rating}`;
-        return {
-          name: label,
-          value: b.solvedCount ?? 0,
-          total: b.total ?? 0,
-          color: getCFRatingColor(rating),
-        };
-      });
+    return buildCFBuckets(cfStats);
   }, [codeforces?.codeForcesQuestionStats]);
 
   const cfTotal = useMemo(
@@ -739,7 +712,7 @@ export default function ComparisonCombineTab({
         </Card>
         <Card
           title="Codeforces — by problem rating"
-          subtitle="800 / 900 / 1000 ..."
+          subtitle="Unrated / 800 / 1000 ..."
         >
           <div style={{ height: "200px", position: "relative" }}>
             {cfBuckets.length > 0 ? (

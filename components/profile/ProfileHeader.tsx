@@ -80,7 +80,8 @@ export default function ProfileHeader({
           )}
         </div>
         {isOwnProfile && (
-          <>
+          <> 
+            
             <Link
   href="/profile/edit"
   className="
@@ -184,7 +185,7 @@ export default function ProfileHeader({
 
           {/* <div className=""> */}
           <div className="mt-auto">
-            <FriendsWidget
+            {isOwnProfile && <FriendsWidget
               data={friendsData}
               isOwnProfile={isOwnProfile}
               onAccept={onAcceptFriend}
@@ -192,7 +193,7 @@ export default function ProfileHeader({
               onRemove={onRemoveFriend}
               onCancelRequest={onCancelFriendRequest}
               onRefresh={onRefreshFriends}
-            />
+            />}
           </div>
         </div>
       </div>

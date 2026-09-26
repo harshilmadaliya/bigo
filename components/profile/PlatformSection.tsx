@@ -13,6 +13,7 @@ import {
 } from "recharts";
 import SubmissionHeatmap from "./SubmissionHeatmap";
 import { useCountUp } from "@/lib/profile/useCountUp";
+import { buildCFBuckets } from "@/lib/profile/cfBuckets";
 import SinglePlatformRatingTimelineChart from "./SinglePlatformRatingTimelineChart";
 import CountUp from "react-countup";
 
@@ -361,21 +362,6 @@ function DonutCenterLabel({
   );
 }
 
-function getCFRatingColor(rating: number): string {
-  if (rating === 0) return "var(--rating-0)";
-  if (rating == 800) return "var(--rating-800)";
-  if (rating == 1000) return "var(--rating-1000)";
-  if (rating == 1100) return "var(--rating-1100)";
-  if (rating == 1200) return "var(--rating-1200)";
-  if (rating == 1300) return "var(--rating-1300)";
-  if (rating == 1400) return "var(--rating-1400)";
-  if (rating == 1500) return "var(--rating-1500)";
-  if (rating == 1600) return "var(--rating-1600)";
-  if (rating == 1700) return "var(--rating-1700)";
-  if (rating == 1900) return "var(--rating-1900)";
-  return "var(--rating-2000)";
-}
-
 export default function PlatformSection(props: PlatformSectionProps) {
   const { platform, data, userId } = props;
   const isLC = platform === "leetcode";
@@ -416,19 +402,7 @@ export default function PlatformSection(props: PlatformSectionProps) {
   const cfBuckets = useMemo(() => {
     if (isLC) return [];
     const stats = (data as CodeforcesSlice)?.codeForcesQuestionStats ?? [];
-    return stats
-      .slice()
-      .sort((a, b) => (a.rating ?? 0) - (b.rating ?? 0))
-      .map((b) => {
-        const rating = b.rating ?? 0;
-        const label = rating === 0 ? "Unrated" : `${rating}`;
-        return {
-          name: label,
-          value: b.solvedCount ?? 0,
-          total: b.total ?? 0,
-          color: getCFRatingColor(rating),
-        };
-      });
+    return buildCFBuckets(stats);
   }, [data, isLC]);
 
   const cfTotal = useMemo(
@@ -559,7 +533,7 @@ export default function PlatformSection(props: PlatformSectionProps) {
                   color: "var(--text)",
                 }}
               >
-                Difficulty split
+                Solved by problem rating
               </h3>
               <div style={{ height: "200px", position: "relative" }}>
                 {cfBuckets.length > 0 ? (

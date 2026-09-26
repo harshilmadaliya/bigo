@@ -1,5 +1,6 @@
 import { WorkspacePlatformData } from "@/types/WorkspaceTypes";
 import { EASY, HARD, MEDIUM, USER_COLORS } from "./constants";
+import { cfRatingLabel, unratedSolvedCount } from "@/lib/profile/cfBuckets";
 import {
   Column,
   MemberPeriodDetail,
@@ -10,6 +11,10 @@ import {
 
 // Distinct gradient color per rating bucket: hue sweeps red (800) → violet (3500+).
 export function cfBucketColor(rating: number) {
+  // Unrated sits outside the 800→3500 ramp, where the clamp would paint it the
+  // same red as the hardest problems. Give it the neutral shared with the profile
+  // donuts instead.
+  if (rating === 0) return "var(--rating-0)";
   const min = 800;
   const max = 3500;
   const t = Math.max(0, Math.min(1, (rating - min) / (max - min)));
@@ -42,10 +47,12 @@ export function assignFriendColors(memberIds: string[]): Record<string, string> 
 export function buildPlatformSplitData(columns: Column[]) {
   return columns.map((c) => {
     const lc = c.data?.leetcode?.leetCodeQuestionStats?.total || 0;
-    const cf = (c.data?.codeforces?.codeForcesQuestionStats || []).reduce(
-      (sum, r) => sum + (r.solvedCount || 0),
-      0,
-    );
+    // Sum the real buckets then add unrated back in, otherwise the Codeforces
+    // total here disagrees with the per-rating chart below it.
+    const cfStats = c.data?.codeforces?.codeForcesQuestionStats || [];
+    const cf =
+      cfStats.reduce((sum, r) => sum + (r.solvedCount || 0), 0) +
+      unratedSolvedCount(cfStats);
     return {
       name: c.name,
       userColor: c.color,
@@ -81,23 +88,41 @@ export function buildLcDifficultyData(columns: Column[]) {
 }
 
 export function buildCfBucketData(columns: Column[]) {
+  const statsFor = (c: Column) =>
+    c.data?.codeforces?.codeForcesQuestionStats || [];
+
+  // Unrated problems are absent from the API rows but counted in each row's
+  // `total`, so the bucket is derived per member and added to the union only
+  // when someone actually has one.
+  const unratedByUser: Record<string, number> = {};
+  columns.forEach((c) => {
+    unratedByUser[c.userId] = unratedSolvedCount(statsFor(c));
+  });
+
   const ratingsSet = new Set<number>();
   columns.forEach((c) =>
-    (c.data?.codeforces?.codeForcesQuestionStats || []).forEach((r) =>
-      ratingsSet.add(r.rating),
-    ),
+    statsFor(c).forEach((r) => ratingsSet.add(r.rating)),
   );
+  if (columns.some((c) => unratedByUser[c.userId] > 0)) ratingsSet.add(0);
+
   const ratings = Array.from(ratingsSet).sort((a, b) => a - b);
   return ratings.map((rating) => {
     const row: Record<string, any> = {
       rating,
+      // Axis/tooltip read `label` so the synthetic 0 bucket reads "Unrated"
+      // rather than a bare "0".
+      label: cfRatingLabel(rating),
       __color: cfBucketColor(rating),
       __hoverKey: String(rating),
     };
     columns.forEach((c) => {
-      const entry = (c.data?.codeforces?.codeForcesQuestionStats || []).find(
-        (r) => r.rating === rating,
-      );
+      if (rating === 0) {
+        // Prefer a real rating:0 row if one ever ships, so we never discard it.
+        const entry = statsFor(c).find((r) => r.rating === 0);
+        row[c.userId] = entry?.solvedCount || unratedByUser[c.userId];
+        return;
+      }
+      const entry = statsFor(c).find((r) => r.rating === rating);
       row[c.userId] = entry?.solvedCount || 0;
     });
     return row;

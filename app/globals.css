@@ -60,8 +60,9 @@
   --difficulty-medium: #f59e0b;
   --difficulty-hard: #ef4444;
   /* Codeforces rating hue ladder */
-  --rating-0: #6b7280;
+  /* --rating-0: #6b7280;
   --rating-800: #22c55e;
+  --rating-900: #1cb454;
   --rating-1000: #16a34a;
   --rating-1100: #14b8a6;
   --rating-1200: #06b6d4;
@@ -70,8 +71,28 @@
   --rating-1500: #8b5cf6;
   --rating-1600: #a855f7;
   --rating-1700: #f97316;
+  --rating-1800: #f45c2d;
   --rating-1900: #ef4444;
-  --rating-2000: #dc2626;
+  --rating-2000: #dc2626; */
+
+   --rating-0:    #6b7280;
+
+  --rating-800:  hsl(142, 90%, 40%); /* vivid green */
+  --rating-900:  hsl(160, 95%, 45%); /* vivid spring green */
+  --rating-1000: hsl(45,  95%, 45%); /* vivid amber/gold  ← was teal */
+  --rating-1100: hsl(228, 90%, 55%); /* vivid azure blue  ← was cyan */
+  --rating-1200: hsl(246, 90%, 55%); /* vivid blue */
+  --rating-1300: hsl(262, 90%, 58%); /* vivid blue-violet */
+  --rating-1400: hsl(276, 85%, 52%); /* vivid indigo */
+  --rating-1500: hsl(290, 85%, 55%); /* vivid violet */
+  --rating-1600: hsl(304, 90%, 48%); /* vivid purple */
+  --rating-1700: hsl(318, 95%, 50%); /* vivid magenta */
+  --rating-1800: hsl(332, 95%, 48%); /* vivid pink-red */
+  --rating-1900: hsl(346, 95%, 50%); /* vivid rose-red */
+  --rating-2000: hsl(360, 95%, 45%); /* vivid true red */
+
+
+ 
   /* Workspace member colors */
   --member-owner: #6366f1;
   --member-1: #f43f5e;
@@ -118,6 +139,22 @@
   --text: #F5F1EE;
   --text-dim: #C9C3C0;
   --text-faint: #8C8582;
+
+  --rating-0:    #9ca3af;
+
+  --rating-800:  hsl(142, 95%, 55%);
+  --rating-900:  hsl(160, 100%, 58%);
+  --rating-1000: hsl(45,  100%, 58%); /* gold ← was teal */
+  --rating-1100: hsl(228, 95%, 68%);  /* azure ← was cyan */
+  --rating-1200: hsl(246, 95%, 68%);
+  --rating-1300: hsl(262, 95%, 72%);
+  --rating-1400: hsl(276, 90%, 68%);
+  --rating-1500: hsl(290, 90%, 70%);
+  --rating-1600: hsl(304, 95%, 64%);
+  --rating-1700: hsl(318, 100%, 65%);
+  --rating-1800: hsl(332, 100%, 62%);
+  --rating-1900: hsl(346, 100%, 62%);
+  --rating-2000: hsl(360, 100%, 58%);
 
   --timeline-accent: #D97757;
 

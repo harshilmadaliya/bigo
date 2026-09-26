@@ -46,7 +46,7 @@ export const SolvedQuestionsSection = React.memo(function SolvedQuestionsSection
           ? ""
           : solvedTab === "leetcode"
             ? "Easy / Medium / Hard — grouped by difficulty"
-            : "Solved by problem rating bucket"
+            : "Solved by problem rating bucket — unrated included"
       }
     >
       {solvedTab === "total" && (
@@ -65,7 +65,7 @@ export const SolvedQuestionsSection = React.memo(function SolvedQuestionsSection
         <GroupedDifficultyChart
           columns={columns}
           data={cfBucketData}
-          dataKeyX="rating"
+          dataKeyX="label"
           emptyMessage="No Codeforces submissions yet."
         />
       )}
