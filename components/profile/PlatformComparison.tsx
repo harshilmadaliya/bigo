@@ -2,13 +2,17 @@
 
 import { useState } from "react";
 import { UserData } from "@/lib/profile/types";
+import type { ConnectPlatformApi } from "@/lib/profile/useConnectPlatform";
 import ComparisonCombineTab from "./ComparisonCombineTab";
 import PlatformSection from "./PlatformSection";
+import ConnectPlatformSlot from "./ConnectPlatformSlot";
 
 interface PlatformComparisonProps {
   data: UserData;
   leetcodeProfile: string;
   codeforcesProfile: string;
+  isOwnProfile: boolean;
+  connect: ConnectPlatformApi;
 }
 
 type Tab = "combine" | "leetcode" | "codeforces";
@@ -35,8 +39,15 @@ export default function PlatformComparison({
   data,
   leetcodeProfile,
   codeforcesProfile,
+  isOwnProfile,
+  connect,
 }: PlatformComparisonProps) {
   const [activeTab, setActiveTab] = useState<Tab>("combine");
+
+  // A handle only exists in user_details once a connect genuinely succeeded, so
+  // a non-empty handle is what marks a platform as connected.
+  const leetcodeConnected = connect.isConnected("leetcode");
+  const codeforcesConnected = connect.isConnected("codeforces");
 
   return (
     <div>
@@ -73,37 +84,57 @@ export default function PlatformComparison({
       </div>
 
       <div className="animate-[fadeIn_0.25s_ease]">
-        {activeTab === "combine" && <ComparisonCombineTab data={data} />}
-        {activeTab === "leetcode" && (
-          <>
-            <div className="flex items-center gap-2.5 mb-[18px] mt-0">
-              <span className="font-mono text-[11px] font-bold px-[9px] py-[3px] rounded-full bg-[var(--lc-dim)] text-[var(--lc)]">
-                &#65312;{leetcodeProfile}
-              </span>
-              <div className="flex-1 h-px bg-[var(--border-soft)]" />
-            </div>
-            <PlatformSection
+        {activeTab === "combine" && (
+          <ComparisonCombineTab
+            data={data}
+            isOwnProfile={isOwnProfile}
+            connect={connect}
+          />
+        )}
+        {activeTab === "leetcode" &&
+          (leetcodeConnected ? (
+            <>
+              <div className="flex items-center gap-2.5 mb-[18px] mt-0">
+                <span className="font-mono text-[11px] font-bold px-[9px] py-[3px] rounded-full bg-[var(--lc-dim)] text-[var(--lc)]">
+                  &#65312;{leetcodeProfile}
+                </span>
+                <div className="flex-1 h-px bg-[var(--border-soft)]" />
+              </div>
+              <PlatformSection
+                platform="leetcode"
+                data={data.leetcode}
+                userId={data.userId}
+              />
+            </>
+          ) : (
+            <ConnectPlatformSlot
               platform="leetcode"
-              data={data.leetcode}
-              userId={data.userId}
+              isOwnProfile={isOwnProfile}
+              connect={connect}
             />
-          </>
-        )}
-        {activeTab === "codeforces" && (
-          <>
-            <div className="flex items-center gap-2.5 mb-[18px] mt-0">
-              <span className="font-mono text-[11px] font-bold px-[9px] py-[3px] rounded-full bg-[var(--cf-dim)] text-[var(--cf)]">
-                &#65312;{codeforcesProfile}
-              </span>
-              <div className="flex-1 h-px bg-[var(--border-soft)]" />
-            </div>
-            <PlatformSection
+          ))}
+        {activeTab === "codeforces" &&
+          (codeforcesConnected ? (
+            <>
+              <div className="flex items-center gap-2.5 mb-[18px] mt-0">
+                <span className="font-mono text-[11px] font-bold px-[9px] py-[3px] rounded-full bg-[var(--cf-dim)] text-[var(--cf)]">
+                  &#65312;{codeforcesProfile}
+                </span>
+                <div className="flex-1 h-px bg-[var(--border-soft)]" />
+              </div>
+              <PlatformSection
+                platform="codeforces"
+                data={data.codeforces}
+                userId={data.userId}
+              />
+            </>
+          ) : (
+            <ConnectPlatformSlot
               platform="codeforces"
-              data={data.codeforces}
-              userId={data.userId}
+              isOwnProfile={isOwnProfile}
+              connect={connect}
             />
-          </>
-        )}
+          ))}
       </div>
     </div>
   );

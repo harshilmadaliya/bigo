@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { UserData, UserDetails, FriendsData, FriendSummary, FriendRequest, SentFriendRequest } from "@/lib/profile/types";
+import type { Platform } from "@/lib/profile/platforms";
+import { useConnectPlatform } from "@/lib/profile/useConnectPlatform";
 import { acceptRequest, rejectRequest, removeFriend, cancelRequest, getAllFriends, getPendingRequests, getSentRequests } from "@/actions/friendService";
 import TopBar from "./TopBar";
 import ProfileHeader from "./ProfileHeader";
@@ -69,6 +71,32 @@ export default function UserProfile({
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [lastRefreshTime, setLastRefreshTime] = useState(lastRefresh);
 
+  // Handles live in state rather than being read straight off `details` so an
+  // inline connect can update them. RefreshButton re-reads these to drive
+  // batch refresh, so leaving them frozen would break the ⟳ button after a
+  // connect made from the profile itself.
+  const [handles, setHandles] = useState<Record<Platform, string>>({
+    leetcode: details.leetcodeProfile || "",
+    codeforces: details.codeforcesProfile || "",
+  });
+
+  const handlePlatformChange = useCallback(
+    (platform: Platform, handle: string) =>
+      setHandles((prev) => ({ ...prev, [platform]: handle })),
+    [],
+  );
+
+  const markSynced = useCallback(() => setLastRefreshTime(new Date()), []);
+
+  const connectPlatform = useConnectPlatform({
+    initialHandles: handles,
+    currentUserEmail,
+    userId: userData.userId,
+    onDataChange: setUserData,
+    onHandleChange: handlePlatformChange,
+    onSynced: markSynced,
+  });
+
   const handleAccept = (fromEmail: string) => acceptRequest(currentUserEmail, fromEmail);
   const handleDecline = (fromEmail: string) => rejectRequest(currentUserEmail, fromEmail);
   const handleRemove = (friendEmail: string) => removeFriend(currentUserEmail, friendEmail);
@@ -102,10 +130,10 @@ export default function UserProfile({
         onRefreshFriends={handleRefreshFriends}
         refreshButton={
           <RefreshButton
-            leetcodeProfile={details.leetcodeProfile || ""}
-            codeforcesProfile={details.codeforcesProfile || ""}
+            leetcodeProfile={handles.leetcode}
+            codeforcesProfile={handles.codeforces}
             currentUserEmail={currentUserEmail}
-            userId={data.userId}
+            userId={userData.userId}
             lastRefresh={lastRefreshTime}
             onRefreshComplete={(d) => setUserData(d)}
             onLastRefreshUpdate={(date) => setLastRefreshTime(date)}
@@ -121,7 +149,13 @@ export default function UserProfile({
         <>
           {/* <StatOverviewStrip data={userData} /> */}
           <MomentumSection data={userData} lastRefresh={lastRefreshTime} />
-          <PlatformComparison data={userData}  leetcodeProfile={details.leetcodeProfile || ""} codeforcesProfile={details.codeforcesProfile || ""} />
+          <PlatformComparison
+            data={userData}
+            leetcodeProfile={handles.leetcode}
+            codeforcesProfile={handles.codeforces}
+            isOwnProfile={isOwnProfile}
+            connect={connectPlatform}
+          />
         </>
       )}
     </div>

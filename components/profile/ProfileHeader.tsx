@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { UserDetails, FriendsData } from "@/lib/profile/types";
 import FriendsWidget from "./FriendsWidget";
+import { useState } from "react";
 
 interface ProfileHeaderProps {
   details: UserDetails;
@@ -29,6 +30,8 @@ export default function ProfileHeader({
   onRefreshFriends,
   refreshButton,
 }: ProfileHeaderProps) {
+  const [imageError, setImageError] = useState(false);
+
   const chips = [
     { label: details.college, show: !!details.college },
     {
@@ -62,11 +65,12 @@ export default function ProfileHeader({
     <div className="flex gap-6 items-start mb-7 max-md:flex-col">
       <div className="flex flex-col self-stretch">
         <div className="mx-auto">
-          {details.imageUrl ? (
+          {details.imageUrl && !imageError  ? (
             <img
               src={details.imageUrl}
               alt="avatar"
               className="w-[84px] h-[84px] rounded-[18px] object-cover border border-[var(--border)] shrink-0"
+              onError={() => setImageError(true)}
             />
           ) : (
             <div className="w-[84px] h-[84px] rounded-[18px] border border-[var(--border)] shrink-0 flex items-center justify-center text-[28px] font-[family-name:var(--font-space-grotesk)] font-bold text-[var(--text-dim)] bg-[var(--panel-2)]">
@@ -74,57 +78,46 @@ export default function ProfileHeader({
             </div>
           )}
           {memberDate && (
-            <span className="font-mono text-[11.5px] text-[var(--text-faint)]">
+            <span className="font-mono text-[11.5px] text-[var(--text-faint)] pb-2">
               joined {memberDate}
             </span>
           )}
         </div>
         {isOwnProfile && (
-          <> 
-            
-            <Link
-  href="/profile/edit"
-  className="
-    font-mono
-    mt-auto
-    text-[13px]
-    font-bold
-
-    bg-[var(--btn-primary-bg)]
-    text-[var(--btn-primary-text)]
-    border border-transparent
-
-    px-[8px]
-    py-1.5
-    rounded-[9px]
-
-    flex
-    items-center
-    gap-2
-
-    no-underline
-    cursor-pointer
-    shadow-[var(--shadow-sm)]
-
-    transition-all duration-200 ease-out
-
-    hover:-translate-y-0.5
-    hover:bg-[var(--timeline-accent)]
-    hover:text-white
-    hover:border-[var(--timeline-accent)]
-    hover:shadow-[var(--shadow-md)]
-
-    active:translate-y-0
-    active:bg-[var(--timeline-accent)]
-    active:text-white
-    active:border-[var(--timeline-accent)]
-    active:shadow-[var(--shadow-sm)]
-  "
->
-  ✎ Edit Profile
-</Link>
-          </>
-        )}
+  <div className="mt-auto pt-3">
+    <Link
+      href="/profile/edit"
+      className="
+        font-mono
+        text-[13px]
+        font-bold
+        bg-[var(--btn-primary-bg)]
+        text-[var(--btn-primary-text)]
+        border border-transparent
+        px-[8px]
+        py-1.5
+        rounded-[9px]
+        flex items-center gap-2
+        no-underline
+        cursor-pointer
+        shadow-[var(--shadow-sm)]
+        transition-all duration-200 ease-out
+        hover:-translate-y-0.5
+        hover:bg-[var(--timeline-accent)]
+        hover:text-white
+        hover:border-[var(--timeline-accent)]
+        hover:shadow-[var(--shadow-md)]
+        active:translate-y-0
+        active:bg-[var(--timeline-accent)]
+        active:text-white
+        active:border-[var(--timeline-accent)]
+        active:shadow-[var(--shadow-sm)]
+      "
+    >
+      ✎ Edit Profile
+    </Link>
+  </div>
+)}
       </div>
 
       <div className="flex-1 min-w-0">
@@ -185,15 +178,17 @@ export default function ProfileHeader({
 
           {/* <div className=""> */}
           <div className="mt-auto">
-            {isOwnProfile && <FriendsWidget
-              data={friendsData}
-              isOwnProfile={isOwnProfile}
-              onAccept={onAcceptFriend}
-              onDecline={onDeclineFriend}
-              onRemove={onRemoveFriend}
-              onCancelRequest={onCancelFriendRequest}
-              onRefresh={onRefreshFriends}
-            />}
+            {isOwnProfile && (
+              <FriendsWidget
+                data={friendsData}
+                isOwnProfile={isOwnProfile}
+                onAccept={onAcceptFriend}
+                onDecline={onDeclineFriend}
+                onRemove={onRemoveFriend}
+                onCancelRequest={onCancelFriendRequest}
+                onRefresh={onRefreshFriends}
+              />
+            )}
           </div>
         </div>
       </div>

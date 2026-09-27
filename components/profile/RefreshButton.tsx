@@ -106,21 +106,24 @@ export default function RefreshButton({
     "
     >
       <div>
-        {error && (
+        {error ? (
           <span className="text-[12px] text-[var(--danger)]">{error}</span>
+        ) : (
+          lastRefresh && (
+            <span className="font-mono text-[11px] text-[var(--text-faint)]">
+             
+              {formatRelativeTime(new Date(lastRefresh))} ·{" "}
+              {formatAbsoluteTime(new Date(lastRefresh))}
+            </span>
+          )
         )}
-        {lastRefresh && (
-          <span className="font-mono text-[11px] text-[var(--text-faint)]">
-            {formatRelativeTime(new Date(lastRefresh))} ·{" "}
-            {formatAbsoluteTime(new Date(lastRefresh))}
-          </span>
-        )}
+        {/* {lastRefresh &&} */}
       </div>
       <CooldownButton
-  cooldownTime={COOLDOWN}
-  lastRefresh={lastRefresh}
-  onClick={handleRefresh}
-  className="
+        cooldownTime={COOLDOWN}
+        lastRefresh={lastRefresh}
+        onClick={handleRefresh}
+        className="
     font-mono text-[13px]
     border font-bold
     bg-[var(--btn-primary-bg)]
@@ -147,9 +150,9 @@ export default function RefreshButton({
     active:border-[var(--timeline-accent)]
     active:text-white
   "
->
-  ⟳ Refresh Data
-</CooldownButton>
+      >
+        ⟳ Refresh Data
+      </CooldownButton>
     </div>
   );
 }

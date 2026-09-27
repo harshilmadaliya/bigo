@@ -3,12 +3,16 @@
 import { UserDetails } from "@/types/UserDetailsType";
 import axios from "axios";
 import { useSession } from "next-auth/react";
-import { redirect } from "next/navigation";
+import { redirect, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { PageSkeleton } from "@/components/LoadingSkeleton";
+import ConnectPlatformField from "@/components/profile/ConnectPlatformField";
+import { useConnectPlatform } from "@/lib/profile/useConnectPlatform";
+import type { Platform } from "@/lib/profile/platforms";
 
 export default function Page() {
   const { data: session, status } = useSession();
+  const router = useRouter();
 
   const [form, setForm] = useState({
     name: "",
@@ -25,13 +29,25 @@ export default function Page() {
     twitter: "",
   });
 
-  const [leetcodeProfile, setLeetcodeProfile] = useState("");
-  const [codeforcesProfile, setCodeforcesProfile] = useState("");
-
   const [loading, setLoading] = useState(false);
-  const [connectingLoadingLeetcode, setConnectingLoadingLeetcode] = useState(false);
-  const [connectingLoadingCodeforces, setConnectingLoadingCodeforces] = useState(false);
   const [fetching, setFetching] = useState(true);
+
+  // A handle sitting in user_details means the connect succeeded at some point,
+  // because addPlatformProfileName only persists after a successful connect. So
+  // the saved value doubles as the connected state.
+  const connectPlatform = useConnectPlatform({
+    initialHandles: { leetcode: "", codeforces: "" },
+    currentUserEmail: session?.user?.email ?? undefined,
+  });
+
+  const {
+    state: connectState,
+    setValue: setPlatformValue,
+    connect: runConnect,
+    disconnect: runDisconnect,
+    isConnected: isPlatformConnected,
+    hydrate: hydratePlatforms,
+  } = connectPlatform;
 
   useEffect(() => {
     if (status !== "authenticated") return;
@@ -59,8 +75,13 @@ export default function Page() {
           twitter: data?.twitter || "",
         });
 
-        setCodeforcesProfile(data.codeforcesProfile || "");
-        setLeetcodeProfile(data.leetcodeProfile || "");
+        // A handle sitting in user_details means the connect succeeded at some
+        // point, because addPlatformProfileName only persists after a successful
+        // connect. So the saved value doubles as the connected state.
+        hydratePlatforms({
+          leetcode: data.leetcodeProfile || "",
+          codeforces: data.codeforcesProfile || "",
+        });
       } catch (err) {
         console.error("Fetch error", err);
       } finally {
@@ -69,7 +90,7 @@ export default function Page() {
     };
 
     fetchUser();
-  }, [status, session]);
+  }, [status, session, hydratePlatforms]);
 
   if (status === "loading" || fetching) {
     return <PageSkeleton />;
@@ -88,64 +109,6 @@ export default function Page() {
       ...prev,
       [name]: value,
     }));
-  };
-
-  const connectLeetcode = async (email: string) => {
-    setConnectingLoadingLeetcode(true);
-
-    try {
-      await axios.post(
-        `${process.env.NEXT_PUBLIC_BASE_URL}/api/userDetails/addPlatformProfileName`,
-        {
-          leetcodeProfile,
-          codeforcesProfile,
-          platform: "leetcode",
-          email,
-        }
-      );
-
-      await axios.post(
-        `${process.env.NEXT_PUBLIC_BASE_URL}/api/plateform/connectPlatform`,
-        {
-          email,
-          platform: "leetcode",
-          handle: leetcodeProfile,
-        }
-      );
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setConnectingLoadingLeetcode(false);
-    }
-  };
-
-  const connectCodeforces = async (email: string) => {
-    setConnectingLoadingCodeforces(true);
-
-    try {
-      await axios.post(
-        `${process.env.NEXT_PUBLIC_BASE_URL}/api/userDetails/addPlatformProfileName`,
-        {
-          leetcodeProfile,
-          codeforcesProfile,
-          platform: "codeforces",
-          email,
-        }
-      );
-
-      await axios.post(
-        `${process.env.NEXT_PUBLIC_BASE_URL}/api/plateform/connectPlatform`,
-        {
-          email,
-          platform: "codeforces",
-          handle: codeforcesProfile,
-        }
-      );
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setConnectingLoadingCodeforces(false);
-    }
   };
 
   const handleSubmit = async () => {
@@ -185,7 +148,15 @@ export default function Page() {
         <header className="mb-6 flex items-center justify-between gap-4 animate-[fadeIn_350ms_ease-out]">
           <div className="flex items-center gap-3">
             <button
-              onClick={() => window.history.back()}
+              // Deliberately a real navigation, not window.history.back(). The
+              // browser reuses a cached RSC payload for a route on back/forward
+              // navigation, so going "back" to /profile/[userProfile] replayed the
+              // payload rendered before the connect and showed stale data until a
+              // hard refresh. Page segments are not reused for useRouter
+              // navigations, so this always re-renders from the server.
+              onClick={() =>
+                router.replace(`/profile/${(session?.user as User).userId}`)
+              }
               className="
                 group
                 flex h-9 w-9 items-center justify-center
@@ -202,7 +173,7 @@ export default function Page() {
                 active:shadow-[inset_0_1px_3px_rgba(20,19,17,0.15)]
                 cursor-pointer
               "
-              aria-label="Go back"
+              aria-label="Back to profile"
             >
               <svg
                 className="h-4 w-4 transition-transform duration-150 group-hover:-translate-x-0.5"
@@ -334,7 +305,7 @@ export default function Page() {
                   <div className="mt-1 flex items-center gap-2">
                     <span
                       className={`h-2 w-2 rounded-full ${
-                        leetcodeProfile
+                        connectState.leetcode.value
                           ? "bg-[var(--lc)]"
                           : "bg-[var(--border)]"
                       }`}
@@ -345,14 +316,14 @@ export default function Page() {
                     </span>
 
                     <span className="ml-auto text-[10px] text-[var(--text-faint)]">
-                      {leetcodeProfile ? "Connected" : "Not set"}
+                      {connectState.leetcode.value ? "Connected" : "Not set"}
                     </span>
                   </div>
 
                   <div className="mt-2 flex items-center gap-2">
                     <span
                       className={`h-2 w-2 rounded-full ${
-                        codeforcesProfile
+                        connectState.codeforces.value
                           ? "bg-[var(--cf)]"
                           : "bg-[var(--border)]"
                       }`}
@@ -363,7 +334,7 @@ export default function Page() {
                     </span>
 
                     <span className="ml-auto text-[10px] text-[var(--text-faint)]">
-                      {codeforcesProfile ? "Connected" : "Not set"}
+                      {connectState.codeforces.value ? "Connected" : "Not set"}
                     </span>
                   </div>
                 </div>
@@ -509,24 +480,26 @@ export default function Page() {
 
                 <PlatformCard
                   type="leetcode"
-                  value={leetcodeProfile}
-                  loading={connectingLoadingLeetcode}
-                  onChange={setLeetcodeProfile}
-                  onConnect={() =>
-                    connectLeetcode(session?.user?.email as string)
-                  }
+                  value={connectState.leetcode.value}
+                  loading={connectState.leetcode.loading}
+                  connected={isPlatformConnected("leetcode")}
+                  error={connectState.leetcode.error}
+                  onChange={(value) => setPlatformValue("leetcode", value)}
+                  onConnect={() => runConnect("leetcode")}
+                  onDisconnect={() => runDisconnect("leetcode")}
                 />
 
                 {/* Codeforces */}
 
                 <PlatformCard
                   type="codeforces"
-                  value={codeforcesProfile}
-                  loading={connectingLoadingCodeforces}
-                  onChange={setCodeforcesProfile}
-                  onConnect={() =>
-                    connectCodeforces(session?.user?.email as string)
-                  }
+                  value={connectState.codeforces.value}
+                  loading={connectState.codeforces.loading}
+                  connected={isPlatformConnected("codeforces")}
+                  error={connectState.codeforces.error}
+                  onChange={(value) => setPlatformValue("codeforces", value)}
+                  onConnect={() => runConnect("codeforces")}
+                  onDisconnect={() => runDisconnect("codeforces")}
                 />
               </div>
             </Section>
@@ -826,16 +799,38 @@ function PlatformCard({
   type,
   value,
   loading,
+  connected,
+  error,
   onChange,
   onConnect,
+  onDisconnect,
 }: {
-  type: "leetcode" | "codeforces";
+  type: Platform;
   value: string;
   loading: boolean;
+  connected: boolean;
+  error: string | null;
   onChange: (value: string) => void;
   onConnect: () => void;
+  onDisconnect: () => Promise<boolean>;
 }) {
   const isLeetcode = type === "leetcode";
+
+  // Disconnect is irreversible — it drops the handle and deletes the platform's
+  // snapshot and stats tables — so it takes a second confirming click. Editing
+  // the input disarms it, so a stray keystroke can't leave it armed next to a
+  // value the user didn't intend to delete.
+  const [confirmingDisconnect, setConfirmingDisconnect] = useState(false);
+
+  const handleChange = (next: string) => {
+    setConfirmingDisconnect(false);
+    onChange(next);
+  };
+
+  const handleDisconnect = async () => {
+    const ok = await onDisconnect();
+    if (ok) setConfirmingDisconnect(false);
+  };
 
   return (
     <div
@@ -857,144 +852,107 @@ function PlatformCard({
         hover:shadow-[var(--shadow-md)]
       `}
     >
-      {/* Platform header */}
+      <ConnectPlatformField
+        platform={type}
+        value={value}
+        loading={loading}
+        connected={connected}
+        error={error}
+        onChange={handleChange}
+        onConnect={onConnect}
+      />
 
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
+      {/* Disconnect — only ever rendered when there is something to remove */}
 
-          <span
-            className={`
-              flex h-8 w-8 items-center justify-center
-              rounded-lg
-              ${
-                isLeetcode
-                  ? "bg-[var(--lc-dim)] text-[var(--lc)]"
-                  : "bg-[var(--cf-dim)] text-[var(--cf)]"
-              }
-            `}
-          >
-            {isLeetcode ? (
-              <span className="text-sm font-bold">L</span>
-            ) : (
-              <span className="text-sm font-bold">C</span>
-            )}
-          </span>
+      {connected && (
+        <div className="mt-3 flex items-center gap-2 border-t border-[var(--border-soft)] pt-3">
+          {confirmingDisconnect ? (
+            <>
+              <button
+                onClick={handleDisconnect}
+                disabled={loading}
+                className="
+                  shrink-0
+                  rounded-lg
+                  border border-[var(--danger)]
+                  bg-[var(--danger)]
+                  px-3
+                  text-xs
+                  p-1
+                  font-semibold
+                  text-white
+                  cursor-pointer
+                  transition-all duration-150 ease-out
 
-          <div>
-            <p className="text-xs font-bold text-[var(--text)]">
-              {isLeetcode ? "LeetCode" : "Codeforces"}
-            </p>
+                  hover:shadow-[var(--shadow-md)]
 
-            <p className="text-[10px] text-[var(--text-faint)]">
-              {isLeetcode
-                ? "Contest & problem statistics"
-                : "Rating & contest statistics"}
-            </p>
-          </div>
+                  disabled:cursor-not-allowed
+                  disabled:opacity-60
+                  disabled:shadow-none
+                "
+              >
+                {loading ? "Removing…" : `Confirm disconnect`}
+              </button>
+
+              <button
+                onClick={() => setConfirmingDisconnect(false)}
+                disabled={loading}
+                className="
+                  shrink-0
+                  rounded-lg
+                  border border-[var(--border)]
+                  bg-[var(--panel)]
+                  px-3
+                  text-xs
+                  p-1
+                  font-semibold
+                  text-[var(--text-dim)]
+                  cursor-pointer
+                  transition-all duration-150 ease-out
+
+                  hover:border-[var(--text-faint)]
+                  hover:text-[var(--text)]
+
+                  disabled:cursor-not-allowed
+                  disabled:opacity-60
+                "
+              >
+                Cancel
+              </button>
+
+              <span className="text-[10px] text-[var(--text-faint)]">
+                Deletes the {isLeetcode ? "username" : "handle"} and all synced
+                data
+              </span>
+            </>
+          ) : (
+            <button
+              onClick={() => setConfirmingDisconnect(true)}
+              disabled={loading}
+              className="
+                shrink-0
+                rounded-lg
+                border border-[var(--border)]
+                bg-[var(--panel)]
+                px-3
+                text-xs
+                p-1
+                font-semibold
+                text-[var(--danger)]
+                cursor-pointer
+                transition-all duration-150 ease-out
+
+                hover:border-[var(--danger)]
+
+                disabled:cursor-not-allowed
+                disabled:opacity-60
+              "
+            >
+              Disconnect
+            </button>
+          )}
         </div>
-
-        <span
-          className={`
-            h-2 w-2 rounded-full
-            ${
-              value
-                ? isLeetcode
-                  ? "bg-[var(--lc)]"
-                  : "bg-[var(--cf)]"
-                : "bg-[var(--border)]"
-            }
-          `}
-        />
-      </div>
-
-      {/* Input */}
-
-      <div className="mt-4">
-        <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wide text-[var(--text-faint)]">
-          {isLeetcode ? "Username" : "Handle"}
-        </label>
-
-        <div className="flex gap-2">
-          <input
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-            placeholder={
-              isLeetcode
-                ? "LeetCode username"
-                : "Codeforces handle"
-            }
-            className="
-              min-w-0 flex-1
-              rounded-lg
-              border border-[var(--border)]
-              bg-[var(--panel)]
-              px-3 py-2
-              text-xs
-              text-[var(--text)]
-              placeholder:text-[var(--text-faint)]
-              outline-none
-              transition-all duration-150
-
-              hover:border-[var(--text-faint)]
-
-              focus:border-[var(--timeline-accent)]
-              focus:shadow-[var(--shadow-sm)]
-            "
-          />
-
-          <button
-            onClick={onConnect}
-            disabled={loading || !value}
-            className={`
-              shrink-0
-              rounded-lg
-              px-3.5
-              text-xs
-              font-semibold
-              cursor-pointer
-              border
-              transition-all duration-150 ease-out
-
-              disabled:cursor-not-allowed
-              disabled:border-[var(--border)]
-              disabled:bg-[var(--panel)]
-              disabled:text-[var(--text-faint)]
-              disabled:shadow-none
-
-              ${
-                isLeetcode
-                  ? "border-[var(--lc)] bg-[var(--lc)] text-white hover:shadow-[var(--shadow-md)]"
-                  : "border-[var(--cf)] bg-[var(--cf)] text-white hover:shadow-[var(--shadow-md)]"
-              }
-
-              active:shadow-[inset_0_1px_3px_rgba(20,19,17,0.25)]
-            `}
-          >
-            {loading ? "..." : "Connect"}
-          </button>
-        </div>
-      </div>
-
-      {/* Status */}
-
-      <div className="mt-3 flex items-center gap-1.5">
-        <span
-          className={`
-            h-1.5 w-1.5 rounded-full
-            ${
-              value
-                ? isLeetcode
-                  ? "bg-[var(--lc)]"
-                  : "bg-[var(--cf)]"
-                : "bg-[var(--text-faint)]"
-            }
-          `}
-        />
-
-        <span className="text-[10px] text-[var(--text-faint)]">
-          {value ? "Handle entered" : "Not connected"}
-        </span>
-      </div>
+      )}
     </div>
   );
 }

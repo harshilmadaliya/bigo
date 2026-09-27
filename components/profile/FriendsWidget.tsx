@@ -58,14 +58,16 @@ function Avatar({
   online?: boolean;
 }) {
   const hue = hueFor(id);
+  const [imageError, setImageError] = useState(false);
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
-      {avatarUrl ? (
+      {avatarUrl && !imageError ?(
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={avatarUrl}
           alt={name}
           className="h-full w-full rounded-full object-cover border border-[var(--border)]"
+           onError={() => setImageError(true)}
         />
       ) : (
         <div

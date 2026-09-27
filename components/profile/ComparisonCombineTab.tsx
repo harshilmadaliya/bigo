@@ -20,13 +20,18 @@ import {
   Line,
 } from "recharts";
 import { UserData } from "@/lib/profile/types";
+import type { ConnectPlatformApi } from "@/lib/profile/useConnectPlatform";
 import { normalizeTopics } from "@/lib/profile/topicNormalization";
 import { buildCFBuckets } from "@/lib/profile/cfBuckets";
 import CombineRatingTimelineChart from "./CombineRatingtimelinechart";
 import SubmissionHeatmap from "./SubmissionHeatmap";
+import Card from "./ChartCard";
+import ConnectPlatformSlot from "./ConnectPlatformSlot";
 
 interface ComparisonCombineTabProps {
   data: UserData;
+  isOwnProfile: boolean;
+  connect: ConnectPlatformApi;
 }
 
 // ---- Custom donut, built with plain SVG paths ------------------------
@@ -279,8 +284,13 @@ function DonutCenterLabel({
 
 export default function ComparisonCombineTab({
   data,
+  isOwnProfile,
+  connect,
 }: ComparisonCombineTabProps) {
   const { leetcode, codeforces } = data;
+
+  const leetcodeConnected = connect.isConnected("leetcode");
+  const codeforcesConnected = connect.isConnected("codeforces");
 
   const radarData = useMemo(
     () => normalizeTopics(leetcode?.topicStats, codeforces?.topicStats),
@@ -442,6 +452,35 @@ export default function ComparisonCombineTab({
     );
   };
 
+  // With neither platform connected every chart below would be fed two nulls:
+  // an empty radar plot, an all-zero footprint, a blank timeline and 0/0
+  // attendance bars. Offer the two connect fields on their own instead, and let
+  // them take the place of the whole tab.
+  if (!leetcodeConnected && !codeforcesConnected) {
+    return (
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+          gap: "16px",
+        }}
+      >
+        <ConnectPlatformSlot
+          platform="leetcode"
+          isOwnProfile={isOwnProfile}
+          connect={connect}
+        />
+        <ConnectPlatformSlot
+          platform="codeforces"
+          isOwnProfile={isOwnProfile}
+          connect={connect}
+        />
+      </div>
+    );
+  }
+
+  // Reachable once a platform is connected but its topic data is still too thin
+  // to compare.
   if (radarData.length === 0) {
     return (
       <div
@@ -612,30 +651,41 @@ export default function ComparisonCombineTab({
           marginTop: "16px",
         }}
       >
-        <Card title="LeetCode — difficulty" subtitle="easy / medium / hard">
-          <div style={{ height: "200px", position: "relative" }}>
-            <DonutChart
-              data={lcDifficulty}
+        {leetcodeConnected ? (
+          <Card
+            title="LeetCode — difficulty"
+            subtitle="easy / medium / hard"
+          >
+            <div style={{ height: "200px", position: "relative" }}>
+              <DonutChart
+                data={lcDifficulty}
+                hoveredIndex={hoveredLC}
+                onHover={setHoveredLC}
+                onLeave={() => setHoveredLC(null)}
+              />
+              <DonutCenterLabel
+                value={
+                  hoveredLC !== null ? lcDifficulty[hoveredLC].value : lcTotal
+                }
+                label={
+                  hoveredLC !== null ? lcDifficulty[hoveredLC].name : "solved"
+                }
+              />
+            </div>
+            <SyncedLegend
+              entries={lcDifficulty}
               hoveredIndex={hoveredLC}
               onHover={setHoveredLC}
               onLeave={() => setHoveredLC(null)}
             />
-            <DonutCenterLabel
-              value={
-                hoveredLC !== null ? lcDifficulty[hoveredLC].value : lcTotal
-              }
-              label={
-                hoveredLC !== null ? lcDifficulty[hoveredLC].name : "solved"
-              }
-            />
-          </div>
-          <SyncedLegend
-            entries={lcDifficulty}
-            hoveredIndex={hoveredLC}
-            onHover={setHoveredLC}
-            onLeave={() => setHoveredLC(null)}
+          </Card>
+        ) : (
+          <ConnectPlatformSlot
+            platform="leetcode"
+            isOwnProfile={isOwnProfile}
+            connect={connect}
           />
-        </Card>
+        )}
         <Card title="Contest attendance" className="my-auto" subtitle="">
           <div
             style={{ height: "200px", position: "relative" }}
@@ -710,114 +760,62 @@ export default function ComparisonCombineTab({
             </ResponsiveContainer>
           </div>
         </Card>
-        <Card
-          title="Codeforces — by problem rating"
-          subtitle="Unrated / 800 / 1000 ..."
-        >
-          <div style={{ height: "200px", position: "relative" }}>
-            {cfBuckets.length > 0 ? (
-              <DonutChart
-                data={cfBuckets}
+        {codeforcesConnected ? (
+          <Card
+            title="Codeforces — by problem rating"
+            subtitle="Unrated / 800 / 1000 ..."
+          >
+            <div style={{ height: "200px", position: "relative" }}>
+              {cfBuckets.length > 0 ? (
+                <DonutChart
+                  data={cfBuckets}
+                  hoveredIndex={hoveredCF}
+                  onHover={setHoveredCF}
+                  onLeave={() => setHoveredCF(null)}
+                />
+              ) : (
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    height: "100%",
+                    color: "var(--text-faint)",
+                    fontSize: "12px",
+                    fontFamily: "var(--font-jetbrains-mono)",
+                  }}
+                >
+                  No rating bucket data
+                </div>
+              )}
+              {cfBuckets.length > 0 && (
+                <DonutCenterLabel
+                  value={
+                    hoveredCF !== null ? cfBuckets[hoveredCF].value : cfTotal
+                  }
+                  label={
+                    hoveredCF !== null ? cfBuckets[hoveredCF].name : "solved"
+                  }
+                />
+              )}
+            </div>
+            {cfBuckets.length > 0 && (
+              <SyncedLegend
+                entries={cfBuckets}
                 hoveredIndex={hoveredCF}
                 onHover={setHoveredCF}
                 onLeave={() => setHoveredCF(null)}
               />
-            ) : (
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  height: "100%",
-                  color: "var(--text-faint)",
-                  fontSize: "12px",
-                  fontFamily: "var(--font-jetbrains-mono)",
-                }}
-              >
-                No rating bucket data
-              </div>
             )}
-            {cfBuckets.length > 0 && (
-              <DonutCenterLabel
-                value={
-                  hoveredCF !== null ? cfBuckets[hoveredCF].value : cfTotal
-                }
-                label={
-                  hoveredCF !== null ? cfBuckets[hoveredCF].name : "solved"
-                }
-              />
-            )}
-          </div>
-          {cfBuckets.length > 0 && (
-            <SyncedLegend
-              entries={cfBuckets}
-              hoveredIndex={hoveredCF}
-              onHover={setHoveredCF}
-              onLeave={() => setHoveredCF(null)}
-            />
-          )}
-        </Card>
+          </Card>
+        ) : (
+          <ConnectPlatformSlot
+            platform="codeforces"
+            isOwnProfile={isOwnProfile}
+            connect={connect}
+          />
+        )}
       </div>
-    </div>
-  );
-}
-
-function Card({
-  title,
-  subtitle,
-  children,
-  className = "",
-}: {
-  title: string;
-  subtitle: string;
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div
-      className={`card ${className}`}
-      style={{
-        //backgroundColor: "var(--panel)",
-        border: "1px solid var(--border)",
-        borderRadius: "14px",
-        padding: "20px 22px",
-        boxShadow: "none",
-        transition:
-          "border-color 220ms ease, transform 220ms ease, box-shadow 220ms ease",
-      }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.borderColor = "var(--border-soft, var(--border))";
-        e.currentTarget.style.transform = "translateY(-1px)";
-        e.currentTarget.style.boxShadow = "var(--shadow-lg)";
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.borderColor = "var(--border)";
-        e.currentTarget.style.transform = "translateY(0)";
-        e.currentTarget.style.boxShadow = "none";
-      }}
-    >
-      <h3
-        style={{
-          fontFamily: "var(--font-space-grotesk)",
-          fontSize: "15px",
-          fontWeight: 600,
-          margin: "0 0 14px",
-          color: "var(--text)",
-        }}
-      >
-        {title}{" "}
-        <span
-          style={{
-            color: "var(--text-faint)",
-            fontFamily: "var(--font-jetbrains-mono)",
-            fontWeight: 400,
-            fontSize: "12px",
-          }}
-        >
-          — {subtitle}
-        </span>
-      </h3>
-      {children}
     </div>
   );
 }
