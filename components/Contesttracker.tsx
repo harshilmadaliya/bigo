@@ -1724,7 +1724,15 @@ export default function ContestTracker({
             }}
           >
             <div>
-              <div
+              <span className="font-mono" style={{
+                  fontSize: 15,
+                  fontWeight: 750,
+                  color: "var(--text-faint)",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.09em",
+                  marginBottom: 5,
+                }}>O&#40;</span>
+              <span
                 style={{
                   fontSize: 10,
                   fontWeight: 750,
@@ -1735,7 +1743,15 @@ export default function ContestTracker({
                 }}
               >
                 Competition
-              </div>
+              </span>
+               <span className="font-mono" style={{
+                  fontSize: 15,
+                  fontWeight: 750,
+                  color: "var(--text-faint)",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.09em",
+                  marginBottom: 5,
+                }}>&#41;</span>
 
               <h1
                 style={{

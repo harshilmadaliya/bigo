@@ -29,7 +29,7 @@ export default function UserIdGuard({
       setShowModal(true);
     } else {
       setShowModal(false);
-      router.replace("/profile");
+      //router.replace("/profile");
     }
   }, [status, session]);
 

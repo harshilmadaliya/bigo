@@ -17,10 +17,10 @@ const MainLayout = ({ children }: any) => {
             <div
               className="sticky top-0 w-full z-50"
               style={{
-                backgroundColor:
-                  "color-mix(in srgb, var(--panel) 70%, transparent)",
+                // backgroundColor:
+                //   "color-mix(in srgb, var(--panel) 70%, transparent)",
                 backdropFilter: "blur(12px)",
-                borderBottom: "1px solid var(--border-soft)",
+                // borderBottom: "1px solid var(--border-soft)",
               }}
             >
               <Navbar />
@@ -29,11 +29,11 @@ const MainLayout = ({ children }: any) => {
               <div className="min-h-screen">{children}</div>
             </UserIdGuard>
             <div
-              style={{
-                borderTop: "1px solid var(--border-soft)",
-                backgroundColor:
-                  "color-mix(in srgb, var(--panel) 50%, transparent)",
-              }}
+              // style={{
+              //   borderTop: "1px solid var(--border-soft)",
+              //   backgroundColor:
+              //     "color-mix(in srgb, var(--panel) 50%, transparent)",
+              // }}
             >
               <Footer />
             </div>

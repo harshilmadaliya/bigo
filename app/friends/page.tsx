@@ -25,14 +25,14 @@ export default function FriendsPage() {
   const fetchUsers = async (
     searchValue: string,
     modeValue: string,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     setSearching(true);
 
     try {
       const res = await axios.get(
         `/api/users/discover?search=${searchValue}&mode=${modeValue}&currentUser=${session?.user?.email}`,
-        { signal }
+        { signal },
       );
 
       const data = (await res.data) as FriendType;
@@ -67,7 +67,6 @@ export default function FriendsPage() {
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <div className="mx-auto w-full max-w-4xl px-4 py-7 sm:px-6 sm:py-10">
-
         {/* Header */}
         <header className="mb-6 animate-[fadeIn_350ms_ease-out]">
           <div className="flex items-start justify-between gap-4">
@@ -175,10 +174,10 @@ export default function FriendsPage() {
             </div>
 
             {/* Search button */}
-           <button
-  onClick={() => fetchUsers(search, mode)}
-  disabled={searching}
-  className="
+            <button
+              onClick={() => fetchUsers(search, mode)}
+              disabled={searching}
+              className="
     inline-flex items-center justify-center gap-2
     rounded-xl
     bg-[var(--btn-primary-bg)]
@@ -203,48 +202,48 @@ export default function FriendsPage() {
 
     cursor-pointer
   "
->
-  {searching ? (
-    <>
-      <svg
-        className="h-4 w-4 animate-spin"
-        viewBox="0 0 24 24"
-        fill="none"
-      >
-        <circle
-          className="opacity-25"
-          cx="12"
-          cy="12"
-          r="10"
-          stroke="currentColor"
-          strokeWidth="4"
-        />
-        <path
-          className="opacity-75"
-          fill="currentColor"
-          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-        />
-      </svg>
-      Searching
-    </>
-  ) : (
-    <>
-      Search
-      <svg
-        className="h-3.5 w-3.5"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M5 12h14" />
-        <path d="m13 6 6 6-6 6" />
-      </svg>
-    </>
-  )}
-</button>
+            >
+              {searching ? (
+                <>
+                  <svg
+                    className="h-4 w-4 animate-spin"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    />
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                    />
+                  </svg>
+                  Searching
+                </>
+              ) : (
+                <>
+                  Search
+                  <svg
+                    className="h-3.5 w-3.5"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M5 12h14" />
+                    <path d="m13 6 6 6-6 6" />
+                  </svg>
+                </>
+              )}
+            </button>
           </div>
         </section>
 
@@ -255,17 +254,42 @@ export default function FriendsPage() {
             style={{ animationDelay: "120ms" }}
           >
             <div>
-              <p className="text-xs font-bold text-[var(--text)]">
-                People
-              </p>
+              <p className="text-xs font-bold text-[var(--text)]">People</p>
               <p className="mt-0.5 text-[10px] text-[var(--text-faint)]">
                 {users.length} {users.length === 1 ? "user" : "users"} found
               </p>
             </div>
-
+            <p>
+            <span
+              className="font-mono"
+              style={{
+                fontSize: 15,
+                fontWeight: 750,
+                color: "var(--text-faint)",
+                textTransform: "uppercase",
+                letterSpacing: "0.09em",
+                marginBottom: 5,
+              }}
+            >
+              O&#40;
+            </span>
             <span className="font-mono text-[10px] text-[var(--text-faint)]">
               {mode === "username" ? "USERNAME" : "INSTITUTE"}
             </span>
+            <span
+              className="font-mono"
+              style={{
+                fontSize: 15,
+                fontWeight: 750,
+                color: "var(--text-faint)",
+                textTransform: "uppercase",
+                letterSpacing: "0.09em",
+                marginBottom: 5,
+              }}
+            >
+              &#41;
+            </span>
+            </p>
           </div>
         )}
 
@@ -312,10 +336,7 @@ export default function FriendsPage() {
                   animationDelay: `${140 + index * 45}ms`,
                 }}
               >
-                <UserRelactionCard
-                  user={user}
-                  myEmail={session?.user?.email}
-                />
+                <UserRelactionCard user={user} myEmail={session?.user?.email} />
               </div>
             ))}
           </div>

@@ -129,8 +129,10 @@ const UserRelactionCard = ({ user, myEmail }: any) => {
               )}
             </div>
 
-            <p className="mt-0.5 truncate font-mono text-[10px] text-[var(--text-faint)]">
-              @{user.userId}
+            <p className="mt-0.5 truncate  text-xs text-[var(--text-faint)]">
+              @<span className="font-mono my-auto">
+                {user.userId}
+                </span>
             </p>
 
             {user.college && (

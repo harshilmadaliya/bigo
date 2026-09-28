@@ -360,7 +360,7 @@ export default function Page() {
             ===================================================== */}
 
             <Section
-              eyebrow="01"
+              eyebrow="O(1)"
               title="Personal details"
               description="Tell people a little about yourself."
               delay="100ms"
@@ -469,7 +469,7 @@ export default function Page() {
             ===================================================== */}
 
             <Section
-              eyebrow="02"
+              eyebrow="O(2)"
               title="Connected accounts"
               description="Connect your competitive programming profiles."
               delay="160ms"
@@ -509,7 +509,7 @@ export default function Page() {
             ===================================================== */}
 
             <Section
-              eyebrow="03"
+              eyebrow="O(3)"
               title="Social presence"
               description="Add links where people can find you."
               delay="220ms"
@@ -698,7 +698,7 @@ function Section({
       <div className="mb-5 flex items-start gap-3">
         <span
           className="
-            flex h-6 w-6 shrink-0 items-center justify-center
+            flex p-1 shrink-0 items-center justify-center
             rounded-md
             bg-[var(--panel-2)]
             font-mono text-[9px] font-bold

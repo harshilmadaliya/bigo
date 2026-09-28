@@ -388,7 +388,7 @@ export default function FriendsWidget({
                                     disabled={busy || !hasEmail}
                                     onClick={() => handleRemove(f)}
                                     title={hasEmail ? "Remove friend" : "Missing email for this friend"}
-className="flex h-6 w-6 items-center justify-center rounded-[7px] text-[var(--text-faint)] opacity-0 transition-all duration-150 hover:bg-[var(--danger)] hover:text-white group-hover/row:opacity-100 disabled:opacity-40"
+className="flex h-6 w-6 items-center justify-center rounded-[7px] text-[var(--text-faint)] opacity-0 transition-all duration-150 hover:bg-[var(--danger)] hover:text-white group-hover/row:opacity-100 disabled:opacity-40 my-auto"
                                   >
                                     ×
                                   </button>
@@ -455,7 +455,7 @@ className="flex h-6 w-6 items-center justify-center rounded-[7px] text-[var(--te
                                   disabled={busy || !hasEmail}
                                   onClick={() => handleDecline(r)}
                                   title={hasEmail ? "Decline" : "Missing email for this request"}
-                                  className="flex h-6 w-6 items-center justify-center rounded-[7px] border border-[var(--border)] text-[var(--danger)] transition-colors duration-150 hover:border-[var(--danger)] hover:bg-[var(--danger)] hover:text-white disabled:opacity-40"
+                                  className="flex h-6 w-6 items-center justify-center rounded-[7px] border border-[var(--border)] text-[var(--danger)] transition-colors duration-150 hover:border-[var(--danger)] hover:bg-[var(--danger)] hover:text-white disabled:opacity-40 py-auto"
                                 >
                                   ✕
                                 </button>

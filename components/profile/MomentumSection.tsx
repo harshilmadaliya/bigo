@@ -386,7 +386,7 @@ export default function MomentumSection({
   return (
     <div>
       <div className="flex items-center gap-2.5 mb-[18px] mt-[52px]">
-        <span className="font-mono text-xs text-[var(--text-faint)]">01</span>
+        <span className="font-mono text-xs text-[var(--text-faint)]">O&#40;1&#41;</span>
         <h2 className="font-[family-name:var(--font-space-grotesk)] text-xl font-semibold m-0 text-[var(--text)]">
           Momentum
         </h2>
