@@ -3,14 +3,20 @@
 import { useCallback, useState } from "react";
 import axios from "axios";
 import type { UserData } from "@/lib/profile/types";
-import { PLATFORM_HANDLE_LABEL, PLATFORM_LABEL, type Platform } from "@/lib/profile/platforms";
+import {
+  PLATFORM_HANDLE_LABEL,
+  PLATFORM_LABEL,
+  type Platform,
+} from "@/lib/profile/platforms";
 
-const api = (path: string) => `${process.env.NEXT_PUBLIC_BASE_URL ?? ""}${path}`;
+const api = (path: string) =>
+  `${process.env.NEXT_PUBLIC_BASE_URL ?? ""}${path}`;
 
 export interface PlatformConnectState {
   value: string;
   saved: string;
   loading: boolean;
+  disconnecting: boolean;
   error: string | null;
 }
 
@@ -27,10 +33,13 @@ export interface ConnectPlatformApi {
 export interface UseConnectPlatformOptions {
   /** Handle currently persisted to user_details, seeded once on mount. */
   initialHandles: Record<Platform, string>;
+
   /** Email passed to connectPlatform. Only ever the viewer's own. */
   currentUserEmail?: string;
+
   /** Enables the post-connect refetch of the profile snapshot. */
   userId?: string;
+
   onDataChange?: (data: UserData) => void;
   onHandleChange?: (platform: Platform, handle: string) => void;
   onSynced?: () => void;
@@ -39,11 +48,8 @@ export interface UseConnectPlatformOptions {
 /**
  * Owns the connect flow for both platforms.
  *
- * The ordering matters: connectPlatform answers HTTP 200 with `success:false`
- * when the platform fetch throws, so a bad handle has to be detected from the
- * body rather than the catch. The handle is only persisted once the connect
- * genuinely succeeded, because batch refresh re-reads handles from user_details
- * and would otherwise keep retrying a bad one.
+ * `loading` is only for connect/reconnect.
+ * `disconnecting` is only for disconnect.
  */
 export function useConnectPlatform({
   initialHandles,
@@ -53,17 +59,21 @@ export function useConnectPlatform({
   onHandleChange,
   onSynced,
 }: UseConnectPlatformOptions) {
-  const [state, setState] = useState<Record<Platform, PlatformConnectState>>({
+  const [state, setState] = useState<
+    Record<Platform, PlatformConnectState>
+  >({
     leetcode: {
       value: initialHandles.leetcode,
       saved: initialHandles.leetcode,
       loading: false,
+      disconnecting: false,
       error: null,
     },
     codeforces: {
       value: initialHandles.codeforces,
       saved: initialHandles.codeforces,
       loading: false,
+      disconnecting: false,
       error: null,
     },
   });
@@ -72,13 +82,20 @@ export function useConnectPlatform({
     (platform: Platform, next: Partial<PlatformConnectState>) =>
       setState((prev) => ({
         ...prev,
-        [platform]: { ...prev[platform], ...next },
+        [platform]: {
+          ...prev[platform],
+          ...next,
+        },
       })),
     [],
   );
 
   const setValue = useCallback(
-    (platform: Platform, value: string) => patch(platform, { value, error: null }),
+    (platform: Platform, value: string) =>
+      patch(platform, {
+        value,
+        error: null,
+      }),
     [patch],
   );
 
@@ -106,16 +123,23 @@ export function useConnectPlatform({
   const connect = useCallback(
     async (platform: Platform) => {
       const handle = state[platform].value.trim();
+
       if (!handle) return;
 
-      patch(platform, { loading: true, error: null });
+      patch(platform, {
+        loading: true,
+        error: null,
+      });
 
       try {
-        const res = await axios.post(api("/api/plateform/connectPlatform"), {
-          email: currentUserEmail,
-          platform,
-          handle,
-        });
+        const res = await axios.post(
+          api("/api/plateform/connectPlatform"),
+          {
+            email: currentUserEmail,
+            platform,
+            handle,
+          },
+        );
 
         if (!res.data?.success) {
           patch(platform, {
@@ -126,7 +150,10 @@ export function useConnectPlatform({
 
         const saved = await axios.post(
           api("/api/userDetails/addPlatformProfileName"),
-          { platform, handle },
+          {
+            platform,
+            handle,
+          },
         );
 
         if (!saved.data?.success) {
@@ -136,39 +163,63 @@ export function useConnectPlatform({
           return;
         }
 
-        patch(platform, { value: handle, saved: handle, error: null });
+        patch(platform, {
+          value: handle,
+          saved: handle,
+          error: null,
+        });
+
         onHandleChange?.(platform, handle);
 
-        // The connect and the persistence both landed, so a failed refetch is
-        // not a failed connect — surface fresh data when we can, keep the
-        // handle otherwise rather than reporting an error the user can't fix.
+        // The connect and persistence both landed, so a failed refetch is
+        // not a failed connect.
         if (userId && onDataChange) {
           try {
-            const fresh = await axios.post(api("/api/plateform/fetchPlatformData"), {
-              userId,
-            });
+            const fresh = await axios.post(
+              api("/api/plateform/fetchPlatformData"),
+              {
+                userId,
+              },
+            );
+
             onDataChange(fresh.data.userData);
             onSynced?.();
           } catch (refreshError) {
-            console.error("Post-connect refresh failed", refreshError);
+            console.error(
+              "Post-connect refresh failed",
+              refreshError,
+            );
           }
         }
       } catch (error) {
         console.error(error);
-        patch(platform, { error: "Something went wrong. Please try again." });
+
+        patch(platform, {
+          error: "Something went wrong. Please try again.",
+        });
       } finally {
-        patch(platform, { loading: false });
+        patch(platform, {
+          loading: false,
+        });
       }
     },
-    [state, patch, currentUserEmail, userId, onDataChange, onHandleChange, onSynced],
+    [
+      state,
+      patch,
+      currentUserEmail,
+      userId,
+      onDataChange,
+      onHandleChange,
+      onSynced,
+    ],
   );
 
   // A handle only counts as connected while the input still matches what is
-  // persisted, so typing a new handle drops the field back to "not connected"
-  // without waiting on a request.
+  // persisted.
   const isConnected = useCallback(
     (platform: Platform) => {
       const { value, saved } = state[platform];
+
       return value !== "" && value === saved;
     },
     [state],
@@ -176,51 +227,85 @@ export function useConnectPlatform({
 
   const disconnect = useCallback(
     async (platform: Platform): Promise<boolean> => {
-      patch(platform, { loading: true, error: null });
+      // IMPORTANT:
+      // Disconnect has its own loading state so the Connect button
+      // does not show a spinner while disconnecting.
+      patch(platform, {
+        disconnecting: true,
+        error: null,
+      });
 
       try {
-        const res = await axios.post(api("/api/plateform/disconnectPlatform"), {
-          platform,
-        });
+        const res = await axios.post(
+          api("/api/plateform/disconnectPlatform"),
+          {
+            platform,
+          },
+        );
 
         if (!res.data?.success) {
           patch(platform, {
             error: `Couldn't disconnect ${PLATFORM_LABEL[platform]}.`,
           });
+
           return false;
         }
 
-        // Reset both value and saved so the field empties and the card reports
-        // "not connected" — the handle is gone from user_details now.
-        patch(platform, { value: "", saved: "", error: null });
+        // Reset both value and saved so the field empties and the card
+        // reports "not connected".
+        patch(platform, {
+          value: "",
+          saved: "",
+          error: null,
+        });
+
         onHandleChange?.(platform, "");
 
-        // Deliberately no onSynced() here: nothing was re-fetched from the
-        // platform, and stamping the refresh time would start the ⟳ cooldown as
-        // though a refresh had just happened.
+        // Deliberately no onSynced() here.
         if (userId && onDataChange) {
           try {
             const fresh = await axios.post(
               api("/api/plateform/fetchPlatformData"),
-              { userId },
+              {
+                userId,
+              },
             );
+
             onDataChange(fresh.data.userData);
           } catch (refreshError) {
-            console.error("Post-disconnect refresh failed", refreshError);
+            console.error(
+              "Post-disconnect refresh failed",
+              refreshError,
+            );
           }
         }
 
         return true;
       } catch (error) {
         console.error(error);
-        patch(platform, { error: "Something went wrong. Please try again." });
+
+        patch(platform, {
+          error: "Something went wrong. Please try again.",
+        });
+
         return false;
       } finally {
-        patch(platform, { loading: false });
+        // IMPORTANT:
+        // Only disconnecting is reset here.
+        patch(platform, {
+          disconnecting: false,
+        });
       }
     },
     [patch, userId, onDataChange, onHandleChange],
   );
 
-  return { state, setValue, connect, disconnect, isConnected, hydrate };
+  return {
+    state,
+    setValue,
+    connect,
+    disconnect,
+    isConnected,
+    hydrate,
+  };
 }

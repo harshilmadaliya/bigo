@@ -29,6 +29,7 @@ const Navbar = () => {
   const { data: session } = useSession();
   const { theme, toggleTheme } = useTheme();
   const pathname = usePathname();
+  const [imageError, setImageError] = useState(false);
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -246,14 +247,17 @@ const Navbar = () => {
                       color: "var(--timeline-accent)",
                     }}
                   >
-                    {session.user?.image ? (
+                    {session.user?.image && !imageError ? (
                       <img
                         src={session.user.image}
-                        alt=""
+                        alt="Name"
                         className="h-full w-full object-cover"
+                        onError={() => setImageError(true)}
                       />
                     ) : (
-                      <span className="text-[11px] font-bold">{initials}</span>
+                      <div className="w-[84px] h-[84px] rounded-[18px] border border-[var(--border)] shrink-0 flex items-center justify-center text-[28px] font-[family-name:var(--font-space-grotesk)] font-bold text-[var(--text-dim)] bg-[var(--panel-2)]">
+                        {(initials).charAt(0).toUpperCase()}
+                      </div>
                     )}
                   </div>
 

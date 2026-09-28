@@ -13,6 +13,7 @@ import type { Platform } from "@/lib/profile/platforms";
 export default function Page() {
   const { data: session, status } = useSession();
   const router = useRouter();
+const [imageError, setImageError] = useState(false);
 
   const [form, setForm] = useState({
     name: "",
@@ -32,11 +33,11 @@ export default function Page() {
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
 
-  // A handle sitting in user_details means the connect succeeded at some point,
-  // because addPlatformProfileName only persists after a successful connect. So
-  // the saved value doubles as the connected state.
   const connectPlatform = useConnectPlatform({
-    initialHandles: { leetcode: "", codeforces: "" },
+    initialHandles: {
+      leetcode: "",
+      codeforces: "",
+    },
     currentUserEmail: session?.user?.email ?? undefined,
   });
 
@@ -75,9 +76,6 @@ export default function Page() {
           twitter: data?.twitter || "",
         });
 
-        // A handle sitting in user_details means the connect succeeded at some
-        // point, because addPlatformProfileName only persists after a successful
-        // connect. So the saved value doubles as the connected state.
         hydratePlatforms({
           leetcode: data.leetcodeProfile || "",
           codeforces: data.codeforcesProfile || "",
@@ -100,7 +98,9 @@ export default function Page() {
     redirect("/login");
   }
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
     const { name, value } = e.target;
 
     if (name === "bio" && value.length > 200) return;
@@ -114,13 +114,15 @@ export default function Page() {
   const handleSubmit = async () => {
     try {
       setLoading(true);
-      console.log(form)
+
+      console.log(form);
+
       const res = await axios.post(
         "/api/userDetails/saveAndUpdateUserDetails",
         {
           ...form,
           email: session?.user?.email,
-        }
+        },
       );
 
       if (!res.data) {
@@ -140,7 +142,6 @@ export default function Page() {
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-
         {/* =========================================================
             TOP BAR
         ========================================================= */}
@@ -148,12 +149,6 @@ export default function Page() {
         <header className="mb-6 flex items-center justify-between gap-4 animate-[fadeIn_350ms_ease-out]">
           <div className="flex items-center gap-3">
             <button
-              // Deliberately a real navigation, not window.history.back(). The
-              // browser reuses a cached RSC payload for a route on back/forward
-              // navigation, so going "back" to /profile/[userProfile] replayed the
-              // payload rendered before the connect and showed stale data until a
-              // hard refresh. Page segments are not reused for useRouter
-              // navigations, so this always re-renders from the server.
               onClick={() =>
                 router.replace(`/profile/${(session?.user as User).userId}`)
               }
@@ -211,7 +206,6 @@ export default function Page() {
         ========================================================= */}
 
         <main className="grid gap-5 lg:grid-cols-[250px_minmax(0,1fr)]">
-
           {/* =======================================================
               PROFILE RAIL
           ======================================================= */}
@@ -229,7 +223,6 @@ export default function Page() {
             "
           >
             <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
-
               {/* Avatar */}
 
               <div className="relative mb-4">
@@ -245,20 +238,17 @@ export default function Page() {
                     shadow-[var(--shadow-md)]
                   "
                 >
-                  {form.imageUrl ? (
+                  {form.imageUrl && !imageError ? (
                     <img
                       src={form.imageUrl}
                       alt="Profile"
                       className="h-full w-full object-cover"
+                      onError={() => setImageError(true)}
                     />
                   ) : (
-                    (
-                      form.name ||
-                      session?.user?.name ||
-                      "U"
-                    )
-                      .charAt(0)
-                      .toUpperCase()
+                     <div className="w-[84px] h-[84px] rounded-[18px] border border-[var(--border)] shrink-0 flex items-center justify-center text-[28px] font-[family-name:var(--font-space-grotesk)] font-bold text-[var(--text-dim)] bg-[var(--panel-2)]">
+                        {(form.name || session?.user?.name || "U").charAt(0).toUpperCase()}
+                      </div>
                   )}
                 </div>
 
@@ -286,7 +276,6 @@ export default function Page() {
               <div className="my-5 h-px w-full bg-[var(--border-soft)]" />
 
               <div className="w-full space-y-3 text-left">
-
                 <div>
                   <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-faint)]">
                     Profile status
@@ -342,8 +331,8 @@ export default function Page() {
 
               <div className="mt-6 w-full rounded-xl border border-[var(--border-soft)] bg-[var(--panel-2)] p-3">
                 <p className="text-[11px] leading-relaxed text-[var(--text-faint)]">
-                  Your profile information is visible to other users when
-                  they view your profile.
+                  Your profile information is visible to other users when they
+                  view your profile.
                 </p>
               </div>
             </div>
@@ -354,10 +343,7 @@ export default function Page() {
           ======================================================= */}
 
           <section className="min-w-0 space-y-5">
-
-            {/* =====================================================
-                PERSONAL DETAILS
-            ===================================================== */}
+            {/* PERSONAL DETAILS */}
 
             <Section
               eyebrow="O(1)"
@@ -366,7 +352,6 @@ export default function Page() {
               delay="100ms"
             >
               <div className="grid gap-4 sm:grid-cols-2">
-
                 <Input
                   label="Name"
                   required
@@ -423,8 +408,6 @@ export default function Page() {
                 />
               </div>
 
-              {/* Bio */}
-
               <div className="mt-5">
                 <div className="mb-1.5 flex items-center justify-between">
                   <Label text="About" />
@@ -464,9 +447,7 @@ export default function Page() {
               </div>
             </Section>
 
-            {/* =====================================================
-                CONNECTED ACCOUNTS
-            ===================================================== */}
+            {/* CONNECTED ACCOUNTS */}
 
             <Section
               eyebrow="O(2)"
@@ -475,13 +456,11 @@ export default function Page() {
               delay="160ms"
             >
               <div className="grid gap-4 md:grid-cols-2">
-
-                {/* LeetCode */}
-
                 <PlatformCard
                   type="leetcode"
                   value={connectState.leetcode.value}
                   loading={connectState.leetcode.loading}
+                  disconnecting={connectState.leetcode.disconnecting}
                   connected={isPlatformConnected("leetcode")}
                   error={connectState.leetcode.error}
                   onChange={(value) => setPlatformValue("leetcode", value)}
@@ -489,12 +468,11 @@ export default function Page() {
                   onDisconnect={() => runDisconnect("leetcode")}
                 />
 
-                {/* Codeforces */}
-
                 <PlatformCard
                   type="codeforces"
                   value={connectState.codeforces.value}
                   loading={connectState.codeforces.loading}
+                  disconnecting={connectState.codeforces.disconnecting}
                   connected={isPlatformConnected("codeforces")}
                   error={connectState.codeforces.error}
                   onChange={(value) => setPlatformValue("codeforces", value)}
@@ -504,9 +482,7 @@ export default function Page() {
               </div>
             </Section>
 
-            {/* =====================================================
-                SOCIAL PRESENCE
-            ===================================================== */}
+            {/* SOCIAL PRESENCE */}
 
             <Section
               eyebrow="O(3)"
@@ -515,7 +491,6 @@ export default function Page() {
               delay="220ms"
             >
               <div className="grid gap-4 sm:grid-cols-2">
-
                 <Input
                   label="Instagram"
                   name="instagram"
@@ -547,22 +522,10 @@ export default function Page() {
                   onChange={handleChange}
                   placeholder="Twitter URL"
                 />
-
-                {/* Image Input : No Need */}
-                {/* <Input
-                  label="Profile image URL"
-                  name="imageUrl"
-                  value={form.imageUrl}
-                  onChange={handleChange}
-                  placeholder="https://..."
-                  className="sm:col-span-2"
-                /> */}
               </div>
             </Section>
 
-            {/* =====================================================
-                SAVE AREA
-            ===================================================== */}
+            {/* SAVE AREA */}
 
             <div
               className="
@@ -578,85 +541,83 @@ export default function Page() {
               </p>
 
               <button
-  onClick={handleSubmit}
-  disabled={loading}
-  className="
-    inline-flex items-center justify-center gap-2
-    rounded-lg
-    bg-[var(--btn-primary-bg)]
-    px-5 py-2.5
-    text-sm font-semibold
-    text-[var(--btn-primary-text)]
-    shadow-[var(--shadow-sm)]
+                onClick={handleSubmit}
+                disabled={loading}
+                className="
+                  inline-flex items-center justify-center gap-2
+                  rounded-lg
+                  bg-[var(--btn-primary-bg)]
+                  px-5 py-2.5
+                  text-sm font-semibold
+                  text-[var(--btn-primary-text)]
+                  shadow-[var(--shadow-sm)]
 
-    transition-all duration-150 ease-out
+                  transition-all duration-150 ease-out
 
-    hover:-translate-y-0.5
-    hover:bg-[var(--timeline-accent)]
-    hover:border-[var(--timeline-accent)]
-    hover:text-white
-    hover:shadow-[var(--shadow-md)]
+                  hover:-translate-y-0.5
+                  hover:bg-[var(--timeline-accent)]
+                  hover:border-[var(--timeline-accent)]
+                  hover:text-white
+                  hover:shadow-[var(--shadow-md)]
 
-    active:translate-y-0
-    active:bg-[var(--timeline-accent)]
-    active:border-[var(--timeline-accent)]
-    active:text-white
-    active:shadow-[inset_0_1px_3px_rgba(20,19,17,0.15)]
+                  active:translate-y-0
+                  active:bg-[var(--timeline-accent)]
+                  active:border-[var(--timeline-accent)]
+                  active:text-white
+                  active:shadow-[inset_0_1px_3px_rgba(20,19,17,0.15)]
 
-    disabled:cursor-not-allowed
-    disabled:bg-[var(--panel-2)]
-    disabled:text-[var(--text-faint)]
-    disabled:shadow-none
-    disabled:hover:translate-y-0
-    disabled:hover:bg-[var(--panel-2)]
+                  disabled:cursor-not-allowed
+                  disabled:bg-[var(--panel-2)]
+                  disabled:text-[var(--text-faint)]
+                  disabled:shadow-none
+                  disabled:hover:translate-y-0
+                  disabled:hover:bg-[var(--panel-2)]
 
-    cursor-pointer
-  "
->
-  {loading ? (
-    <>
-      <svg
-        className="h-4 w-4 animate-spin"
-        viewBox="0 0 24 24"
-        fill="none"
-      >
-        <circle
-          className="opacity-25"
-          cx="12"
-          cy="12"
-          r="10"
-          stroke="currentColor"
-          strokeWidth="4"
-        />
+                  cursor-pointer
+                "
+              >
+                {loading ? (
+                  <>
+                    <svg
+                      className="h-4 w-4 animate-spin"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                    >
+                      <circle
+                        className="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                      />
 
-        <path
-          className="opacity-75"
-          fill="currentColor"
-          d="M4 12a8 8 0 018-8V0C5.373 0 0 0 0 12h4z"
-        />
-      </svg>
-
-      Saving...
-    </>
-  ) : (
-    <>
-      Save changes
-
-      <svg
-        className="h-4 w-4"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M5 12h14" />
-        <path d="m13 6 6 6-6 6" />
-      </svg>
-    </>
-  )}
-</button>
+                      <path
+                        className="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 0 0 12h4z"
+                      />
+                    </svg>
+                    Saving...
+                  </>
+                ) : (
+                  <>
+                    Save changes
+                    <svg
+                      className="h-4 w-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M5 12h14" />
+                      <path d="m13 6 6 6-6 6" />
+                    </svg>
+                  </>
+                )}
+              </button>
             </div>
           </section>
         </main>
@@ -773,13 +734,7 @@ function Input({
    LABEL
 ================================================================ */
 
-function Label({
-  text,
-  required,
-}: {
-  text: string;
-  required?: boolean;
-}) {
+function Label({ text, required }: { text: string; required?: boolean }) {
   return (
     <label className="mb-1.5 block text-[11px] font-semibold text-[var(--text-dim)]">
       {text}
@@ -799,6 +754,7 @@ function PlatformCard({
   type,
   value,
   loading,
+  disconnecting,
   connected,
   error,
   onChange,
@@ -808,6 +764,7 @@ function PlatformCard({
   type: Platform;
   value: string;
   loading: boolean;
+  disconnecting: boolean;
   connected: boolean;
   error: string | null;
   onChange: (value: string) => void;
@@ -816,10 +773,6 @@ function PlatformCard({
 }) {
   const isLeetcode = type === "leetcode";
 
-  // Disconnect is irreversible — it drops the handle and deletes the platform's
-  // snapshot and stats tables — so it takes a second confirming click. Editing
-  // the input disarms it, so a stray keystroke can't leave it armed next to a
-  // value the user didn't intend to delete.
   const [confirmingDisconnect, setConfirmingDisconnect] = useState(false);
 
   const handleChange = (next: string) => {
@@ -829,7 +782,10 @@ function PlatformCard({
 
   const handleDisconnect = async () => {
     const ok = await onDisconnect();
-    if (ok) setConfirmingDisconnect(false);
+
+    if (ok) {
+      setConfirmingDisconnect(false);
+    }
   };
 
   return (
@@ -843,11 +799,7 @@ function PlatformCard({
         shadow-[var(--shadow-sm)]
         transition-all duration-200 ease-out
 
-        ${
-          isLeetcode
-            ? "hover:border-[var(--lc)]"
-            : "hover:border-[var(--cf)]"
-        }
+        ${isLeetcode ? "hover:border-[var(--lc)]" : "hover:border-[var(--cf)]"}
 
         hover:shadow-[var(--shadow-md)]
       `}
@@ -862,23 +814,29 @@ function PlatformCard({
         onConnect={onConnect}
       />
 
-      {/* Disconnect — only ever rendered when there is something to remove */}
-
       {connected && (
         <div className="mt-3 flex items-center gap-2 border-t border-[var(--border-soft)] pt-3">
           {confirmingDisconnect ? (
             <>
+              {/* Confirm disconnect */}
+
               <button
+                type="button"
                 onClick={handleDisconnect}
-                disabled={loading}
+                disabled={disconnecting}
                 className="
+                  inline-flex
                   shrink-0
+                  min-w-[125px]
+                  items-center
+                  justify-center
+                  gap-1.5
                   rounded-lg
                   border border-[var(--danger)]
                   bg-[var(--danger)]
                   px-3
+                  py-1
                   text-xs
-                  p-1
                   font-semibold
                   text-white
                   cursor-pointer
@@ -891,20 +849,52 @@ function PlatformCard({
                   disabled:shadow-none
                 "
               >
-                {loading ? "Removing…" : `Confirm disconnect`}
+                {disconnecting ? (
+                  <>
+                    <svg
+                      className="h-3.5 w-3.5 animate-spin"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <circle
+                        cx="12"
+                        cy="12"
+                        r="9"
+                        stroke="currentColor"
+                        strokeWidth="3"
+                        className="opacity-30"
+                      />
+
+                      <path
+                        d="M21 12a9 9 0 0 0-9-9"
+                        stroke="currentColor"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+
+                    <span>Disconnecting...</span>
+                  </>
+                ) : (
+                  "Confirm disconnect"
+                )}
               </button>
 
+              {/* Cancel */}
+
               <button
+                type="button"
                 onClick={() => setConfirmingDisconnect(false)}
-                disabled={loading}
+                disabled={disconnecting}
                 className="
                   shrink-0
                   rounded-lg
                   border border-[var(--border)]
                   bg-[var(--panel)]
                   px-3
+                  py-1
                   text-xs
-                  p-1
                   font-semibold
                   text-[var(--text-dim)]
                   cursor-pointer
@@ -927,16 +917,17 @@ function PlatformCard({
             </>
           ) : (
             <button
+              type="button"
               onClick={() => setConfirmingDisconnect(true)}
-              disabled={loading}
+              disabled={loading || disconnecting}
               className="
                 shrink-0
                 rounded-lg
                 border border-[var(--border)]
                 bg-[var(--panel)]
                 px-3
+                py-1
                 text-xs
-                p-1
                 font-semibold
                 text-[var(--danger)]
                 cursor-pointer
