@@ -439,3 +439,13 @@ export const meta = pgTable("meta", {
   key: text("key").primaryKey(),
   value: text("value"),
 });
+
+
+// Contect Us Message
+export const contactUsMessages = pgTable("contact_us_message" , {
+  id :  serial("id").primaryKey(),
+  name : text("name").notNull(),
+  email : text("email").notNull(),
+  category : text("category").notNull(),
+  msg : text("msg").notNull()
+})

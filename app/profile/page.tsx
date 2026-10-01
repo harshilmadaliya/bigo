@@ -1,7 +1,6 @@
 "use client";
 import { useSession } from "next-auth/react";
 import { redirect } from "next/navigation";
-import { PageSkeleton } from "@/components/CardSkeleton";
 import BigOLoader from "@/components/BigOLoader";
 
 const Page = () => {
@@ -19,7 +18,7 @@ const Page = () => {
     redirect(`/profile/${(session.user as User).userId}`);
   }
 
-  return null;
+  return <BigOLoader />;;
 };
 
 export default Page;
