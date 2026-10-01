@@ -6,6 +6,32 @@
     --my-backgroung-color : #262624;
 } */
 
+
+
+@keyframes card-skeleton-blink {
+  0% {
+    background: var(--panel);
+    border-color: var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+
+  50% {
+    background: var(--panel-2);
+    border-color: var(--hover-border);
+    box-shadow: var(--shadow-md);
+  }
+
+  100% {
+    background: var(--panel);
+    border-color: var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+}
+
+.card-skeleton-blink {
+  animation: card-skeleton-blink 1.35s ease-in-out infinite;
+}
+
 :root {
   --bg: #F5F4ED;
   --panel: #FFFFFF;

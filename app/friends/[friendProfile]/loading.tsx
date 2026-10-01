@@ -1,4 +1,4 @@
-import { ProfileSkeleton } from "@/components/LoadingSkeleton";
+import { ProfileSkeleton } from "@/components/CardSkeleton";
 
 export default function Loading() {
   return <ProfileSkeleton />;

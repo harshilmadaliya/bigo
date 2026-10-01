@@ -1,5 +1,5 @@
-import { ProfileSkeleton } from "@/components/LoadingSkeleton";
+import BigOLoader from "@/components/BigOLoader";
 
 export default function RootLoading() {
-  return <ProfileSkeleton />;
+  return <BigOLoader />;
 }

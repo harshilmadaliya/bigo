@@ -26,7 +26,7 @@ const MainLayout = ({ children }: any) => {
               <Navbar />
             </div>
             <UserIdGuard>
-              <div className="min-h-screen">{children}</div>
+              <div className="">{children}</div>
             </UserIdGuard>
             <div
               // style={{

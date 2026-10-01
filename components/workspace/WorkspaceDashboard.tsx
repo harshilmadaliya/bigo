@@ -21,8 +21,9 @@ import { USER_COLORS } from "./comparison/constants";
 import { assignFriendColors } from "./comparison/utils";
 import CooldownButton from "@/components/CooldownButton";
 import { triggerBatchRefresh, getLatestLastRefresh } from "@/actions/refresh";
-import { PageSkeleton } from "@/components/LoadingSkeleton";
+import { PageSkeleton } from "@/components/CardSkeleton";
 import Image from "next/image";
+import BigOLoader from "../BigOLoader";
 
 const WORKSPACE_REFRESH_KEY = "workspaceRefreshTimestamp";
 
@@ -136,7 +137,7 @@ export default function WorkspaceDashboard() {
   };
 
   if (status === "loading" || loading) {
-    return <PageSkeleton />;
+    return <BigOLoader />;
   }
 
   const isFull = members.length >= 4;

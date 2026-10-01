@@ -5,7 +5,7 @@ import { UserDetails } from "@/types/UserDetailsType";
 import { UserDataType } from "@/types/UserDataType";
 import axios from "axios";
 // import TryTwo from "./Try-Two";
-import { ProfileSkeleton } from "./LoadingSkeleton";
+import { ProfileSkeleton } from "./CardSkeleton";
 
 type ComponentProps = {
   friendProfile: string;

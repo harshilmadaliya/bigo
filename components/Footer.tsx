@@ -14,17 +14,17 @@ const info = [
 const socialInfo = [
   {
     label: "LinkedIn",
-    link: "#",
+    link: "https://www.linkedin.com/in/harshilmadaliya0/",
     icon: <FaLinkedinIn size={16} />,
   },
   {
     label: "X",
-    link: "#",
+    link: "https://x.com/Harshilmadaliya",
     icon: <FaXTwitter size={16} />,
   },
   {
     label: "Instagram",
-    link: "#",
+    link: "https://www.instagram.com/harshil_madaliyaa/",
     icon: <FaInstagram size={16} />,
   },
 ];
@@ -204,6 +204,7 @@ const Footer = () => {
                         key={item.label}
                         href={item.link}
                         aria-label={item.label}
+                        target="_blank"
                         className="group flex h-9 w-9 items-center justify-center rounded-xl border transition-all duration-200 ease-out"
                         style={{
                           background: "var(--panel-2)",

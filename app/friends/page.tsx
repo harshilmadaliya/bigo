@@ -5,8 +5,9 @@ import { UserFriendsTypes } from "@/types/UserFriendsTypes";
 import axios from "axios";
 import { useSession } from "next-auth/react";
 import { useEffect, useRef, useState } from "react";
-import { PageSkeleton, CardSkeleton } from "@/components/LoadingSkeleton";
+import CardSkeleton from "@/components/CardSkeleton";
 import { useDebounce } from "@/hooks/useDebounce";
+import BigOLoader from "@/components/BigOLoader";
 
 type FriendType = {
   users: UserFriendsTypes[];
@@ -61,7 +62,7 @@ export default function FriendsPage() {
   }, [debouncedSearch, mode, status]);
 
   if (status === "loading") {
-    return <PageSkeleton />;
+    return <BigOLoader />;
   }
 
   return (
@@ -260,35 +261,35 @@ export default function FriendsPage() {
               </p>
             </div>
             <p>
-            <span
-              className="font-mono"
-              style={{
-                fontSize: 15,
-                fontWeight: 750,
-                color: "var(--text-faint)",
-                textTransform: "uppercase",
-                letterSpacing: "0.09em",
-                marginBottom: 5,
-              }}
-            >
-              O&#40;
-            </span>
-            <span className="font-mono text-[10px] text-[var(--text-faint)]">
-              {mode === "username" ? "USERNAME" : "INSTITUTE"}
-            </span>
-            <span
-              className="font-mono"
-              style={{
-                fontSize: 15,
-                fontWeight: 750,
-                color: "var(--text-faint)",
-                textTransform: "uppercase",
-                letterSpacing: "0.09em",
-                marginBottom: 5,
-              }}
-            >
-              &#41;
-            </span>
+              <span
+                className="font-mono"
+                style={{
+                  fontSize: 15,
+                  fontWeight: 750,
+                  color: "var(--text-faint)",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.09em",
+                  marginBottom: 5,
+                }}
+              >
+                O&#40;
+              </span>
+              <span className="font-mono text-[10px] text-[var(--text-faint)]">
+                {mode === "username" ? "USERNAME" : "INSTITUTE"}
+              </span>
+              <span
+                className="font-mono"
+                style={{
+                  fontSize: 15,
+                  fontWeight: 750,
+                  color: "var(--text-faint)",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.09em",
+                  marginBottom: 5,
+                }}
+              >
+                &#41;
+              </span>
             </p>
           </div>
         )}

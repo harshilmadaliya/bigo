@@ -5,10 +5,10 @@ import axios from "axios";
 import { useSession } from "next-auth/react";
 import { redirect, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { PageSkeleton } from "@/components/LoadingSkeleton";
 import ConnectPlatformField from "@/components/profile/ConnectPlatformField";
 import { useConnectPlatform } from "@/lib/profile/useConnectPlatform";
 import type { Platform } from "@/lib/profile/platforms";
+import BigOLoader from "@/components/BigOLoader";
 
 export default function Page() {
   const { data: session, status } = useSession();
@@ -91,7 +91,7 @@ const [imageError, setImageError] = useState(false);
   }, [status, session, hydratePlatforms]);
 
   if (status === "loading" || fetching) {
-    return <PageSkeleton />;
+    return <BigOLoader />;
   }
 
   if (status === "unauthenticated") {

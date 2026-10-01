@@ -37,7 +37,10 @@ const Page = () => {
     setSubmitted(true);
   };
 
+  const loading = true
+
   return (
+    <div>
     <main
       className="min-h-screen"
       style={{
@@ -791,6 +794,7 @@ const Page = () => {
         </div>
       </section>
     </main>
+    </div>
   );
 };
 
