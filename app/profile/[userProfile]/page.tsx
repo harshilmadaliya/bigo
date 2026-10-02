@@ -32,14 +32,14 @@ export async function generateMetadata({
 }
 
 async function getUserDetailsData(email: string) {
-  const res = await axios.post(`${process.env.NEXT_PUBLIC_BASE_URL}/api/userDetails/getUserDetails`, {
+  const res = await axios.post(`${process.env.NEXTAUTH_URL}/api/userDetails/getUserDetails`, {
     email: email,
   });
   return res.data.data as OldUserDetails;
 }
 
 async function getUserData(userId: string) {
-  const res = await axios.post(`${process.env.NEXT_PUBLIC_BASE_URL}/api/plateform/fetchPlatformData`, {
+  const res = await axios.post(`${process.env.NEXTAUTH_URL}/api/plateform/fetchPlatformData`, {
     userId: userId,
   });
   return res.data as UserDataType;
