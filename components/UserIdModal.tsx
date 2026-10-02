@@ -516,7 +516,7 @@ export default function UserIdModal({
                 </>
               ) : (
                 <>
-                  Continue to DSA Tracker
+                  Continue to BigO
 
                   <svg
                     className="h-3.5 w-3.5"

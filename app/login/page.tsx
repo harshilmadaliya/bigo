@@ -305,7 +305,7 @@ const Page = () => {
       <div className="relative flex min-h-screen items-center justify-center px-5 py-10">
         <div className="w-full max-w-[410px]">
           {/* Header */}
-          <div className="mb-7 text-center">
+          <div className="mb-7 text-center flex-row justify-center">
             <div
               className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-2xl border"
               style={{
@@ -314,23 +314,21 @@ const Page = () => {
                 boxShadow: "var(--shadow-sm)",
               }}
             >
-              <span
-                className="text-lg font-bold"
-                style={{
-                  color: "var(--timeline-accent)",
-                }}
+               <span
+                className="flex h-12 w-12 items-center justify-center rounded-xl font-mono text-lg font-bold text-white shrink-0 transition-transform duration-200 ease-out "
+                style={{ background: "var(--timeline-accent)" }}
               >
-                D
+                O&#40;
               </span>
             </div>
 
             <p
-              className="text-[10px] font-semibold uppercase tracking-[0.2em]"
+              className="text-[10px] font-semibold uppercase tracking-[0.2em] mx-auto"
               style={{
                 color: "var(--timeline-accent)",
               }}
             >
-              DSA Tracker
+              BigO
             </p>
 
             <h1

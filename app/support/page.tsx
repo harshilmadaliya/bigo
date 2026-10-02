@@ -218,7 +218,7 @@ const Page = () => {
                 <div className="mt-5 space-y-2.5">
                   {/* Email */}
                   <a
-                    href="mailto:support@bigo.dev"
+                    href="mailto:harshilmadaliyag@gmail.com"
                     className="group flex items-center gap-3 rounded-xl border px-3.5 py-3 transition-colors duration-200"
                     style={{
                       background: "var(--panel-2)",
@@ -261,7 +261,7 @@ const Page = () => {
                           color: "var(--text-dim)",
                         }}
                       >
-                        support@bigo.dev
+                        harshilmadaliyag@gmail.com
                       </span>
                     </span>
 
