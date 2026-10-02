@@ -8,11 +8,27 @@ import axios from "axios";
 import { getServerSession } from "next-auth";
 import { UserData, UserDetails, FriendsData, FriendSummary, FriendRequest, SentFriendRequest } from "@/lib/profile/types";
 import UserProfile from "@/components/profile/UserProfile";
+import { Metadata } from "next";
+
+type Props = {
+  params: { id: string };
+};
 
 interface PageProps {
   params: Promise<{
     userProfile: string;
   }>;
+}
+
+// 👇 This controls the browser tab title
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { userProfile } = await params;
+
+  return {
+    title: `O( ${userProfile} )`,
+  };
 }
 
 async function getUserDetailsData(email: string) {
@@ -80,6 +96,10 @@ const page = async ({ params }: PageProps) => {
   const { userProfile } = await params;
 
   const { email: email, createdAt: createdAt } = await getEmailByUserId(userProfile);
+
+  //  return {
+  //   title: `${userProfile}` // This will become the tab name
+  // };
 
   if (!email) {
     return <div>Not user Found</div>;
