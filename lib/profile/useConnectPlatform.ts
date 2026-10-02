@@ -10,7 +10,7 @@ import {
 } from "@/lib/profile/platforms";
 
 const api = (path: string) =>
-  `${process.env.NEXT_PUBLIC_BASE_URL ?? ""}${path}`;
+  `${process.env.NEXTAUTH_URL ?? ""}${path}`;
 
 export interface PlatformConnectState {
   value: string;

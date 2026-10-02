@@ -14,7 +14,7 @@ type ComponentProps = {
 
 async function getUserDetailsData(email: string) {
   const res = await axios.post(
-    `${process.env.NEXT_PUBLIC_BASE_URL}/api/userDetails/getUserDetails`,
+    `${process.env.NEXTAUTH_URL}/api/userDetails/getUserDetails`,
     { email }
   );
   return res.data.data as UserDetails;

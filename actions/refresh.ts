@@ -71,7 +71,7 @@ export async function triggerRefresh(
       // Add FetchPlateform Data api (skip platforms without a handle, same as first-ever refresh)
       if (leetcodeProfile) {
         await axios.post(
-          `${process.env.NEXT_PUBLIC_BASE_URL}/api/plateform/connectPlatform`,
+          `${process.env.NEXTAUTH_URL}/api/plateform/connectPlatform`,
           {
             email: userEmail,
             platform: "leetcode",
@@ -82,7 +82,7 @@ export async function triggerRefresh(
 
       if (codeforcesProfile) {
         await axios.post(
-          `${process.env.NEXT_PUBLIC_BASE_URL}/api/plateform/connectPlatform`,
+          `${process.env.NEXTAUTH_URL}/api/plateform/connectPlatform`,
           {
             email: userEmail,
             platform: "codeforces",
@@ -99,7 +99,7 @@ export async function triggerRefresh(
       // 🆕 first ever refresh → actually fetch platform data before logging
       if (leetcodeProfile) {
         await axios.post(
-          `${process.env.NEXT_PUBLIC_BASE_URL}/api/plateform/connectPlatform`,
+          `${process.env.NEXTAUTH_URL}/api/plateform/connectPlatform`,
           {
             email: userEmail,
             platform: "leetcode",
@@ -110,7 +110,7 @@ export async function triggerRefresh(
 
       if (codeforcesProfile) {
         await axios.post(
-          `${process.env.NEXT_PUBLIC_BASE_URL}/api/plateform/connectPlatform`,
+          `${process.env.NEXTAUTH_URL}/api/plateform/connectPlatform`,
           {
             email: userEmail,
             platform: "codeforces",
@@ -167,14 +167,14 @@ export async function triggerBatchRefresh(
 
       if (lcHandle) {
         await axios.post(
-          `${process.env.NEXT_PUBLIC_BASE_URL}/api/plateform/connectPlatform`,
+          `${process.env.NEXTAUTH_URL}/api/plateform/connectPlatform`,
           { email, platform: "leetcode", handle: lcHandle },
         );
       }
 
       if (cfHandle) {
         await axios.post(
-          `${process.env.NEXT_PUBLIC_BASE_URL}/api/plateform/connectPlatform`,
+          `${process.env.NEXTAUTH_URL}/api/plateform/connectPlatform`,
           { email, platform: "codeforces", handle: cfHandle },
         );
       }
