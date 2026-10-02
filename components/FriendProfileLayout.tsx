@@ -5,7 +5,6 @@ import { UserDetails } from "@/types/UserDetailsType";
 import { UserDataType } from "@/types/UserDataType";
 import axios from "axios";
 // import TryTwo from "./Try-Two";
-import { ProfileSkeleton } from "./CardSkeleton";
 
 type ComponentProps = {
   friendProfile: string;
@@ -53,7 +52,7 @@ const FriendProfileLayout = ({
   }, [status]);
 
   if (loading) {
-    return <ProfileSkeleton />;
+    // return <ProfileSkeleton />;
   }
 
   return (
