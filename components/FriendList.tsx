@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CardSkeleton } from "./CardSkeleton";
+import  CardSkeleton from "./CardSkeleton";
 import Link from "next/link";
 
 export default function FriendList({ email }: any) {

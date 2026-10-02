@@ -1,5 +1,5 @@
-import { ProfileSkeleton } from "@/components/CardSkeleton";
+import BigOLoader from "@/components/BigOLoader";
 
 export default function Loading() {
-  return <ProfileSkeleton />;
+  return <BigOLoader />;
 }
