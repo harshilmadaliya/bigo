@@ -1,6 +1,5 @@
+import { getContestsService } from "@/actions/contestService";
 import ContestTracker from "@/components/Contesttracker";
-import axios from "axios";
-import React from "react";
 
 type ContestType = {
   platform: "leetcode" | "codeforces";
@@ -11,8 +10,8 @@ type ContestType = {
 };
 
 const Page = async () => {
-  const res = await axios.get("http://localhost:3000/api/contests");
-  const myContests = res.data.data;
+  const data = await getContestsService();
+  const myContests = data;
 
   return (
     <div className="min-h-screen py-8 sm:py-12">
