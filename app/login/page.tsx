@@ -150,7 +150,7 @@ const Page = () => {
                   color: "var(--text-faint)",
                 }}
               >
-                Your BigO account is ready. Continue to your
+                Your BigOh account is ready. Continue to your
                 profile to view your coding journey.
               </p>
             </div>
@@ -328,7 +328,7 @@ const Page = () => {
                 color: "var(--timeline-accent)",
               }}
             >
-              BigO
+              BigOh
             </p>
 
             <h1

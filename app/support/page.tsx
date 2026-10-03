@@ -152,7 +152,7 @@ const Page = () => {
                     color: "var(--timeline-accent)",
                   }}
                 >
-                  BigO.
+                  BigOh.
                 </span>
               </h1>
 
@@ -163,7 +163,7 @@ const Page = () => {
                 }}
               >
                 Have a question, found something that needs fixing, or have an
-                idea that could make BigO better? Send us a message.
+                idea that could make BigOh better? Send us a message.
               </p>
             </div>
           </div>
@@ -373,7 +373,7 @@ const Page = () => {
                 </div>
               </div>
 
-              {/* BigO card */}
+              {/* BigOh card */}
               <div
                 className="rounded-2xl border p-5"
                 style={{
@@ -397,7 +397,7 @@ const Page = () => {
                       color: "var(--text)",
                     }}
                   >
-                    BigO
+                    BigOh
                   </span>
                 </div>
 

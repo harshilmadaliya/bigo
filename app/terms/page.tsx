@@ -21,13 +21,13 @@ const sections = [
     content: (
       <>
         <p>
-          By accessing or using BigO, you agree to these Terms of
+          By accessing or using BigOh, you agree to these Terms of
           Service. If you do not agree with these terms, please do
           not use the platform.
         </p>
         <p>
           These terms apply to all visitors, registered users, and
-          anyone who accesses or uses BigO.
+          anyone who accesses or uses BigOh.
         </p>
       </>
     ),
@@ -39,7 +39,7 @@ const sections = [
     content: (
       <>
         <p>
-          You may need to create an account to access certain BigO
+          You may need to create an account to access certain BigOh
           features. You are responsible for keeping your account
           information accurate and for maintaining the security of
           your account.
@@ -59,19 +59,19 @@ const sections = [
     content: (
       <>
         <p>
-          BigO connects with third-party coding platforms such as
+          BigOh connects with third-party coding platforms such as
           LeetCode and Codeforces to display publicly available or
           user-provided coding statistics.
         </p>
         <p>
-          BigO does not own or control these third-party platforms.
+          BigOh does not own or control these third-party platforms.
           Their availability, data, APIs, terms, and privacy policies
           are governed by those platforms independently.
         </p>
         <p>
           By connecting a coding profile, you confirm that you have
           the right to provide or access the profile information you
-          connect to BigO.
+          connect to BigOh.
         </p>
       </>
     ),
@@ -83,7 +83,7 @@ const sections = [
     content: (
       <>
         <p>
-          BigO stores information necessary to provide its features,
+          BigOh stores information necessary to provide its features,
           such as your account details, profile information, connected
           platform handles, and statistics retrieved from supported
           platforms.
@@ -107,12 +107,12 @@ const sections = [
     content: (
       <>
         <p>
-          You agree to use BigO responsibly and only for lawful
+          You agree to use BigOh responsibly and only for lawful
           purposes.
         </p>
 
         <ul>
-          <li>Do not attempt to gain unauthorized access to BigO.</li>
+          <li>Do not attempt to gain unauthorized access to BigOh.</li>
           <li>
             Do not interfere with the platform or its underlying
             services.
@@ -126,7 +126,7 @@ const sections = [
             mechanisms.
           </li>
           <li>
-            Do not use BigO to violate applicable laws or the rights
+            Do not use BigOh to violate applicable laws or the rights
             of others.
           </li>
         </ul>
@@ -150,7 +150,7 @@ const sections = [
           platform.
         </p>
         <p>
-          BigO may remove content that violates these terms or
+          BigOh may remove content that violates these terms or
           interferes with the safety and operation of the platform.
         </p>
       </>
@@ -163,7 +163,7 @@ const sections = [
     content: (
       <>
         <p>
-          BigO is provided on an ongoing basis, but uninterrupted
+          BigOh is provided on an ongoing basis, but uninterrupted
           availability cannot be guaranteed.
         </p>
         <p>
@@ -174,7 +174,7 @@ const sections = [
         </p>
         <p>
           Statistics and contest information may also differ from
-          the original coding platforms because BigO depends on
+          the original coding platforms because BigOh depends on
           external data sources.
         </p>
       </>
@@ -187,14 +187,14 @@ const sections = [
     content: (
       <>
         <p>
-          The BigO platform, including its original design, branding,
-          interface, software, and content created by BigO, belongs
-          to BigO or its respective licensors unless otherwise
+          The BigOh platform, including its original design, branding,
+          interface, software, and content created by BigOh, belongs
+          to BigOh or its respective licensors unless otherwise
           stated.
         </p>
         <p>
           You may not copy, reproduce, modify, distribute, or
-          commercially exploit BigO's proprietary materials without
+          commercially exploit BigOh's proprietary materials without
           appropriate permission.
         </p>
       </>
@@ -207,12 +207,12 @@ const sections = [
     content: (
       <>
         <p>
-          Access to BigO may be suspended or terminated if an account
+          Access to BigOh may be suspended or terminated if an account
           is used in a way that violates these terms, compromises the
           platform, or creates a security or legal risk.
         </p>
         <p>
-          You may also stop using BigO at any time and request
+          You may also stop using BigOh at any time and request
           appropriate account or data actions where supported.
         </p>
       </>
@@ -225,7 +225,7 @@ const sections = [
     content: (
       <>
         <p>
-          BigO provides coding statistics and analytics for
+          BigOh provides coding statistics and analytics for
           informational purposes. The platform should not be treated
           as the authoritative source for information belonging to
           third-party coding platforms.
@@ -246,11 +246,11 @@ const sections = [
       <>
         <p>
           These Terms of Service may be updated from time to time as
-          BigO evolves or new features are introduced.
+          BigOh evolves or new features are introduced.
         </p>
         <p>
           When material changes are made, the updated version will be
-          published on this page. Your continued use of BigO after
+          published on this page. Your continued use of BigOh after
           changes become effective means you accept the updated
           terms.
         </p>
@@ -265,7 +265,7 @@ const sections = [
       <>
         <p>
           If you have questions about these Terms of Service or need
-          clarification about a BigO feature, you can contact us
+          clarification about a BigOh feature, you can contact us
           through the contact page.
         </p>
 
@@ -361,7 +361,7 @@ const Page = () => {
                   color: "var(--timeline-accent)",
                 }}
               >
-                using BigO.
+                using BigOh.
               </span>
             </h1>
 
@@ -372,7 +372,7 @@ const Page = () => {
               }}
             >
               These terms explain the basic rules, responsibilities,
-              and expectations for using the BigO platform.
+              and expectations for using the BigOh platform.
             </p>
           </div>
 
@@ -567,7 +567,7 @@ const Page = () => {
                     color: "var(--text-faint)",
                   }}
                 >
-                  Use BigO fairly and respect the platform and other
+                  Use BigOh fairly and respect the platform and other
                   users.
                 </p>
               </div>
@@ -634,7 +634,7 @@ const Page = () => {
                     color: "var(--text-faint)",
                   }}
                 >
-                  These terms help keep BigO useful for everyone.
+                  These terms help keep BigOh useful for everyone.
                 </p>
               </div>
             </div>

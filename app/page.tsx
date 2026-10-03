@@ -804,7 +804,7 @@ const Page = () => {
             }}
           >
             Stop jumping between platforms to understand your
-            progress. BigO brings the important pieces together.
+            progress. BigOh brings the important pieces together.
           </p>
         </div>
 

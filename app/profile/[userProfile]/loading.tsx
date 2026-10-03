@@ -710,13 +710,13 @@ export default function Loading() {
           --tile: #dc7a5a;
         }
 
-        @keyframes bigO-breathe {
+        @keyframes BigOh-breathe {
           50% {
             transform: scale(0.94);
           }
         }
 
-        @keyframes bigO-dot {
+        @keyframes BigOh-dot {
           0%,
           80%,
           100% {
@@ -730,7 +730,7 @@ export default function Loading() {
           }
         }
 
-        @keyframes bigO-slide {
+        @keyframes BigOh-slide {
           0% {
             transform: translateX(-100%);
           }
@@ -741,9 +741,9 @@ export default function Loading() {
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .bigO-pulse,
-          .bigO-dot,
-          .bigO-progress {
+          .BigOh-pulse,
+          .BigOh-dot,
+          .BigOh-progress {
             animation: none !important;
           }
         }
@@ -751,7 +751,7 @@ export default function Loading() {
 
       <main className="mx-auto w-full h-full max-w-[640px] px-4 pb-10 pt-6 font-['Segoe_UI',system-ui,-apple-system,Roboto,sans-serif] text-[var(--text)] ">
         {/* <h1 className="mb-1 text-[22px] font-semibold">
-          BigO complexity loader
+          BigOh complexity loader
         </h1>
 
         <p className="mb-5 text-[14px] text-[var(--mute)]">
@@ -768,7 +768,7 @@ export default function Loading() {
 
           <section
             role="status"
-            aria-label="Loading BigO"
+            aria-label="Loading BigOh"
             className={`col-start-1 row-start-1 flex flex-col items-center justify-center gap-[30px] px-6 pb-9 pt-12 transition-opacity duration-[450ms] ${
               ready
                 ? "pointer-events-none opacity-0"
@@ -780,7 +780,7 @@ export default function Loading() {
                 className="grid h-[84px] w-[84px] flex-none place-items-center rounded-[24px] bg-[var(--tile)] text-[32px] font-bold text-[var(--tileink)]"
                 style={{
                   animation:
-                    "bigO-breathe 1.8s ease-in-out infinite",
+                    "BigOh-breathe 1.8s ease-in-out infinite",
                 }}
               >
                 O(
@@ -839,30 +839,30 @@ export default function Loading() {
               <div className="text-[16px] font-semibold">
                 Loading
                 <i
-                  className="bigO-dot inline-block not-italic"
+                  className="BigOh-dot inline-block not-italic"
                   style={{
                     animation:
-                      "bigO-dot 1.2s infinite both",
+                      "BigOh-dot 1.2s infinite both",
                   }}
                 >
                   .
                 </i>
 
                 <i
-                  className="bigO-dot inline-block not-italic"
+                  className="BigOh-dot inline-block not-italic"
                   style={{
                     animation:
-                      "bigO-dot 1.2s 0.2s infinite both",
+                      "BigOh-dot 1.2s 0.2s infinite both",
                   }}
                 >
                   .
                 </i>
 
                 <i
-                  className="bigO-dot inline-block not-italic"
+                  className="BigOh-dot inline-block not-italic"
                   style={{
                     animation:
-                      "bigO-dot 1.2s 0.4s infinite both",
+                      "BigOh-dot 1.2s 0.4s infinite both",
                   }}
                 >
                   .
@@ -871,10 +871,10 @@ export default function Loading() {
 
               {/* <div className="mt-[14px] h-[6px] overflow-hidden rounded-[6px] bg-[var(--line)]">
                 <i
-                  className="bigO-progress block h-full w-[34%] rounded-[6px] bg-[var(--tile)]"
+                  className="BigOh-progress block h-full w-[34%] rounded-[6px] bg-[var(--tile)]"
                   style={{
                     animation:
-                      "bigO-slide 1.5s ease-in-out infinite",
+                      "BigOh-slide 1.5s ease-in-out infinite",
                   }}
                 />
               </div>

@@ -86,7 +86,7 @@ const Navbar = () => {
 
               <div className="hidden sm:block">
                 <div className="text-lg font-bold tracking-tight text-[var(--text)]">
-                  BigO
+                  BigOh
                 </div>
                 <div className="mt-0.5 text-[9px] font-medium uppercase tracking-[0.14em] text-[var(--text-faint)]">
                   DSA tracker

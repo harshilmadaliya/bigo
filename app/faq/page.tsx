@@ -32,57 +32,57 @@ const categories = [
 const faqs: FAQ[] = [
   {
     category: "Getting Started",
-    question: "What is BigO?",
+    question: "What is BigOh?",
     answer:
-      "BigO is a coding performance dashboard that brings your competitive programming activity into one place. You can track your LeetCode and Codeforces statistics, contests, streaks, submissions, and compare your progress with friends.",
+      "BigOh is a coding performance dashboard that brings your competitive programming activity into one place. You can track your LeetCode and Codeforces statistics, contests, streaks, submissions, and compare your progress with friends.",
   },
   {
     category: "Getting Started",
     question: "How do I get started?",
     answer:
-      "Create an account using Google, choose your BigO user ID, and connect your coding profiles. Once your platforms are connected, BigO can organize your coding statistics and activity into your dashboard.",
+      "Create an account using Google, choose your BigOh user ID, and connect your coding profiles. Once your platforms are connected, BigOh can organize your coding statistics and activity into your dashboard.",
   },
   {
     category: "Getting Started",
-    question: "Is BigO free to use?",
+    question: "Is BigOh free to use?",
     answer:
-      "BigO is designed as a personal coding progress and analytics platform. Your core profile, statistics, contest tracking, and friend features are available without requiring a separate subscription.",
+      "BigOh is designed as a personal coding progress and analytics platform. Your core profile, statistics, contest tracking, and friend features are available without requiring a separate subscription.",
   },
   {
     category: "Platforms",
     question: "Which coding platforms are supported?",
     answer:
-      "BigO currently focuses on LeetCode and Codeforces. Your platform profiles can be connected separately, allowing their statistics and activity to be displayed together.",
+      "BigOh currently focuses on LeetCode and Codeforces. Your platform profiles can be connected separately, allowing their statistics and activity to be displayed together.",
   },
   {
     category: "Platforms",
     question: "Do I need to connect both LeetCode and Codeforces?",
     answer:
-      "No. You can connect either platform independently. If both are connected, BigO can give you a combined view of your coding activity while still keeping platform-specific statistics separate.",
+      "No. You can connect either platform independently. If both are connected, BigOh can give you a combined view of your coding activity while still keeping platform-specific statistics separate.",
   },
   {
     category: "Platforms",
     question: "How often is my platform data updated?",
     answer:
-      "BigO uses refreshed platform data rather than requesting everything on every page load. Refreshes are subject to the platform's data availability and BigO's refresh cooldown.",
+      "BigOh uses refreshed platform data rather than requesting everything on every page load. Refreshes are subject to the platform's data availability and BigOh's refresh cooldown.",
   },
   {
     category: "Statistics",
     question: "What statistics can I see?",
     answer:
-      "Depending on the connected platform, BigO can display ratings, contest history, problems solved, difficulty breakdowns, submission activity, streaks, rating changes, and other platform-specific statistics.",
+      "Depending on the connected platform, BigOh can display ratings, contest history, problems solved, difficulty breakdowns, submission activity, streaks, rating changes, and other platform-specific statistics.",
   },
   {
     category: "Statistics",
     question: "Can I see my coding activity as a heatmap?",
     answer:
-      "Yes. BigO can visualize submission activity over time. You can view combined activity or focus on an individual platform to better understand your consistency.",
+      "Yes. BigOh can visualize submission activity over time. You can view combined activity or focus on an individual platform to better understand your consistency.",
   },
   {
     category: "Statistics",
     question: "Are my LeetCode and Codeforces ratings combined?",
     answer:
-      "No. Ratings from different platforms represent different systems and are therefore kept separate. BigO can display them together for easier comparison, but it does not merge them into a single rating.",
+      "No. Ratings from different platforms represent different systems and are therefore kept separate. BigOh can display them together for easier comparison, but it does not merge them into a single rating.",
   },
   {
     category: "Contests",
@@ -92,21 +92,21 @@ const faqs: FAQ[] = [
   },
   {
     category: "Contests",
-    question: "Does BigO track past contests too?",
+    question: "Does BigOh track past contests too?",
     answer:
       "Yes. Contest history can be used to understand your participation and rating progression over time, depending on the data available from the connected platform.",
   },
   {
     category: "Friends",
-    question: "Can I add friends on BigO?",
+    question: "Can I add friends on BigOh?",
     answer:
-      "Yes. You can discover other BigO users and send friend requests. Once a request is accepted, you can access the available friend comparison features.",
+      "Yes. You can discover other BigOh users and send friend requests. Once a request is accepted, you can access the available friend comparison features.",
   },
   {
     category: "Friends",
     question: "What can I compare with my friends?",
     answer:
-      "BigO can compare relevant coding metrics such as platform ratings, problems solved, streaks, difficulty distribution, activity, and rating progression.",
+      "BigOh can compare relevant coding metrics such as platform ratings, problems solved, streaks, difficulty distribution, activity, and rating progression.",
   },
   {
     category: "Account",
@@ -118,7 +118,7 @@ const faqs: FAQ[] = [
     category: "Account",
     question: "Is my account data private?",
     answer:
-      "Your account information and authentication data should be handled according to BigO's privacy and authentication configuration. Public profile information should only include the information intended to be visible to other BigO users.",
+      "Your account information and authentication data should be handled according to BigOh's privacy and authentication configuration. Public profile information should only include the information intended to be visible to other BigOh users.",
   },
 ];
 
@@ -226,7 +226,7 @@ const Page = () => {
                 color: "var(--text-faint)",
               }}
             >
-              Find answers about your BigO profile, platform
+              Find answers about your BigOh profile, platform
               connections, statistics, contests, and friends.
             </p>
           </div>

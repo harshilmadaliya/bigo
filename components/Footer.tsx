@@ -87,7 +87,7 @@ const Footer = () => {
                         color: "var(--text)",
                       }}
                     >
-                      BigO
+                      BigOh
                     </p>
 
                     <div
@@ -266,7 +266,7 @@ const Footer = () => {
                 color: "var(--text-faint)",
               }}
             >
-              © 2026 BigO. All rights reserved.
+              © 2026 BigOh. All rights reserved.
             </p>
 
             <div
