@@ -37,7 +37,7 @@ export default function ConnectPlatformSlot({
             fontFamily: "var(--font-jetbrains-mono)",
           }}
         >
-          {PLATFORM_LABEL[platform]} isn&apos;t connected to this profile.
+          {PLATFORM_LABEL[platform]}&nbsp;isn&apos;t connected to this profile.
         </div>
       </Card>
     );
