@@ -12,21 +12,21 @@
 
 <p align="center">
   <a href="https://www.bigoh.xyz"><img height="20" src="https://img.shields.io/static/v1?label=status&message=live&color=success" alt="status" /></a>
-  <img height="20" src="https://img.shields.io/github/stars/YOUR_GITHUB_USERNAME/YOUR_REPO_NAME" alt="stars" />
-  <a href="https://x.com/YOUR_X_HANDLE" target="_blank"><img height="20" src="https://img.shields.io/badge/x-@YOUR__X__HANDLE-000000" alt="X" /></a>
-  <a href="https://linkedin.com/in/YOUR_LINKEDIN" target="_blank"><img height="20" src="https://img.shields.io/badge/linkedin-Connect-0A66C2?logo=linkedin&logoColor=white" alt="LinkedIn" /></a>
+  <img height="20" src="https://img.shields.io/github/stars/harshilmadaliya/bigo" alt="stars" />
+  <a href="https://x.com/Harshilmadaliya" target="_blank"><img height="20" src="https://img.shields.io/badge/x-Harshilmadaliya-000000" alt="X" /></a>
+  <a href="https://linkedin.com/in/harshilmadaliya0" target="_blank"><img height="20" src="https://img.shields.io/badge/linkedin-harshilmadaliya0-0A66C2?logo=linkedin&logoColor=white" alt="LinkedIn" /></a>
 </p>
 
 <div align="center">
   <a href="https://www.bigoh.xyz">Website</a>
   &nbsp;&nbsp;•&nbsp;&nbsp;
-  <a href="https://github.com/YOUR_GITHUB_USERNAME/YOUR_REPO_NAME">GitHub</a>
+  <a href="https://github.com/harshilmadaliya/bigo">GitHub</a>
   &nbsp;&nbsp;•&nbsp;&nbsp;
-  <a href="https://x.com/YOUR_X_HANDLE">Twitter</a>
+  <a href="https://x.com/Harshilmadaliya">Twitter</a>
   &nbsp;&nbsp;•&nbsp;&nbsp;
-  <a href="https://www.bigoh.xyz/contact">Contact</a>
+  <a href="https://www.bigoh.xyz/support">Contact</a>
   &nbsp;&nbsp;•&nbsp;&nbsp;
-  <a href="https://github.com/YOUR_GITHUB_USERNAME/YOUR_REPO_NAME/issues/new">Issues</a>
+  <a href="https://github.com/harshilmadaliya/bigo/issues/new">Issues</a>
   <br />
 </div>
 
@@ -79,8 +79,8 @@ npx tsc --noEmit     # typecheck only
 > **Prerequisites:** Node.js 20+ (or [Bun](https://bun.sh)) and a running database instance.
 
 ```sh
-git clone [https://github.com/YOUR_GITHUB_USERNAME/YOUR_REPO_NAME.git](https://github.com/YOUR_GITHUB_USERNAME/YOUR_REPO_NAME.git)
-cd YOUR_REPO_NAME
+git clone [https://github.com/harshilmadaliya/bigo.git](https://github.com/harshilmadaliya/bigo.git)
+cd bigo
 npm install
 ```
 
