@@ -1,5 +1,21 @@
 <p align="center">
-  <a href="https://www.bigoh.xyz"><img src="public/logo.png" alt="BigOh Logo" height="140" /></a>
+              <Link href="/" className="group flex shrink-0 items-center gap-2.5">
+              <span
+                className="flex h-12 w-12 items-center justify-center rounded-xl font-mono text-lg font-bold text-white shrink-0 transition-transform duration-200 ease-out "
+                style={{ background: "var(--timeline-accent)" }}
+              >
+                O&#40;
+              </span>
+
+              <div className="hidden sm:block">
+                <div className="text-lg font-bold tracking-tight text-[var(--text)]">
+                  BigOh
+                </div>
+                <div className="mt-0.5 text-[9px] font-medium uppercase tracking-[0.14em] text-[var(--text-faint)]">
+                  DSA tracker
+                </div>
+              </div>
+            </Link>
 </p>
 <h1 align="center">BigOh — DSA & Competitive Programming Tracker</h1>
 
