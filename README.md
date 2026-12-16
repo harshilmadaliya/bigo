@@ -1,8 +1,12 @@
-<!-- <p align="center">
-
-  
-
-</p> -->
+<p align="center">
+  <a href="https://www.bigoh.xyz">
+    <img
+      src="public/bigOh.png"
+      alt="BigOh DSA Tracker"
+      width="220"
+    />
+  </a>
+</p>
 <p>
 
   <a href="https://github.com/YOUR_USERNAME/bigOh" style="display: inline-flex; align-items: center; gap: 10px; text-decoration: none;">
