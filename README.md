@@ -1,6 +1,6 @@
 <p align="center">
 
-<a href="https://github.com/YOUR_USERNAME/bigOh" style="display: inline-flex; align-items: center; gap: 10px; text-decoration: none;">
+  <a href="https://github.com/YOUR_USERNAME/bigOh" style="display: inline-flex; align-items: center; gap: 10px; text-decoration: none;">
 
   <span style="
     display: inline-flex;
@@ -26,7 +26,7 @@
       color: #24292f;
     ">BigOh</span>
 
-    <span style="
+  <span style="
       display: block;
       margin-top: 2px;
       font-size: 9px;
@@ -34,10 +34,10 @@
       text-transform: uppercase;
       letter-spacing: 1.4px;
       color: #8b949e;
-    ">DSA TRACKER</span>
+  ">DSA TRACKER</span>
   </span>
 
-</a>
+  </a>
 
 </p>
 <h1 align="center">BigOh — DSA & Competitive Programming Tracker</h1>
