@@ -1,5 +1,5 @@
 <p align="center">
-              <Link href="/" className="group flex shrink-0 items-center gap-2.5">
+              <a href="/" className="group flex shrink-0 items-center gap-2.5">
               <span
                 className="flex h-12 w-12 items-center justify-center rounded-xl font-mono text-lg font-bold text-white shrink-0 transition-transform duration-200 ease-out "
                 style={{ background: "var(--timeline-accent)" }}
@@ -15,7 +15,7 @@
                   DSA tracker
                 </div>
               </div>
-            </Link>
+            </a>
 </p>
 <h1 align="center">BigOh — DSA & Competitive Programming Tracker</h1>
 
