@@ -7,48 +7,7 @@
     />
   </a>
 </p>
-<p>
 
-  <a href="https://github.com/YOUR_USERNAME/bigOh" style="display: inline-flex; align-items: center; gap: 10px; text-decoration: none;">
-
-  <span style="
-    display: inline-flex;
-    width: 48px;
-    height: 48px;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    border-radius: 12px;
-    background-color: #6366f1;
-    color: #ffffff;
-    font-family: monospace;
-    font-size: 18px;
-    font-weight: 700;
-  ">O(</span>
-
-  <span style="display: inline-block;">
-    <span style="
-      display: block;
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: -0.5px;
-      color: #24292f;
-    ">BigOh</span>
-
-  <span style="
-      display: block;
-      margin-top: 2px;
-      font-size: 9px;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 1.4px;
-      color: #8b949e;
-  ">DSA TRACKER</span>
-  </span>
-
-  </a>
-
-</p>
 <h1 align="center">BigOh — DSA & Competitive Programming Tracker</h1>
 
 <p align="center">
