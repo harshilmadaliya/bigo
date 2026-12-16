@@ -1,21 +1,14 @@
 <p align="center">
-              <a href="/" className="group flex shrink-0 items-center gap-2.5">
-              <span
-                className="flex h-12 w-12 items-center justify-center rounded-xl font-mono text-lg font-bold text-white shrink-0 transition-transform duration-200 ease-out "
-                style={{ background: "var(--timeline-accent)" }}
-              >
-                O&#40;
-              </span>
-
-              <div className="hidden sm:block">
-                <div className="text-lg font-bold tracking-tight text-[var(--text)]">
-                  BigOh
-                </div>
-                <div className="mt-0.5 text-[9px] font-medium uppercase tracking-[0.14em] text-[var(--text-faint)]">
-                  DSA tracker
-                </div>
-              </div>
-            </a>
+              <a href="https://github.com/YOUR_USERNAME/bigOh" style="display: inline-flex; align-items: center; gap: 10px; text-decoration: none;">
+  <span style="display: flex; height: 48px; width: 48px; align-items: center; justify-content: center; border-radius: 12px; background: #6366f1; color: white; font-family: monospace; font-size: 18px; font-weight: bold;">
+    O(
+  </span>
+  <span>
+    <strong style="font-size: 18px; color: #ffffff;">BigOh</strong>
+    <br />
+    <sub style="font-size: 9px; font-weight: 500; letter-spacing: 1.4px; color: #8b949e;">DSA TRACKER</sub>
+  </span>
+</a>
 </p>
 <h1 align="center">BigOh — DSA & Competitive Programming Tracker</h1>
 
